@@ -6,6 +6,10 @@ openapi: 'GET /session/lookupOrder'
 
 Obtén el estado actual de una de las órdenes de la cuenta autenticada. Devuelve la orden con el desglose `matchedRisk` / `unmatchedRisk` y una instantánea desnormalizada del juego subyacente.
 
+<Note>
+  Una llamada lee una orden. Para seguir muchas órdenes, lee todas tus órdenes abiertas de una vez con [`/user/getUnmatched`](/es/pages/rest/user/get-unmatched-orders), o suscríbete al [feed de usuario](/es/pages/streaming/user-feed) para recibir órdenes, cruces y cancelaciones en el momento.
+</Note>
+
 ## Solicitud {#request}
 
 `GET /session/lookupOrder`
@@ -33,8 +37,10 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     <ResponseField name="odds" type="integer">Cuotas americanas de esta orden (signo invertido respecto al almacenamiento interno).</ResponseField>
     <ResponseField name="type" type="string">`moneyline`, `spread`, `total` o `moneyline1x2`.</ResponseField>
     <ResponseField name="OU" type="string">Opuesto del lado de la orden en mercados `total`. `null` si no es total.</ResponseField>
-    <ResponseField name="participant" type="string">Id del participante al que apostaste. `null` en `total`.</ResponseField>
-    <ResponseField name="participantLongName" type="string" />
+    <ResponseField name="participant" type="string">Id del participante al que apostaste. `null` en `total` y `moneyline1x2`.</ResponseField>
+    <ResponseField name="participantLongName" type="string">Nombre del equipo al que apostaste. En `moneyline1x2`, el nombre del resultado indicado en `market`: el equipo, o `Draw`.</ResponseField>
+    <ResponseField name="market" type="string">**Solo `moneyline1x2`.** El resultado sobre el que está la orden: un id de participante, o `draw`.</ResponseField>
+    <ResponseField name="side" type="string">**Solo `moneyline1x2`.** Tu lado de ese resultado: `yes` o `no`.</ResponseField>
     <ResponseField name="spread" type="number" />
     <ResponseField name="total" type="number" />
     <ResponseField name="matchedRisk" type="string">Riesgo que ya se ha cruzado (formateado como cadena, 2 decimales).</ResponseField>

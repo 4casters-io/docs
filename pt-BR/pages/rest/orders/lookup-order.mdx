@@ -6,6 +6,10 @@ openapi: 'GET /session/lookupOrder'
 
 Obtenha o estado atual de uma das ordens da conta autenticada. Retorna a ordem com o detalhamento `matchedRisk` / `unmatchedRisk` e um instantâneo desnormalizado do evento subjacente.
 
+<Note>
+  Uma chamada lê uma ordem. Para acompanhar muitas ordens, leia todas as suas ordens abertas de uma vez com [`/user/getUnmatched`](/pt-BR/pages/rest/user/get-unmatched-orders), ou assine o [feed de usuário](/pt-BR/pages/streaming/user-feed) para receber ordens, casamentos e cancelamentos no momento em que acontecem.
+</Note>
+
 ## Requisição {#request}
 
 `GET /session/lookupOrder`
@@ -33,8 +37,10 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     <ResponseField name="odds" type="integer">Odds americanas desta ordem (sinal invertido em relação ao armazenamento interno).</ResponseField>
     <ResponseField name="type" type="string">`moneyline`, `spread`, `total` ou `moneyline1x2`.</ResponseField>
     <ResponseField name="OU" type="string">Oposto do lado da ordem em mercados `total`. `null` se não for total.</ResponseField>
-    <ResponseField name="participant" type="string">Id do participante no qual você apostou. `null` em `total`.</ResponseField>
-    <ResponseField name="participantLongName" type="string" />
+    <ResponseField name="participant" type="string">Id do participante no qual você apostou. `null` em `total` e `moneyline1x2`.</ResponseField>
+    <ResponseField name="participantLongName" type="string">Nome do time no qual você apostou. Em `moneyline1x2`, o nome do resultado indicado em `market`: o time, ou `Draw`.</ResponseField>
+    <ResponseField name="market" type="string">**Somente `moneyline1x2`.** O resultado em que a ordem está: um id de participante, ou `draw`.</ResponseField>
+    <ResponseField name="side" type="string">**Somente `moneyline1x2`.** O seu lado desse resultado: `yes` ou `no`.</ResponseField>
     <ResponseField name="spread" type="number" />
     <ResponseField name="total" type="number" />
     <ResponseField name="matchedRisk" type="string">Risco que já foi casado (formatado como string, 2 casas decimais).</ResponseField>

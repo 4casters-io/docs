@@ -40,6 +40,15 @@ Consulta [Límites de tasa](/es/pages/rate-limiting).
 
 Las solicitudes que tardan más de **15 segundos** en el servidor se abortan y devuelven `503` con el cuerpo `{ "error": { "message": "Network Error", "code": 503 } }`.
 
+## Reintentar solicitudes fallidas {#retrying-failed-requests}
+
+- **`429`**: espera los segundos de `Retry-After` y vuelve a enviar. Consulta [Límites de tasa](/es/pages/rate-limiting).
+- **`5xx` en un `GET`**: reintenta con espera creciente. Espera 1 segundo, duplica la espera cada vez y detente tras 5 intentos.
+- **`5xx` o un tiempo de espera al colocar, editar o cancelar**: la respuesta no dice si la solicitud se aplicó. Revisa tus [órdenes abiertas](/es/pages/rest/user/get-unmatched-orders) y tus [apuestas cruzadas](/es/pages/rest/user/get-matched-bets) antes de volver a enviar.
+- **Cualquier otro `4xx`**: no reintentes. La misma solicitud falla de la misma forma.
+
+Una solicitud que sigue devolviendo `5xx` tras 5 intentos es un fallo de nuestro lado. Deja de reintentarla y avísanos.
+
 ## Actualizaciones en tiempo real {#real-time-updates}
 
 La API REST se complementa con la [API de streaming WebSocket](/es/pages/streaming/introduction) para ticks del libro de órdenes en tiempo real y eventos de cruce / liquidación por cuenta. La misma credencial, clave o token, sirve para ambas.
