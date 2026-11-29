@@ -40,6 +40,15 @@ HTTP 級別的錯誤（`4xx`、`5xx`）以 `{ "error": "<message>" }` 回傳。
 
 伺服器端耗時超過 **15 秒** 的請求會被中止，並回傳 `503`，回應主體為 `{ "error": { "message": "Network Error", "code": 503 } }`。
 
+## 重試失敗的請求 {#retrying-failed-requests}
+
+- **`429`**：等待 `Retry-After` 給出的秒數後再重新發送。見 [速率限制](/zh-Hant/pages/rate-limiting)。
+- **`GET` 請求回傳 `5xx`**：退避重試。先等待 1 秒，每次等待時間加倍，最多重試 5 次。
+- **下單、改單或撤單時回傳 `5xx` 或超時**：回應無法說明請求是否已生效。重新發送前，請先檢視你的[未成交訂單](/zh-Hant/pages/rest/user/get-unmatched-orders)和[已撮合投注](/zh-Hant/pages/rest/user/get-matched-bets)。
+- **其他 `4xx`**：不要重試。同樣的請求會以同樣的方式失敗。
+
+重試 5 次後仍回傳 `5xx` 的請求屬於我們這邊的故障。請停止重試並告知我們。
+
 ## 即時更新 {#real-time-updates}
 
 REST API 可與 [WebSocket 推送 API](/zh-Hant/pages/streaming/introduction) 搭配，獲取即時訂單簿行情以及按帳戶的成交 / 結算事件。`/user/login` 回傳的認證令牌對兩者都有效。

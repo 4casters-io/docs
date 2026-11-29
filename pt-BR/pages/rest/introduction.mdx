@@ -40,6 +40,15 @@ Consulte [Limitação de taxa](/pt-BR/pages/rate-limiting).
 
 As requisições que levam mais de **15 segundos** no servidor são abortadas e retornam `503` com o corpo `{ "error": { "message": "Network Error", "code": 503 } }`.
 
+## Repetir requisições que falharam {#retrying-failed-requests}
+
+- **`429`**: aguarde os segundos de `Retry-After` e reenvie. Consulte [Limitação de taxa](/pt-BR/pages/rate-limiting).
+- **`5xx` em um `GET`**: tente novamente com espera crescente. Aguarde 1 segundo, dobre a espera a cada vez e pare após 5 tentativas.
+- **`5xx` ou um tempo limite ao enviar, editar ou cancelar**: a resposta não diz se a requisição foi aplicada. Confira suas [ordens abertas](/pt-BR/pages/rest/user/get-unmatched-orders) e suas [apostas casadas](/pt-BR/pages/rest/user/get-matched-bets) antes de reenviar.
+- **Qualquer outro `4xx`**: não tente novamente. A mesma requisição falha da mesma forma.
+
+Uma requisição que continua retornando `5xx` após 5 tentativas é uma falha do nosso lado. Pare de repeti-la e avise-nos.
+
 ## Atualizações em tempo real {#real-time-updates}
 
 A API REST é complementada pela [API de streaming WebSocket](/pt-BR/pages/streaming/introduction) para ticks do livro de ordens em tempo real e eventos de casamento / liquidação por conta. O token de autenticação que `/user/login` retorna serve para ambas.

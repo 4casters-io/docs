@@ -6,6 +6,10 @@ openapi: 'GET /session/lookupOrder'
 
 Get the current state of one of the caller's orders. Returns the order with `matchedRisk` / `unmatchedRisk` accounting and a denormalized snapshot of the underlying game.
 
+<Note>
+  One call reads one order. To follow many orders, read all your open orders at once with [`/user/getUnmatched`](/pages/rest/user/get-unmatched-orders), or subscribe to the [user feed](/pages/streaming/user-feed) for orders, fills and cancels as they happen.
+</Note>
+
 ## Request
 
 `GET /session/lookupOrder`
@@ -33,8 +37,10 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     <ResponseField name="odds" type="integer">American odds of this order (sign-flipped from internal storage).</ResponseField>
     <ResponseField name="type" type="string">`moneyline`, `spread`, `total`, or `moneyline1x2`.</ResponseField>
     <ResponseField name="OU" type="string">Opposite of the order's side for `total` markets. `null` for non-total.</ResponseField>
-    <ResponseField name="participant" type="string">Participant id you bet on. `null` for `total`.</ResponseField>
-    <ResponseField name="participantLongName" type="string" />
+    <ResponseField name="participant" type="string">Participant id you bet on. `null` for `total` and `moneyline1x2`.</ResponseField>
+    <ResponseField name="participantLongName" type="string">Name of the team you bet on. For `moneyline1x2`, the name of the outcome in `market`: the team, or `Draw`.</ResponseField>
+    <ResponseField name="market" type="string">**`moneyline1x2` only.** The outcome the order is on: a participant id, or `draw`.</ResponseField>
+    <ResponseField name="side" type="string">**`moneyline1x2` only.** Your side of that outcome: `yes` or `no`.</ResponseField>
     <ResponseField name="spread" type="number" />
     <ResponseField name="total" type="number" />
     <ResponseField name="matchedRisk" type="string">Risk that has already been matched (string-formatted, 2 decimals).</ResponseField>

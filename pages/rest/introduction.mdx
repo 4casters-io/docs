@@ -40,6 +40,15 @@ See [Rate limiting](/pages/rate-limiting).
 
 Requests that take longer than **15 seconds** server-side are aborted and return `503` with body `{ "error": { "message": "Network Error", "code": 503 } }`.
 
+## Retrying failed requests
+
+- **`429`**: wait the `Retry-After` seconds, then resend. See [Rate limiting](/pages/rate-limiting).
+- **`5xx` on a `GET`**: retry with backoff. Wait 1 second, double the wait each time, and stop after 5 tries.
+- **`5xx` or a timeout on a place, edit or cancel**: the response does not say whether the request was applied. Check your [open orders](/pages/rest/user/get-unmatched-orders) and [matched bets](/pages/rest/user/get-matched-bets) before you resend.
+- **Any other `4xx`**: do not retry. The same request fails the same way.
+
+A request that still returns `5xx` after 5 tries is a fault on our side. Stop retrying it and let us know.
+
 ## Real-time updates
 
 The REST API pairs with the [WebSocket Streaming API](/pages/streaming/introduction) for real-time orderbook ticks and per-account fill / settle events. The same credential, key or token, works for both.

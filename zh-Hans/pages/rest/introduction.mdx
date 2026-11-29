@@ -40,6 +40,15 @@ HTTP 级别的错误（`4xx`、`5xx`）以 `{ "error": "<message>" }` 返回。
 
 服务端耗时超过 **15 秒** 的请求会被中止，并返回 `503`，响应体为 `{ "error": { "message": "Network Error", "code": 503 } }`。
 
+## 重试失败的请求 {#retrying-failed-requests}
+
+- **`429`**：等待 `Retry-After` 给出的秒数后再重新发送。见 [速率限制](/zh-Hans/pages/rate-limiting)。
+- **`GET` 请求返回 `5xx`**：退避重试。先等待 1 秒，每次等待时间加倍，最多重试 5 次。
+- **下单、改单或撤单时返回 `5xx` 或超时**：响应无法说明请求是否已生效。重新发送前，请先查看你的[未成交订单](/zh-Hans/pages/rest/user/get-unmatched-orders)和[已撮合投注](/zh-Hans/pages/rest/user/get-matched-bets)。
+- **其他 `4xx`**：不要重试。同样的请求会以同样的方式失败。
+
+重试 5 次后仍返回 `5xx` 的请求属于我们这边的故障。请停止重试并告知我们。
+
 ## 实时更新 {#real-time-updates}
 
 REST API 可与 [WebSocket 推送 API](/zh-Hans/pages/streaming/introduction) 搭配，获取实时订单簿行情以及按账户的成交 / 结算事件。`/user/login` 返回的认证令牌对两者都有效。

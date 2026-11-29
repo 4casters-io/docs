@@ -6,6 +6,10 @@ openapi: 'GET /session/lookupOrder'
 
 獲取呼叫方某一筆訂單的當前狀態。回傳帶 `matchedRisk` / `unmatchedRisk` 核算以及底層賽事反正規化快照的訂單。
 
+<Note>
+  一次呼叫只讀取一筆訂單。若要跟蹤多筆訂單，可用 [`/user/getUnmatched`](/zh-Hant/pages/rest/user/get-unmatched-orders) 一次讀取全部未成交訂單，或訂閱[使用者推送](/zh-Hant/pages/streaming/user-feed)，即時接收訂單、成交和撤單。
+</Note>
+
 ## 請求 {#request}
 
 `GET /session/lookupOrder`
@@ -33,8 +37,10 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     <ResponseField name="odds" type="integer">該訂單的美式賠率（相對內部儲存做了符號翻轉）。</ResponseField>
     <ResponseField name="type" type="string">`moneyline`、`spread`、`total` 或 `moneyline1x2`。</ResponseField>
     <ResponseField name="OU" type="string">`total` 市場上該訂單方向的對面。非大小分盤為 `null`。</ResponseField>
-    <ResponseField name="participant" type="string">你下注的參賽方 ID。`total` 為 `null`。</ResponseField>
-    <ResponseField name="participantLongName" type="string" />
+    <ResponseField name="participant" type="string">你下注的參賽方 ID。`total` 和 `moneyline1x2` 為 `null`。</ResponseField>
+    <ResponseField name="participantLongName" type="string">你下注的球隊名稱。對於 `moneyline1x2`，為 `market` 所指結果的名稱：球隊名稱，或 `Draw`。</ResponseField>
+    <ResponseField name="market" type="string">**僅 `moneyline1x2`。** 訂單所在的結果：參賽方 ID，或 `draw`。</ResponseField>
+    <ResponseField name="side" type="string">**僅 `moneyline1x2`。** 你在該結果上的方向：`yes` 或 `no`。</ResponseField>
     <ResponseField name="spread" type="number" />
     <ResponseField name="total" type="number" />
     <ResponseField name="matchedRisk" type="string">已被撮合的風險額（字串格式，兩位小數）。</ResponseField>
