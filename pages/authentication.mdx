@@ -51,6 +51,10 @@ There is no login step and nothing to refresh. The full reference, including all
 
 ## Login tokens
 
+<Warning>
+A login token is rotated in place 30 days after login. The old value then returns `401` on every request, so a program that logs in once and stores the token stops working after 30 days. Programs should use an [API key](/pages/rest/api-keys), which is never rotated. See [Token lifetime](#token-lifetime).
+</Warning>
+
 A login token is what the website holds after you sign in. It works on every API, so it is fine for a quick experiment or a one-off script; for anything that keeps running, prefer a key.
 
 ### 1. Log in

@@ -45,8 +45,8 @@
                 "group": "Getting started",
                 "pages": [
                   "pages/rest/introduction",
-                  "pages/rest/authentication",
-                  "pages/rest/api-keys"
+                  "pages/rest/api-keys",
+                  "pages/rest/authentication"
                 ]
               },
               {
@@ -163,8 +163,8 @@
                 "group": "Primeros pasos",
                 "pages": [
                   "es/pages/rest/introduction",
-                  "es/pages/rest/authentication",
-                  "es/pages/rest/api-keys"
+                  "es/pages/rest/api-keys",
+                  "es/pages/rest/authentication"
                 ]
               },
               {
@@ -280,6 +280,7 @@
                 "group": "Primeiros passos",
                 "pages": [
                   "pt-BR/pages/rest/introduction",
+                  "pt-BR/pages/rest/api-keys",
                   "pt-BR/pages/rest/authentication"
                 ]
               },
@@ -401,6 +402,7 @@
                 "group": "入门",
                 "pages": [
                   "zh-Hans/pages/rest/introduction",
+                  "zh-Hans/pages/rest/api-keys",
                   "zh-Hans/pages/rest/authentication"
                 ]
               },
@@ -522,6 +524,7 @@
                 "group": "入門",
                 "pages": [
                   "zh-Hant/pages/rest/introduction",
+                  "zh-Hant/pages/rest/api-keys",
                   "zh-Hant/pages/rest/authentication"
                 ]
               },

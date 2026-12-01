@@ -3,7 +3,7 @@ title: '簡介'
 description: '4casters 點對點博彩交易所的公開 REST API'
 ---
 
-4casters REST API 讓你可以登入、查詢賽事和訂單簿、下單 / 改單 / 取消訂單，並以程式化方式讀取投注歷史。它與驅動 4casters Web 應用的是同一套 API。
+4casters REST API 讓你可以查詢賽事和訂單簿、下單 / 改單 / 取消訂單，並以程式化方式讀取投注歷史。它與驅動 4casters Web 應用的是同一套 API。
 
 ## 基礎 URL {#base-url}
 
@@ -24,7 +24,7 @@ https://api.4casters.io
 
 ## 認證 {#authentication}
 
-幾乎每個端點都需要認證。先透過 [POST `/user/login`](/zh-Hant/pages/rest/authentication) 登入一次，然後在每個請求中傳送回傳的認證令牌 — 詳情見 [認證](/zh-Hant/pages/rest/authentication)。
+幾乎每個端點都需要認證：在 `Authorization` 請求標頭中放一個憑證。在你的帳戶頁面建立一個 [API 金鑰](/zh-Hant/pages/rest/api-keys) 併傳送它：這是供程式使用的憑證。登入令牌來自 [POST `/user/login`](/zh-Hant/pages/rest/authentication)，是網站使用的憑證；它會在 30 天之後輪換，儲存它的程式屆時會停止工作。[認證概述](/zh-Hant/pages/authentication) 對兩者做了比較。
 
 ## 單筆訂單錯誤與 HTTP 錯誤 {#per-order-errors-vs-http-errors}
 
@@ -42,21 +42,22 @@ HTTP 級別的錯誤（`4xx`、`5xx`）以 `{ "error": "<message>" }` 回傳。
 
 ## 重試失敗的請求 {#retrying-failed-requests}
 
-- **`429`**：等待 `Retry-After` 給出的秒數後再重新發送。見 [速率限制](/zh-Hant/pages/rate-limiting)。
+- **`429`**：等待 `Retry-After` 給出的秒數後再重新傳送。見 [速率限制](/zh-Hant/pages/rate-limiting)。
 - **`GET` 請求回傳 `5xx`**：退避重試。先等待 1 秒，每次等待時間加倍，最多重試 5 次。
-- **下單、改單或撤單時回傳 `5xx` 或超時**：回應無法說明請求是否已生效。重新發送前，請先檢視你的[未成交訂單](/zh-Hant/pages/rest/user/get-unmatched-orders)和[已撮合投注](/zh-Hant/pages/rest/user/get-matched-bets)。
+- **下單、改單或撤單時回傳 `5xx` 或超時**：回應無法說明請求是否已生效。重新傳送前，請先檢視你的[未成交訂單](/zh-Hant/pages/rest/user/get-unmatched-orders)和[已撮合投注](/zh-Hant/pages/rest/user/get-matched-bets)。
 - **其他 `4xx`**：不要重試。同樣的請求會以同樣的方式失敗。
 
 重試 5 次後仍回傳 `5xx` 的請求屬於我們這邊的故障。請停止重試並告知我們。
 
 ## 即時更新 {#real-time-updates}
 
-REST API 可與 [WebSocket 推送 API](/zh-Hant/pages/streaming/introduction) 搭配，獲取即時訂單簿行情以及按帳戶的成交 / 結算事件。`/user/login` 回傳的認證令牌對兩者都有效。
+REST API 可與 [WebSocket 推送 API](/zh-Hant/pages/streaming/introduction) 搭配，獲取即時訂單簿行情以及按帳戶的成交 / 結算事件。同一個憑證，無論金鑰還是令牌，對兩者都有效。
 
 ## 端點索引 {#endpoint-index}
 
 <CardGroup cols={2}>
-  <Card title="認證" href="/zh-Hant/pages/rest/authentication">登入並獲取認證令牌。</Card>
+  <Card title="API 金鑰" href="/zh-Hant/pages/rest/api-keys">為你的程式建立一個金鑰，並在所有介面上使用它。</Card>
+  <Card title="登入" href="/zh-Hant/pages/rest/authentication">用密碼換取 30 天有效的登入令牌。</Card>
   <Card title="使用者"           href="/zh-Hant/pages/rest/user/get-me">帳戶資訊、餘額、投注和訂單。</Card>
   <Card title="訂單"         href="/zh-Hant/pages/rest/orders/place-order">下單、改單、查詢和取消訂單。</Card>
   <Card title="市場"        href="/zh-Hant/pages/rest/markets/get-orderbook">瀏覽聯賽、賽事、參賽方和訂單簿。</Card>

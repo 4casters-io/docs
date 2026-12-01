@@ -1,23 +1,63 @@
 ---
 title: 'Autenticação'
-description: 'Não há chaves de API. Seu login da 4casters é sua credencial de API.'
+description: 'Duas credenciais: uma chave de API para programas, um token de login para todo o resto'
 ---
 
-<Warning>
-**A 4casters não emite chaves de API hoje.** Você se autentica em todas as APIs da 4casters com o mesmo nome de usuário e senha que usa para entrar em [4casters.io](https://4casters.io). Não há nada a solicitar, gerar ou copiar das configurações da sua conta.
+Todas as APIs da 4casters, REST e WebSocket, autenticam da mesma forma: uma string de credencial no cabeçalho `Authorization`. Existem dois tipos de credencial, e a única decisão é qual usar.
 
-Chaves de API dedicadas estão no roadmap. Quando forem lançadas, serão anunciadas no [registro de alterações](/pt-BR/pages/changelog) e esta página será atualizada. Até lá, seu login é a credencial.
+| | Chave de API | Token de login |
+| --- | --- | --- |
+| **Feita para** | Programas: bots, scripts, tarefas de backend. | O site e qualquer coisa de curta duração. |
+| **Como obter** | Uma vez, na página da sua conta. | `POST /user/login` com seu nome de usuário e senha. |
+| **Tempo de vida** | Até você revogá-la, ou até a expiração que você escolheu ao criá-la. | 30 dias; depois é rotacionado no ato na próxima requisição. |
+| **Restrição de rede** | Por chave: endereços IPv4 e IPv6 ou faixas CIDR. | Nenhuma (uma whitelist para a conta inteira pode ser combinada com o suporte). |
+| **Revogação** | Por chave, instantânea, na página da conta. | Sair, ou uma troca de senha, que revoga todos os tokens de login. |
+| **Pode administrar a conta** | Não. A administração da conta (chaves, senha, 2FA, saques) exige uma sessão no site. | Sim. |
+
+**Se você está escrevendo código que roda sem supervisão, use uma chave de API.** Os tokens de login existem para que o site possa autenticar você; eles são rotacionados, morrem com uma troca de senha, e um token vazado vale tanto quanto a sua senha até você perceber.
+
+## Chaves de API {#api-keys}
+
+Crie uma em **Minha conta → Segurança → API Keys** (ou vá direto para [4casters.io/account/api-keys](https://4casters.io/account/api-keys)): dê um nome a ela, opcionalmente restrinja-a às faixas de IP dos seus servidores e defina uma expiração, e copie a chave da confirmação. Ela é exibida uma única vez.
+
+Uma chave tem esta aparência: `4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF`. A primeira parte, `4ck_Wk15VXFX`, é o **Key ID**: não é secreto, e é como a página da conta se refere à chave. O restante é o segredo.
+
+Envie-a exatamente onde vai um token de login:
+
+<Tabs>
+  <Tab title="API REST">
+    ```bash
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: 4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF"
+    ```
+  </Tab>
+  <Tab title="WebSocket de ordens">
+    ```javascript
+    const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+  </Tab>
+  <Tab title="WebSocket de streaming">
+    ```javascript
+    const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+  </Tab>
+</Tabs>
+
+Não há etapa de login nem nada para renovar. A referência completa, com IPs permitidos, expiração, o que uma chave não pode fazer e todos os erros que ela pode produzir, está na [página de chaves de API](/pt-BR/pages/rest/api-keys).
+
+## Tokens de login {#login-tokens}
+
+<Warning>
+Um token de login é rotacionado no ato 30 dias após o login. A partir daí o valor antigo retorna `401` em todas as requisições, de modo que um programa que faz login uma vez e guarda o token para de funcionar após 30 dias. Programas devem usar uma [chave de API](/pt-BR/pages/rest/api-keys), que nunca é rotacionada. Consulte [Tempo de vida do token](#token-lifetime).
 </Warning>
 
-## Como funciona {#how-it-works}
+Um token de login é o que o site guarda depois que você entra. Ele funciona em todas as APIs, então serve para um experimento rápido ou um script pontual; para qualquer coisa que continue rodando, prefira uma chave.
 
-1. **Entre** com o nome de usuário (ou email) e a senha da sua conta via `POST /user/login` na API REST.
-2. **Receba um token** na resposta. É uma string hexadecimal de 256 caracteres.
-3. **Envie esse token** em cada requisição REST e em cada handshake WebSocket. As três APIs aceitam o mesmo token.
-
-Não há um cadastro separado para acesso à API. Se você consegue entrar no site, pode usar a API.
-
-## 1. Entrar {#1-log-in}
+### 1. Entrar {#1-log-in}
 
 `POST https://api.4casters.io/user/login`
 
@@ -58,7 +98,7 @@ token = res.json()["data"]["user"]["auth"]
 
 O campo `username` aceita tanto o seu nome de usuário quanto o email da conta.
 
-O token está em `data.user.auth` no corpo da resposta. O mesmo valor também é definido como um cookie `auth` assinado; integrações do lado do servidor devem capturar `data.user.auth` e ignorar o cookie.
+O token está em `data.user.auth` no corpo da resposta: uma string hexadecimal de 256 caracteres. O mesmo valor também é definido como um cookie `auth` assinado; integrações do lado do servidor devem capturar `data.user.auth` e ignorar o cookie.
 
 ```json
 {
@@ -73,13 +113,13 @@ O token está em `data.user.auth` no corpo da resposta. O mesmo valor também é
 }
 ```
 
-A forma completa da resposta está documentada na [página de autenticação REST](/pt-BR/pages/rest/authentication).
+A forma completa da resposta está documentada na [página de login REST](/pt-BR/pages/rest/authentication).
 
 <Tip>
 Entre **uma vez** e reutilize o token. O login tem limite de taxa por IP e por conta, e cada login bem-sucedido emite um novo token. Entrar novamente não invalida os tokens que você já possui.
 </Tip>
 
-## 2. Enviar o token {#2-send-the-token}
+### 2. Enviar o token {#2-send-the-token}
 
 <Tabs>
   <Tab title="API REST">
@@ -116,37 +156,39 @@ Entre **uma vez** e reutilize o token. O login tem limite de taxa por IP e por c
   </Tab>
 </Tabs>
 
-## Tempo de vida do token {#token-lifetime}
+### Tempo de vida do token {#token-lifetime}
 
 | | |
 | --- | --- |
 | **Válido por** | 30 dias a partir do login. |
 | **Após 30 dias** | A próxima requisição REST autenticada rotaciona o token no ato: o valor antigo para de funcionar imediatamente e o substituto é retornado no cabeçalho de resposta `X-Auth-Token`. |
 | **Sair** | `POST /user/logout` invalida o token usado para fazer essa chamada. Os demais tokens da conta não são afetados. |
+| **Troca de senha** | Invalida todos os tokens de login da conta. As chaves de API não são afetadas. |
 
-Para uma integração de longa duração, faça uma destas opções:
+Se você precisar rodar com um token de login por mais de um mês, faça uma destas opções:
 
 - **Faça login novamente em qualquer `401`.** O mais simples e robusto. Trate o `401` como "pegue um token novo", não como um erro fatal.
 - **Fique atento ao `X-Auth-Token`.** Sempre que esse cabeçalho estiver presente em uma resposta, persista seu valor e use-o a partir de então.
 
-Um script que faz login uma vez, guarda o token e nunca olha os cabeçalhos de resposta funcionará por exatamente 30 dias e depois falhará com `401` em todas as requisições.
+Um script que faz login uma vez, guarda o token e nunca olha os cabeçalhos de resposta funcionará por exatamente 30 dias e depois falhará com `401` em todas as requisições. Uma chave de API não tem nada disso.
 
-## Autenticação de dois fatores {#two-factor-authentication}
-
-A autenticação de dois fatores na 4casters protege os **saques**, não o login. Ativá-la na sua conta não muda como você se autentica na API. `POST /user/login` nunca pede um código.
-
-## Erros de login {#login-errors}
+### Erros de login {#login-errors}
 
 | Status | Significado | O que fazer |
 | --- | --- | --- |
 | `400` | Falta `username` ou `password` no corpo. | Envie ambos como JSON. |
 | `401` | O nome de usuário ou a senha estão incorretos. | Verifique as credenciais. A mensagem é a mesma exista a conta ou não. |
 | `403` | Conta banida, encerrada ou congelada. | Entre em contato com o suporte. |
-| `428` | `CHALLENGE_REQUIRED`. Só é retornado enquanto a plataforma está mitigando ativamente um ataque de credential stuffing; um desafio de verificação humana está sendo exigido. | Continue usando um token que você já possui, ou aguarde e tente novamente. Clientes automatizados não conseguem resolver o desafio. |
+| `428` | `CHALLENGE_REQUIRED`. Só é retornado enquanto a plataforma está mitigando ativamente um ataque de credential stuffing; um desafio de verificação humana está sendo exigido. | Continue usando uma credencial que você já possui, ou aguarde e tente novamente. Clientes automatizados não conseguem resolver o desafio. Uma chave de API nunca recebe esse desafio. |
 | `429` | Limite de taxa de login excedido. | Aguarde os segundos indicados em `Retry-After` e reutilize os tokens existentes em vez de fazer login novamente. |
+
+## Autenticação de dois fatores {#two-factor-authentication}
+
+A autenticação de dois fatores na 4casters protege os **saques**, não o login. Ativá-la na sua conta não muda como você se autentica na API: `POST /user/login` nunca pede um código, e as chaves de API não são afetadas.
 
 ## Mantendo as credenciais seguras {#keeping-credentials-safe}
 
-- Guarde o nome de usuário e a senha em variáveis de ambiente ou em um gerenciador de segredos, nunca no controle de versão.
-- Trate o token como uma senha. Qualquer um que o possua pode enviar ordens e ler sua conta.
-- Considere uma conta dedicada para o trading automatizado, de modo que uma credencial de bot vazada não exponha seu saldo principal. As contas são abertas da mesma forma que qualquer conta de usuário.
+- Guarde chaves, nomes de usuário e senhas em variáveis de ambiente ou em um gerenciador de segredos, nunca no controle de versão.
+- Trate uma chave ou um token como uma senha. Qualquer um que o possua pode enviar ordens e ler sua conta.
+- Dê a cada programa a sua própria chave de API, com o nome do programa, e restrinja-a aos endereços de onde ele roda. Se uma vazar, revogue só essa.
+- Considere uma conta dedicada para o trading automatizado, de modo que uma credencial vazada não exponha seu saldo principal. As contas são abertas da mesma forma que qualquer conta de usuário.

@@ -9,7 +9,7 @@ description: 'Acceso programático al intercambio de apuestas peer-to-peer de 4c
 
 <CardGroup cols={3}>
   <Card title="API REST" icon="globe" href="/es/pages/rest/introduction">
-    Solicitud / respuesta por HTTPS. Úsala para inicio de sesión, estado de la cuenta, historial, consultas de mercado y colocación / edición / cancelación por lotes.
+    Solicitud / respuesta por HTTPS. Úsala para estado de la cuenta, historial, consultas de mercado y colocación / edición / cancelación por lotes.
   </Card>
   <Card title="WebSocket de órdenes" icon="bolt" href="/es/pages/websocket/introduction">
     Canal persistente de baja latencia para colocar y cancelar órdenes. Úsalo cuando te importe la latencia de ida y vuelta.
@@ -23,7 +23,7 @@ description: 'Acceso programático al intercambio de apuestas peer-to-peer de 4c
 
 | Canal | Ideal para | Evitar para |
 | --- | --- | --- |
-| **REST** (`https://api.4casters.io`) | Inicio de sesión, información de cuenta, historial de apuestas, consultas, exploración de mercados, colocación / edición / cancelación por lotes, cualquier cosa que ejecutes desde un script o una tarea de backend. | Bucles internos ajustados donde importa la latencia de ida y vuelta. |
+| **REST** (`https://api.4casters.io`) | Información de cuenta, historial de apuestas, consultas, exploración de mercados, colocación / edición / cancelación por lotes, cualquier cosa que ejecutes desde un script o una tarea de backend. | Bucles internos ajustados donde importa la latencia de ida y vuelta. |
 | **WebSocket de órdenes** (`wss://orders-api.4casters.io/orders/ws`) | Trading en vivo: colocación + cancelación de baja latencia con una sesión persistente y correlación por `requestID`. | Lectura de estado: es un canal de escritura/comandos, no una API de consulta. |
 | **WebSocket de streaming** (`wss://streaming-api.4casters.io/...`) | Ticks del libro de órdenes en tiempo real (feed de precios) y eventos de cruce / liquidación por cuenta (feed de usuario). | Lecturas puntuales: usa REST en lugar de abrir un stream. |
 
@@ -34,7 +34,7 @@ Las tres APIs aceptan una credencial en el encabezado `Authorization` (tanto en 
 - Una **[clave de API](/es/pages/rest/api-keys)**, creada una vez en la página de tu cuenta. Para programas: sin inicio de sesión, sin rotación, con rangos de IP opcionales (IPv4 o IPv6) y caducidad, revocable por separado.
 - Un **token de inicio de sesión**, de [`POST /user/login`](/es/pages/rest/authentication) con tu nombre de usuario y contraseña. Lo que usa el sitio web; válido 30 días y después rotado en el lugar.
 
-Si estás leyendo esta documentación para escribir código, usa una clave. [Autenticación](/es/pages/authentication) compara ambas y cubre la vida útil del token, los errores y la higiene de credenciales.
+**Si estás leyendo esta documentación para escribir código, usa una clave de API.** Un programa que guarda un token de inicio de sesión deja de funcionar cuando el token se rota. [Autenticación](/es/pages/authentication) compara ambas y cubre la vida útil del token, los errores y la higiene de credenciales.
 
 ## Convenciones {#conventions}
 

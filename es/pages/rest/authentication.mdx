@@ -4,9 +4,11 @@ description: 'POST /user/login: cambia una contraseña por un token de inicio de
 openapi: 'POST /user/login'
 ---
 
-Todas las rutas autenticadas aceptan una credencial en el encabezado `Authorization`: una [clave de API](/es/pages/rest/api-keys), que creas una vez en la página de tu cuenta, o un **token de inicio de sesión**, que este endpoint devuelve a cambio de tu contraseña. Si estás escribiendo un programa, usa una clave y sáltate esta página; la [descripción general de autenticación](/es/pages/authentication) compara ambas.
+<Warning>
+Un token de inicio de sesión se rota en el lugar 30 días después del inicio de sesión. A partir de entonces el valor antiguo devuelve `401` en todas las solicitudes, así que un programa que inicia sesión una vez y guarda el token deja de funcionar a los 30 días. Los programas deben usar una [clave de API](/es/pages/rest/api-keys), que nunca se rota. Consulta [Rotación de token](#token-rotation).
+</Warning>
 
-Un token de inicio de sesión es válido durante **30 días**; después se rota en el lugar (consulta [Rotación de tokens](#token-rotation)).
+Todas las rutas autenticadas aceptan una credencial en el encabezado `Authorization`: una [clave de API](/es/pages/rest/api-keys), que creas una vez en la página de tu cuenta, o un **token de inicio de sesión**, que este endpoint devuelve a cambio de tu contraseña. Si estás escribiendo un programa, usa una clave y sáltate esta página; la [descripción general de autenticación](/es/pages/authentication) compara ambas.
 
 ## Iniciar sesión {#log-in}
 
@@ -95,7 +97,7 @@ Si no se proporciona credencial, o es desconocida, está revocada o caducada, el
 
 ## Rotación de token {#token-rotation}
 
-Las solicitudes autenticadas con tokens de más de 30 días rotan automáticamente a un token nuevo. Cuando ocurre, el token nuevo se devuelve en el encabezado de respuesta `X-Auth-Token` (y como cookie `auth` firmada actualizada). El token antiguo deja de funcionar de inmediato; la solicitud que provocó la rotación sigue teniendo éxito, pero cada solicitud posterior con el valor antiguo devuelve `401`. Las integraciones de larga duración deben vigilar este encabezado y persistir el valor nuevo, o simplemente volver a iniciar sesión ante cualquier `401`.
+Las solicitudes autenticadas con tokens de más de 30 días rotan automáticamente a un token nuevo. Cuando ocurre, el token nuevo se devuelve en el encabezado de respuesta `X-Auth-Token` (y como cookie `auth` firmada actualizada). El token antiguo deja de funcionar de inmediato; la solicitud que provocó la rotación sigue teniendo éxito, pero cada solicitud posterior con el valor antiguo devuelve `401`. Las integraciones de larga duración deben usar una [clave de API](/es/pages/rest/api-keys), que nunca se rota. Una que tenga que seguir con un token de inicio de sesión debe vigilar este encabezado y persistir el valor nuevo, o simplemente volver a iniciar sesión ante cualquier `401`.
 
 ## Cerrar sesión {#logging-out}
 

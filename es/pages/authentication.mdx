@@ -51,6 +51,10 @@ No hay paso de inicio de sesión ni nada que renovar. La referencia completa, co
 
 ## Tokens de inicio de sesión {#login-tokens}
 
+<Warning>
+Un token de inicio de sesión se rota en el lugar 30 días después del inicio de sesión. A partir de entonces el valor antiguo devuelve `401` en todas las solicitudes, así que un programa que inicia sesión una vez y guarda el token deja de funcionar a los 30 días. Los programas deben usar una [clave de API](/es/pages/rest/api-keys), que nunca se rota. Consulta [Vida útil del token](#token-lifetime).
+</Warning>
+
 Un token de inicio de sesión es lo que el sitio web conserva después de que inicias sesión. Funciona en todas las APIs, así que sirve para un experimento rápido o un script puntual; para cualquier cosa que siga ejecutándose, prefiere una clave.
 
 ### 1. Iniciar sesión {#1-log-in}

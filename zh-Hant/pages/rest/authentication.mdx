@@ -1,14 +1,14 @@
 ---
-title: '認證'
-description: '登入併為請求授權'
+title: '登入'
+description: 'POST /user/login：用密碼換取登入令牌'
 openapi: 'POST /user/login'
 ---
 
-<Note>
-**沒有 API 金鑰。**4casters 目前還不發放 API 金鑰。使用你帳戶的使用者名稱和密碼登入，就像在網站上一樣，然後使用回傳的令牌。令牌如何在三套 API 中使用、以及如何處理它 30 天的有效期，見 [認證概述](/zh-Hant/pages/authentication)。
-</Note>
+<Warning>
+登入令牌會在登入 30 天之後就地輪換。此後舊值在每個請求上都回傳 `401`，因此只登入一次並儲存令牌的程式會在 30 天之後停止工作。程式應使用 [API 金鑰](/zh-Hant/pages/rest/api-keys)，它永遠不會被輪換。見 [令牌輪換](#token-rotation)。
+</Warning>
 
-要使用任何需認證的路由，你需要一個認證令牌。令牌透過登入獲取，有效期為 **30 天**，之後需要重新登入。
+每個需認證的路由都在 `Authorization` 請求標頭中接受一個憑證：一個 [API 金鑰](/zh-Hant/pages/rest/api-keys)，在你的帳戶頁面建立一次即可；或一個**登入令牌**，由本端點用你的密碼換取並回傳。如果你在寫程式，請使用金鑰並跳過本頁；[認證概述](/zh-Hant/pages/authentication) 對兩者做了比較。
 
 ## 登入 {#log-in}
 
@@ -67,12 +67,12 @@ curl -X POST https://api.4casters.io/user/login \
 | ------ | ------- |
 | `400`  | `username` 和 `password` 為必填。 |
 | `401`  | 使用者名稱或密碼不正確。 |
-| `403`  | 帳戶被封禁、鎖定或已關閉。 |
+| `403`  | 帳戶被封禁、鎖定、已關閉或已凍結。 |
 | `429`  | 超出登入速率限制。 |
 
 ## 為請求授權 {#authorizing-requests}
 
-在後續每個請求中傳遞來自 `data.user.auth` 的令牌。按以下優先順序接受三種請求標頭 / 酬載格式：
+在後續每個請求中傳遞來自 `data.user.auth` 的令牌。API 金鑰放在完全相同的位置。按以下優先順序接受三種請求標頭 / 酬載格式：
 
 <Tabs>
   <Tab title="Authorization 請求標頭（推薦）">
@@ -93,15 +93,15 @@ curl -X POST https://api.4casters.io/user/login \
   </Tab>
 </Tabs>
 
-如果未提供令牌 — 或令牌未知 / 已過期 — 伺服器回應 `401 InvalidCredentials`。
+如果未提供憑證，或憑證未知、已撤銷或已過期，伺服器回應 `401 InvalidCredentials`（已過期的 API 金鑰會得到 `401 ApiKeyExpired`）。因請求來源或因帳戶被凍結而被拒絕的憑證是 `403`；[API 金鑰頁面](/zh-Hant/pages/rest/api-keys#responses) 列出了每一條訊息。
 
 ## 令牌輪換 {#token-rotation}
 
-使用超過 30 天的令牌發起的已認證請求會自動輪換為新令牌。發生時，新令牌會在 `X-Auth-Token` 回應標頭中回傳（並作為更新後的簽名 `auth` Cookie）。舊令牌立即失效；觸發輪換的那次請求仍會成功，但之後任何使用舊值的請求都會回傳 `401`。長期執行的整合應監聽此回應標頭並持久化新值，或者乾脆在遇到任何 `401` 時重新登入。
+使用超過 30 天的令牌發起的已認證請求會自動輪換為新令牌。發生時，新令牌會在 `X-Auth-Token` 回應標頭中回傳（並作為更新後的簽名 `auth` Cookie）。舊令牌立即失效；觸發輪換的那次請求仍會成功，但之後任何使用舊值的請求都會回傳 `401`。長期執行的整合應使用 [API 金鑰](/zh-Hant/pages/rest/api-keys)，它永遠不會被輪換。必須繼續使用登入令牌的整合應監聽此回應標頭並持久化新值，或者乾脆在遇到任何 `401` 時重新登入。
 
 ## 登出 {#logging-out}
 
-`POST /user/logout` 會使發起該呼叫所用的令牌失效。之後使用該令牌的請求回傳 `401`；同一帳戶持有的其他令牌不受影響。
+`POST /user/logout` 會使發起該呼叫所用的令牌失效。之後使用該令牌的請求回傳 `401`；同一帳戶持有的其他令牌以及 API 金鑰不受影響。登出需要登入令牌；金鑰在這裡會被拒絕，回傳 `403 LoginSessionRequired`。
 
 ## 雙重認證 {#two-factor-authentication}
 

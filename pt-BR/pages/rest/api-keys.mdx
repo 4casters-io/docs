@@ -1,0 +1,133 @@
+---
+title: 'Chaves de API'
+description: 'Credenciais de longa duração para programas, gerenciadas na página da sua conta'
+---
+
+Uma chave de API é uma credencial que você cria para um programa. Ela autentica como a sua conta em todas as APIs da 4casters, nunca expira a menos que você defina uma expiração, nunca é rotacionada sem que você saiba e pode ser restrita aos endereços de rede que você escolher. Você pode ter quantas chaves quiser e revogar cada uma separadamente, de modo que uma chave vazada custa uma chave, não a sua senha.
+
+Se você está decidindo entre uma chave e um token de login, comece por [Autenticação](/pt-BR/pages/authentication).
+
+## Criar uma chave {#create-a-key}
+
+1. Entre em [4casters.io](https://4casters.io) e abra **Minha conta → Segurança → API Keys → Manage**, ou vá direto para [4casters.io/account/api-keys](https://4casters.io/account/api-keys).
+2. Clique em **Create Key**. Dê um nome a ela, opcionalmente restrinja-a a faixas de IP e, se quiser, defina uma expiração.
+3. Copie a chave da confirmação. **Ela é exibida uma única vez.** A 4casters guarda apenas um hash dela; se você a perder, revogue-a e crie outra.
+
+Criar, alterar e revogar chaves exige uma sessão iniciada no site. Uma chave não pode criar nem revogar chaves.
+
+## Anatomia de uma chave {#anatomy-of-a-key}
+
+```
+4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF
+└──────┬───┘ └──────────────────────┬──────────────────────┘└─┬──┘
+    Key ID                        secret                    check
+```
+
+| Parte | Exemplo | O que é |
+| --- | --- | --- |
+| **Key ID** | `4ck_Wk15VXFX` | Identifica a chave: o marcador `4ck_` (uma chave da 4casters) mais oito caracteres. Não é secreto. É o que a página da conta lista e o que você deve citar em um pedido de suporte. |
+| **secret** (segredo) | `T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k` | 32 bytes aleatórios em base64url, 43 caracteres. Apenas o hash da chave inteira é armazenado. |
+| **check** (verificação) | `1kH2SF` | O CRC32 de tudo o que vem antes, em seis caracteres base62. Uma chave digitada errado ou truncada é recusada antes de qualquer consulta, e um scanner de segredos consegue reconhecer uma chave real sem falsos positivos. Não é um recurso de segurança. |
+
+Trate a string inteira como a credencial. Mantenha-a fora do controle de versão, do código do lado do cliente e dos logs.
+
+## Usar uma chave {#use-a-key}
+
+Envie a chave no cabeçalho `Authorization`, exatamente onde vai um token de login. O prefixo `Bearer ` é opcional. Nada mais muda: os mesmos endpoints, as mesmas mensagens, as mesmas respostas.
+
+<Tabs>
+  <Tab title="API REST">
+    <CodeGroup>
+    ```bash curl
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: 4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF"
+    ```
+
+    ```javascript JavaScript
+    const res = await fetch('https://api.4casters.io/user/getMe', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    const { data } = await res.json();
+    ```
+
+    ```python Python
+    import os, requests
+
+    res = requests.get(
+        "https://api.4casters.io/user/getMe",
+        headers={"Authorization": os.environ["FOURCASTERS_API_KEY"]},
+    )
+    data = res.json()["data"]
+    ```
+    </CodeGroup>
+  </Tab>
+  <Tab title="WebSocket de ordens">
+    ```javascript
+    const WebSocket = require('ws');
+    const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+    Uma chave recusada faz o handshake falhar com o status HTTP da [tabela abaixo](#responses). Consulte [API de ordens](/pt-BR/pages/websocket/introduction).
+  </Tab>
+  <Tab title="WebSocket de streaming">
+    ```javascript
+    const WebSocket = require('ws');
+    const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+    O mesmo vale para `/price-stream`. Consulte [API de streaming](/pt-BR/pages/streaming/introduction).
+  </Tab>
+</Tabs>
+
+Não há etapa de login nem nada para renovar. Uma chave continua funcionando até você revogá-la ou até ela atingir a expiração; um WebSocket aberto com uma chave é fechado em até um minuto depois de qualquer uma das duas coisas.
+
+## IPs permitidos {#allowed-ips}
+
+Uma chave pode ser restrita a uma lista de endereços de cliente: IPv4 ou IPv6, endereços individuais ou faixas CIDR, misturados livremente. Uma requisição vinda de qualquer outro endereço é recusada com `403 ApiKeyIpNotAllowed`, em todas as requisições, de modo que uma chave que sai da sua rede para de funcionar na hora. Uma lista vazia significa que a chave funciona de qualquer lugar.
+
+| Entrada | Corresponde a |
+| --- | --- |
+| `203.0.113.9` | Esse único endereço IPv4. |
+| `10.0.0.0/8` | Todos os endereços IPv4 de `10.0.0.0` a `10.255.255.255`. |
+| `2001:db8:1234::/64` | Todos os endereços IPv6 desse /64. A maioria dos provedores entrega a um host um /64 inteiro e o host pode rotacionar dentro dele, então liste o /64 em vez de um único endereço IPv6. |
+
+O endereço verificado é aquele de onde a sua requisição chega à 4casters. Se o seu programa está atrás de NAT ou de um proxy, é o endereço público do proxy. Você pode alterar os IPs permitidos de uma chave a qualquer momento na página da conta; a chave em si não muda.
+
+## Expiração {#expiry}
+
+Opcional, escolhida quando a chave é criada: nunca, 30, 90 ou 365 dias. Uma chave expirada é recusada com `401 ApiKeyExpired` e continua listada na página da conta, marcada como **Expired**, até você revogá-la.
+
+## O que uma chave pode e não pode fazer {#what-a-key-can-and-cannot-do}
+
+Uma chave age como a sua conta na exchange: ler suas apostas e posições, ler mercados, enviar, editar e cancelar ordens por REST ou pelo WebSocket de ordens, assinar os feeds de streaming e tudo o mais que um token de login pode fazer, **exceto** a administração da conta. Estas ações exigem uma sessão iniciada no site e respondem `403 LoginSessionRequired` a uma chave:
+
+- Criar, renomear, alterar ou revogar chaves de API
+- Alterar sua senha, nome ou número de telefone
+- Configurar a autenticação de dois fatores
+- Saques e endereços de saque
+
+As demais proteções da sua conta também valem para as chaves: uma conta congelada recusa as suas chaves, e uma whitelist de IPs para a conta inteira, onde houver uma, vale além dos IPs permitidos de cada chave.
+
+## Gerenciar chaves {#manage-keys}
+
+Em **Minha conta → Segurança → API Keys**, o menu de cada chave oferece:
+
+- **Rename** (renomear)
+- **Edit Allowed IPs** (editar IPs permitidos)
+- **Revoke** (revogar). Vale a partir da próxima requisição, e qualquer WebSocket aberto com essa chave é fechado em até um minuto. O que ainda estiver usando a chave recebe `401 InvalidCredentials`.
+
+A lista mostra, para cada chave, o nome, o Key ID, os IPs permitidos, a data de criação, o último uso e a expiração. O último uso conta requisições REST (atualizado no máximo uma vez por minuto); um handshake WebSocket não o atualiza.
+
+## Respostas {#responses}
+
+Os mesmos status em REST (como resposta HTTP) e nos WebSockets (como resposta do handshake).
+
+| Status | `error.message` | Significado |
+| --- | --- | --- |
+| `401` | `InvalidCredentials` | Chave desconhecida, malformada ou revogada. |
+| `401` | `ApiKeyExpired` | A chave passou da expiração. |
+| `403` | `ApiKeyIpNotAllowed` | A requisição veio de fora dos IPs permitidos da chave. |
+| `403` | `LoginSessionRequired` | A rota exige uma sessão no site, não uma chave. |
+| `403` | `AccountFrozen` | A conta está congelada. |

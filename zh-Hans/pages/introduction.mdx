@@ -3,13 +3,13 @@ title: '4casters API'
 description: '以编程方式访问 4casters 点对点博彩交易所'
 ---
 
-4casters 提供三套 API，共用同一认证令牌以及同一套底层账户 / 订单簿 / 结算引擎。按你要构建的功能选择其一，也可以组合使用 — 大多数集成用 REST 完成初始化与历史查询，用 WebSocket 进行实时交易。
+4casters 提供三套 API，共用相同的凭据以及同一套底层账户 / 订单簿 / 结算引擎。按你要构建的功能选择其一，也可以组合使用 — 大多数集成用 REST 完成初始化与历史查询，用 WebSocket 进行实时交易。
 
 ## 选择 API {#choose-your-api}
 
 <CardGroup cols={3}>
   <Card title="REST API" icon="globe" href="/zh-Hans/pages/rest/introduction">
-    基于 HTTPS 的请求 / 响应。用于登录、账户状态、历史记录、市场查询，以及批量下单 / 改单 / 取消。
+    基于 HTTPS 的请求 / 响应。用于账户状态、历史记录、市场查询，以及批量下单 / 改单 / 取消。
   </Card>
   <Card title="订单 WebSocket" icon="bolt" href="/zh-Hans/pages/websocket/introduction">
     用于下单和取消订单的持久低延迟通道。在你关心往返延迟时使用。
@@ -23,20 +23,18 @@ description: '以编程方式访问 4casters 点对点博彩交易所'
 
 | 接口 | 适用于 | 不适用于 |
 | --- | --- | --- |
-| **REST** (`https://api.4casters.io`) | 登录、账户信息、投注历史、查询、市场浏览、批量下单 / 改单 / 取消，以及任何你会从脚本或后端任务运行的操作。 | 往返延迟很关键的紧凑内循环。 |
+| **REST** (`https://api.4casters.io`) | 账户信息、投注历史、查询、市场浏览、批量下单 / 改单 / 取消，以及任何你会从脚本或后端任务运行的操作。 | 往返延迟很关键的紧凑内循环。 |
 | **订单 WebSocket** (`wss://orders-api.4casters.io/orders/ws`) | 实时交易：带持久会话和 `requestID` 关联的低延迟下单 + 取消。 | 读取状态 — 这是写入/命令通道，不是查询 API。 |
 | **推送 WebSocket** (`wss://streaming-api.4casters.io/...`) | 实时订单簿行情（价格推送）以及按账户的成交 / 结算事件（用户推送）。 | 一次性读取 — 请用 REST，而不是打开推送连接。 |
 
 ## 认证 {#authentication}
 
-**没有 API 密钥。**你使用在 4casters.io 登录时的同一组用户名和密码进行认证，三套 API 共用登录返回的同一个令牌。API 密钥已在规划中；当前状态见 [认证](/zh-Hans/pages/authentication)。
+三套 API 都在 `Authorization` 请求头中接受一个凭据（REST 请求和 WebSocket 握手均如此）。凭据有两种：
 
-1. 在 REST API 上使用用户名和密码调用 [`POST /user/login`](/zh-Hans/pages/rest/authentication)。
-2. 在后续每个请求中发送返回的令牌：
-   - **REST**：`Authorization: Bearer <token>` 请求头。
-   - **WebSockets**：握手时使用 `Authorization: <token>` 请求头。
+- **[API 密钥](/zh-Hans/pages/rest/api-keys)**，在你的账户页面创建一次即可。供程序使用：没有登录步骤，不会轮换，可选的 IP 段（IPv4 或 IPv6）和过期时间，可单独撤销。
+- **登录令牌**，来自使用用户名和密码调用的 [`POST /user/login`](/zh-Hans/pages/rest/authentication)。网站使用的就是它；有效期 30 天，之后就地轮换。
 
-令牌有效期为 30 天，之后会自动轮换。令牌有效期、错误处理和凭据建议见 [认证](/zh-Hans/pages/authentication)，完整的响应结构见 [REST 登录参考](/zh-Hans/pages/rest/authentication)。
+**如果你阅读这些文档是为了写代码，请使用 API 密钥。**保存登录令牌的程序会在令牌轮换时停止工作。[认证](/zh-Hans/pages/authentication) 对两者做了比较，并涵盖令牌有效期、错误和凭据安全。
 
 ## 约定 {#conventions}
 
@@ -51,7 +49,7 @@ description: '以编程方式访问 4casters 点对点博彩交易所'
 
 大多数非平凡客户端会组合使用全部三套接口：
 
-1. **REST** — 调用一次 `POST /user/login`，缓存令牌，然后调用 `GET /user/getMe` 和 `GET /games/v2/leagues` 以初始化状态。
+1. **REST** — 使用你的 API 密钥，调用 `GET /user/getMe` 和 `GET /games/v2/leagues` 以初始化状态。
 2. **推送 WebSocket** — 打开你关心的市场价格推送，以及用户推送以响应你自己的成交 / 结算。
 3. **订单 WebSocket** — 打开持久连接，以低延迟下单 / 取消，并通过 `requestID` 关联响应。
 4. **REST** — 回退到 `POST /myBets/getMatchedBets`、`/myBets/getOrdersForGame` 等，用于历史记录和对账。
