@@ -1,0 +1,133 @@
+---
+title: 'API 金鑰'
+description: '供程式使用的長期憑證，在你的帳戶頁面管理'
+---
+
+API 金鑰是你為程式建立的憑證。它在每套 4casters API 上都以你的帳戶身份認證，除非你設定了過期時間否則永不過期，不會在你不知情時被輪換，並且可以限制在你選擇的網路地址內。你可以持有任意數量的金鑰，並單獨撤銷其中每一個，所以一個金鑰洩露只損失一個金鑰，而不是你的密碼。
+
+如果你正在金鑰和登入令牌之間做選擇，請從 [認證](/zh-Hant/pages/authentication) 開始。
+
+## 建立金鑰 {#create-a-key}
+
+1. 在 [4casters.io](https://4casters.io) 登入，開啟 **我的帳戶 → 安全 → API Keys → Manage**，或直接前往 [4casters.io/account/api-keys](https://4casters.io/account/api-keys)。
+2. 點選 **Create Key**。為它命名，可選地把它限制在 IP 段內，並可選地設定過期時間。
+3. 從確認介面複製金鑰。**它只顯示一次。**4casters 只儲存它的雜湊；如果你丟失了它，請撤銷並另建一個。
+
+建立、修改和撤銷金鑰需要在網站上的已登入會話。金鑰不能建立或撤銷金鑰。
+
+## 金鑰的組成 {#anatomy-of-a-key}
+
+```
+4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF
+└──────┬───┘ └──────────────────────┬──────────────────────┘└─┬──┘
+    Key ID                        secret                    check
+```
+
+| 部分 | 示例 | 說明 |
+| --- | --- | --- |
+| **Key ID** | `4ck_Wk15VXFX` | 識別碼這個金鑰：`4ck_` 標記（表示 4casters 金鑰）加八個字元。不是機密。帳戶頁面列出的就是它，提交支援請求時也請引用它。 |
+| **secret**（機密） | `T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k` | 32 個隨機位元組，base64url 編碼，43 個字元。只儲存整個金鑰的雜湊。 |
+| **check**（校驗） | `1kH2SF` | 它之前所有內容的 CRC32，以六個 base62 字元表示。輸錯或被截斷的金鑰在任何查詢之前就會被拒絕，金鑰掃描器也能零誤報地識別真實金鑰。它不是安全特性。 |
+
+把整個字串當作憑證。不要讓它進入原始碼倉庫、用戶端代碼和日誌。
+
+## 使用金鑰 {#use-a-key}
+
+在 `Authorization` 請求標頭中傳送金鑰，與登入令牌的位置完全相同。`Bearer ` 前綴可選。其他一切不變：相同的端點、相同的訊息、相同的回應。
+
+<Tabs>
+  <Tab title="REST API">
+    <CodeGroup>
+    ```bash curl
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: 4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF"
+    ```
+
+    ```javascript JavaScript
+    const res = await fetch('https://api.4casters.io/user/getMe', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    const { data } = await res.json();
+    ```
+
+    ```python Python
+    import os, requests
+
+    res = requests.get(
+        "https://api.4casters.io/user/getMe",
+        headers={"Authorization": os.environ["FOURCASTERS_API_KEY"]},
+    )
+    data = res.json()["data"]
+    ```
+    </CodeGroup>
+  </Tab>
+  <Tab title="訂單 WebSocket">
+    ```javascript
+    const WebSocket = require('ws');
+    const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+    被拒絕的金鑰會使握手失敗，HTTP 狀態碼見[下表](#responses)。見 [訂單 API](/zh-Hant/pages/websocket/introduction)。
+  </Tab>
+  <Tab title="推送 WebSocket">
+    ```javascript
+    const WebSocket = require('ws');
+    const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+    `/price-stream` 同理。見 [推送 API](/zh-Hant/pages/streaming/introduction)。
+  </Tab>
+</Tabs>
+
+沒有登入步驟，也沒有需要重新整理的東西。金鑰會一直有效，直到你撤銷它或它到達過期時間；用金鑰開啟的 WebSocket 會在其中任一情況發生後一分鐘內被關閉。
+
+## 允許的 IP {#allowed-ips}
+
+金鑰可以限制在一個用戶端地址列表內：IPv4 或 IPv6，單個地址或 CIDR 段，可自由混用。來自任何其他地址的請求會被拒絕並回傳 `403 ApiKeyIpNotAllowed`，每個請求都如此，所以離開其網路的金鑰會立刻停止工作。列表為空表示金鑰在任何地方都可用。
+
+| 條目 | 匹配 |
+| --- | --- |
+| `203.0.113.9` | 這一個 IPv4 地址。 |
+| `10.0.0.0/8` | 從 `10.0.0.0` 到 `10.255.255.255` 的所有 IPv4 地址。 |
+| `2001:db8:1234::/64` | 該 /64 內的所有 IPv6 地址。大多數服務商會給一臺主機分配整個 /64，主機可能在其中輪換地址，所以請列出這個 /64，而不是單個 IPv6 地址。 |
+
+檢查的是你的請求到達 4casters 時的來源地址。如果你的程式位於 NAT 或代理之後，那就是代理的公網地址。你可以隨時在帳戶頁面修改金鑰允許的 IP；金鑰本身不變。
+
+## 過期時間 {#expiry}
+
+可選，在建立金鑰時選擇：永不、30 天、90 天或 365 天。已過期的金鑰會被拒絕並回傳 `401 ApiKeyExpired`，並在帳戶頁面上繼續列出、標記為 **Expired**，直到你撤銷它。
+
+## 金鑰能做什麼、不能做什麼 {#what-a-key-can-and-cannot-do}
+
+金鑰在交易所上代表你的帳戶行事：讀取你的投注和持倉、讀取市場、透過 REST 或訂單 WebSocket 下單、改單和取消訂單、訂閱推送，以及登入令牌能做的其他一切，帳戶管理**除外**。以下操作需要網站上的已登入會話，對金鑰回傳 `403 LoginSessionRequired`：
+
+- 建立、重新命名、修改或撤銷 API 金鑰
+- 修改你的密碼、姓名或電話號碼
+- 設定雙重認證
+- 提款和提款地址
+
+你帳戶的其他保護同樣適用於金鑰：被凍結的帳戶會拒絕它的金鑰；設定了帳戶級 IP 白名單時，它會疊加在每個金鑰自己的允許 IP 之上。
+
+## 管理金鑰 {#manage-keys}
+
+在 **我的帳戶 → 安全 → API Keys** 中，每個金鑰的選單提供：
+
+- **Rename**（重新命名）
+- **Edit Allowed IPs**（編輯允許的 IP）
+- **Revoke**（撤銷）。在下一個請求時生效，用該金鑰開啟的任何 WebSocket 會在一分鐘內被關閉。仍在使用該金鑰的程式會收到 `401 InvalidCredentials`。
+
+列表顯示每個金鑰的名稱、Key ID、允許的 IP、建立日期、最近使用時間和過期時間。最近使用時間統計的是 REST 請求（最多每分鐘更新一次）；WebSocket 握手不會更新它。
+
+## 回應 {#responses}
+
+REST（作為 HTTP 回應）和 WebSocket（作為握手回應）使用相同的狀態碼。
+
+| 狀態碼 | `error.message` | 含義 |
+| --- | --- | --- |
+| `401` | `InvalidCredentials` | 金鑰未知、格式錯誤或已撤銷。 |
+| `401` | `ApiKeyExpired` | 金鑰已超過其過期時間。 |
+| `403` | `ApiKeyIpNotAllowed` | 請求來自金鑰允許的 IP 之外。 |
+| `403` | `LoginSessionRequired` | 該路由需要網站會話，而不是金鑰。 |
+| `403` | `AccountFrozen` | 帳戶已被凍結。 |

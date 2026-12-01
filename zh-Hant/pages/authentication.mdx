@@ -1,23 +1,63 @@
 ---
 title: '認證'
-description: '沒有 API 金鑰。你的 4casters 登入就是你的 API 憑證。'
+description: '兩種憑證：程式用 API 金鑰，其他情況用登入令牌'
 ---
 
-<Warning>
-**4casters 目前不發放 API 金鑰。**你使用在 [4casters.io](https://4casters.io) 登入時的同一組使用者名稱和密碼，對所有 4casters API 進行認證。無需在帳戶設定中申請、生成或複製任何東西。
+所有 4casters API，無論 REST 還是 WebSocket，認證方式都相同：在 `Authorization` 請求標頭中放一個憑證字串。憑證有兩種，唯一要決定的是用哪一種。
 
-專用 API 金鑰已在路線圖中。發布時會在 [更新日誌](/zh-Hant/pages/changelog) 中公告，本頁也會隨之更新。在此之前，你的登入就是憑證。
+| | API 金鑰 | 登入令牌 |
+| --- | --- | --- |
+| **適用物件** | 程式：機器人、腳本、後端任務。 | 網站，以及任何短期使用的場景。 |
+| **獲取方式** | 在你的帳戶頁面建立，一次即可。 | 使用使用者名稱和密碼呼叫 `POST /user/login`。 |
+| **有效期** | 直到你撤銷它，或到達你建立時選擇的過期時間。 | 30 天，之後在下一個請求時就地輪換。 |
+| **網路限制** | 按金鑰設定：IPv4 和 IPv6 地址或 CIDR 段。 | 無（可透過支援團隊安排帳戶級白名單）。 |
+| **撤銷** | 按金鑰撤銷，立即生效，在帳戶頁面操作。 | 登出；修改密碼會撤銷所有登入令牌。 |
+| **能否管理帳戶** | 不能。帳戶管理（金鑰、密碼、2FA、提款）需要網站會話。 | 能。 |
+
+**如果你寫的是無人值守執行的代碼，請使用 API 金鑰。**登入令牌是為了讓網站能讓你登入而存在的；它會輪換，會隨密碼修改而失效，而且一個洩露的登入令牌在你發現之前與你的密碼無異。
+
+## API 金鑰 {#api-keys}
+
+在 **我的帳戶 → 安全 → API Keys** 建立（或直接前往 [4casters.io/account/api-keys](https://4casters.io/account/api-keys)）：為它命名，可選地把它限制在你伺服器的 IP 段內並設定過期時間，然後從確認介面複製金鑰。它只顯示一次。
+
+金鑰形如 `4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF`。第一部分 `4ck_Wk15VXFX` 是它的 **Key ID**：不是機密，帳戶頁面用它來指代這個金鑰。其餘部分是機密。
+
+把它放在登入令牌所在的同一位置傳送：
+
+<Tabs>
+  <Tab title="REST API">
+    ```bash
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: 4ck_Wk15VXFX_T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k1kH2SF"
+    ```
+  </Tab>
+  <Tab title="訂單 WebSocket">
+    ```javascript
+    const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+  </Tab>
+  <Tab title="推送 WebSocket">
+    ```javascript
+    const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
+      headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+    });
+    ```
+  </Tab>
+</Tabs>
+
+沒有登入步驟，也沒有需要重新整理的東西。完整參考，包括允許的 IP、過期時間、金鑰不能做什麼，以及它可能產生的每一種錯誤，見 [API 金鑰頁面](/zh-Hant/pages/rest/api-keys)。
+
+## 登入令牌 {#login-tokens}
+
+<Warning>
+登入令牌會在登入 30 天之後就地輪換。此後舊值在每個請求上都回傳 `401`，因此只登入一次並儲存令牌的程式會在 30 天之後停止工作。程式應使用 [API 金鑰](/zh-Hant/pages/rest/api-keys)，它永遠不會被輪換。見 [令牌有效期](#token-lifetime)。
 </Warning>
 
-## 工作原理 {#how-it-works}
+登入令牌是你登入後網站持有的東西。它在每套 API 上都有效，所以用於快速試驗或一次性腳本沒有問題；任何需要持續執行的東西，請優先使用金鑰。
 
-1. 透過 REST API 的 `POST /user/login`，使用帳戶的使用者名稱（或電子郵件）和密碼**登入**。
-2. 在回應中**收到一個令牌**。它是一個 256 個字元的十六進位字串。
-3. 在每個 REST 請求和每次 WebSocket 握手中**傳送該令牌**。三套 API 接受同一個令牌。
-
-API 存取沒有單獨的註冊流程。只要能在網站上登入，就能使用 API。
-
-## 1. 登入 {#1-log-in}
+### 1. 登入 {#1-log-in}
 
 `POST https://api.4casters.io/user/login`
 
@@ -58,7 +98,7 @@ token = res.json()["data"]["user"]["auth"]
 
 `username` 欄位既可以填使用者名稱，也可以填帳戶的電子郵件。
 
-令牌位於回應主體的 `data.user.auth`。同一值也會被設為簽名的 `auth` Cookie；伺服器端整合應讀取 `data.user.auth` 並忽略該 Cookie。
+令牌位於回應主體的 `data.user.auth`：一個 256 個字元的十六進位字串。同一值也會被設為簽名的 `auth` Cookie；伺服器端整合應讀取 `data.user.auth` 並忽略該 Cookie。
 
 ```json
 {
@@ -73,13 +113,13 @@ token = res.json()["data"]["user"]["auth"]
 }
 ```
 
-完整的回應結構見 [REST 認證頁面](/zh-Hant/pages/rest/authentication)。
+完整的回應結構見 [REST 登入頁面](/zh-Hant/pages/rest/authentication)。
 
 <Tip>
 **只登入一次**，然後重複使用令牌。登入按 IP 和按帳戶速率限制，且每次成功登入都會簽發一個新令牌。再次登入不會使你已持有的令牌失效。
 </Tip>
 
-## 2. 傳送令牌 {#2-send-the-token}
+### 2. 傳送令牌 {#2-send-the-token}
 
 <Tabs>
   <Tab title="REST API">
@@ -116,37 +156,39 @@ token = res.json()["data"]["user"]["auth"]
   </Tab>
 </Tabs>
 
-## 令牌有效期 {#token-lifetime}
+### 令牌有效期 {#token-lifetime}
 
 | | |
 | --- | --- |
 | **有效期** | 自登入起 30 天。 |
 | **30 天之後** | 下一個已認證的 REST 請求會就地輪換令牌：舊值立即失效，替換值在 `X-Auth-Token` 回應標頭中回傳。 |
 | **登出** | `POST /user/logout` 會使發起該呼叫所用的令牌失效。該帳戶的其他令牌不受影響。 |
+| **修改密碼** | 使該帳戶的所有登入令牌失效。API 金鑰不受影響。 |
 
-對於長期執行的整合，請選擇以下做法之一：
+如果你必須用登入令牌執行超過一個月，請選擇以下做法之一：
 
 - **遇到任何 `401` 就重新登入。**最簡單也最穩健。把 `401` 當作「去獲取新令牌」，而不是致命錯誤。
-- **監聽 `X-Auth-Token`。**只要回應中出現該請求標頭，就持久化其值並從此使用它。
+- **監聽 `X-Auth-Token`。**只要回應中出現該回應標頭，就持久化其值並從此使用它。
 
-一個只登入一次、儲存令牌、從不檢視回應標頭的腳本，會恰好執行 30 天，然後每個請求都以 `401` 失敗。
+一個只登入一次、儲存令牌、從不檢視回應標頭的腳本，會恰好執行 30 天，然後每個請求都以 `401` 失敗。API 金鑰沒有這些問題。
 
-## 雙重認證 {#two-factor-authentication}
-
-4casters 的雙重認證保護的是**提款**，而不是登入。在帳戶上啟用它不會改變你對 API 的認證方式。`POST /user/login` 從不要求驗證碼。
-
-## 登入錯誤 {#login-errors}
+### 登入錯誤 {#login-errors}
 
 | 狀態碼 | 含義 | 處理方式 |
 | --- | --- | --- |
 | `400` | 請求主體缺少 `username` 或 `password`。 | 以 JSON 同時傳送兩者。 |
 | `401` | 使用者名稱或密碼不正確。 | 檢查憑證。無論帳戶是否存在，訊息都相同。 |
 | `403` | 帳戶已被封禁、關閉或凍結。 | 聯絡支援。 |
-| `428` | `CHALLENGE_REQUIRED`。僅在平台正在主動抵禦憑證填充攻擊時回傳；此時要求完成人機驗證。 | 繼續使用已持有的令牌，或稍後重試。腳本用戶端無法完成該驗證。 |
+| `428` | `CHALLENGE_REQUIRED`。僅在平台正在主動抵禦憑證填充攻擊時回傳；此時要求完成人機驗證。 | 繼續使用已持有的憑證，或稍後重試。腳本用戶端無法完成該驗證。API 金鑰永遠不會被要求驗證。 |
 | `429` | 超出登入速率限制。 | 按 `Retry-After` 指定的秒數退避，並重複使用現有令牌而不是重新登入。 |
+
+## 雙重認證 {#two-factor-authentication}
+
+4casters 的雙重認證保護的是**提款**，而不是登入。在帳戶上啟用它不會改變你對 API 的認證方式：`POST /user/login` 從不要求驗證碼，API 金鑰也不受影響。
 
 ## 保護憑證安全 {#keeping-credentials-safe}
 
-- 把使用者名稱和密碼存放在環境變數或金鑰管理器中，絕不要放進原始碼倉庫。
-- 像對待密碼一樣對待令牌。持有它的任何人都能下單並讀取你的帳戶。
-- 考慮為自動化交易使用專用帳戶，這樣洩露的機器人憑證不會危及你的主餘額。開設方式與任何使用者帳戶相同。
+- 把金鑰、使用者名稱和密碼存放在環境變數或金鑰管理器中，絕不要放進原始碼倉庫。
+- 像對待密碼一樣對待金鑰或令牌。持有它的任何人都能下單並讀取你的帳戶。
+- 給每個程式一個它自己的 API 金鑰，以程式命名，並把它限制在程式執行所在的地址。如果某個金鑰洩露，只撤銷那一個。
+- 考慮為自動化交易使用專用帳戶，這樣洩露的憑證不會危及你的主餘額。開設方式與任何使用者帳戶相同。
