@@ -3,7 +3,7 @@ title: 'Introducción'
 description: 'API REST pública del intercambio de apuestas peer-to-peer de 4casters'
 ---
 
-La API REST de 4casters te permite iniciar sesión, consultar juegos y el libro de órdenes, colocar / editar / cancelar órdenes y leer tu historial de apuestas de forma programática. Es la misma API que impulsa la aplicación web de 4casters.
+La API REST de 4casters te permite consultar juegos y el libro de órdenes, colocar / editar / cancelar órdenes y leer tu historial de apuestas de forma programática. Es la misma API que impulsa la aplicación web de 4casters.
 
 ## URL base {#base-url}
 
@@ -24,7 +24,7 @@ https://api.4casters.io
 
 ## Autenticación {#authentication}
 
-Casi todos los endpoints requieren autenticación: una credencial en el encabezado `Authorization`. Para un programa, crea una [clave de API](/es/pages/rest/api-keys) en la página de tu cuenta y envíala. Si no, inicia sesión una vez con [POST `/user/login`](/es/pages/rest/authentication) y envía el token devuelto. La [descripción general de autenticación](/es/pages/authentication) compara ambas.
+Casi todos los endpoints requieren autenticación: una credencial en el encabezado `Authorization`. Crea una [clave de API](/es/pages/rest/api-keys) en la página de tu cuenta y envíala: es la credencial para programas. Un token de inicio de sesión, de [POST `/user/login`](/es/pages/rest/authentication), es lo que usa el sitio web; se rota a los 30 días, y un programa que guarda uno deja de funcionar en ese momento. La [descripción general de autenticación](/es/pages/authentication) compara ambas.
 
 ## Errores por orden frente a errores HTTP {#per-order-errors-vs-http-errors}
 
