@@ -12,26 +12,18 @@ title: '4casters 推送 API'
 
 ## 认证 {#auth}
 
-两路推送均使用 4Casters 令牌进行认证。在 WebSocket 握手时于
-`Authorization` 请求头中发送令牌。服务器从令牌推导用户
-— **URL 中无需用户名**。
-
-### 获取令牌 {#get-a-token}
-
-没有单独的 API 密钥。使用你的 4Casters 用户名和密码，调用 4Casters REST API 的
-`/user/login` 端点登录。响应中包含可在此处使用的令牌。令牌有效期与轮换见
-[认证](/zh-Hans/pages/authentication)。
-
-见 [4Casters REST API 文档中的 `POST /user/login`](/zh-Hans/pages/rest/authentication)。
+两路推送均在 WebSocket 握手的 `Authorization` 请求头中使用 4casters 凭据进行认证：
+一个 [API 密钥](/zh-Hans/pages/rest/api-keys)（在你的账户页面创建；程序的正确选择），
+或来自 [`POST /user/login`](/zh-Hans/pages/rest/authentication) 的登录令牌。服务器从凭据推导用户
+— **URL 中无需用户名**。被拒绝的凭据会使握手以 `401` 或 `403` 失败；见 [认证](/zh-Hans/pages/authentication)。
 
 ### 连接 {#connect}
 
 <CodeGroup>
 ```javascript JavaScript
 const WebSocket = require('ws');
-const token = process.env.FOURCASTERS_TOKEN;
 const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
-  headers: { Authorization: token },
+  headers: { Authorization: process.env.FOURCASTERS_API_KEY },
 });
 ```
 </CodeGroup>

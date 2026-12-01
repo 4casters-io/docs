@@ -3,7 +3,7 @@ title: '简介'
 description: '4casters 点对点博彩交易所的公开 REST API'
 ---
 
-4casters REST API 让你可以登录、查询赛事和订单簿、下单 / 改单 / 取消订单，并以编程方式读取投注历史。它与驱动 4casters Web 应用的是同一套 API。
+4casters REST API 让你可以查询赛事和订单簿、下单 / 改单 / 取消订单，并以编程方式读取投注历史。它与驱动 4casters Web 应用的是同一套 API。
 
 ## 基础 URL {#base-url}
 
@@ -24,7 +24,7 @@ https://api.4casters.io
 
 ## 认证 {#authentication}
 
-几乎每个端点都需要认证。先通过 [POST `/user/login`](/zh-Hans/pages/rest/authentication) 登录一次，然后在每个请求中发送返回的认证令牌 — 详情见 [认证](/zh-Hans/pages/rest/authentication)。
+几乎每个端点都需要认证：在 `Authorization` 请求头中放一个凭据。在你的账户页面创建一个 [API 密钥](/zh-Hans/pages/rest/api-keys) 并发送它：这是供程序使用的凭据。登录令牌来自 [POST `/user/login`](/zh-Hans/pages/rest/authentication)，是网站使用的凭据；它会在 30 天之后轮换，保存它的程序届时会停止工作。[认证概述](/zh-Hans/pages/authentication) 对两者做了比较。
 
 ## 单笔订单错误与 HTTP 错误 {#per-order-errors-vs-http-errors}
 
@@ -51,12 +51,13 @@ HTTP 级别的错误（`4xx`、`5xx`）以 `{ "error": "<message>" }` 返回。
 
 ## 实时更新 {#real-time-updates}
 
-REST API 可与 [WebSocket 推送 API](/zh-Hans/pages/streaming/introduction) 搭配，获取实时订单簿行情以及按账户的成交 / 结算事件。`/user/login` 返回的认证令牌对两者都有效。
+REST API 可与 [WebSocket 推送 API](/zh-Hans/pages/streaming/introduction) 搭配，获取实时订单簿行情以及按账户的成交 / 结算事件。同一个凭据，无论密钥还是令牌，对两者都有效。
 
 ## 端点索引 {#endpoint-index}
 
 <CardGroup cols={2}>
-  <Card title="认证" href="/zh-Hans/pages/rest/authentication">登录并获取认证令牌。</Card>
+  <Card title="API 密钥" href="/zh-Hans/pages/rest/api-keys">为你的程序创建一个密钥，并在所有接口上使用它。</Card>
+  <Card title="登录" href="/zh-Hans/pages/rest/authentication">用密码换取 30 天有效的登录令牌。</Card>
   <Card title="用户"           href="/zh-Hans/pages/rest/user/get-me">账户信息、余额、投注和订单。</Card>
   <Card title="订单"         href="/zh-Hans/pages/rest/orders/place-order">下单、改单、查询和取消订单。</Card>
   <Card title="市场"        href="/zh-Hans/pages/rest/markets/get-orderbook">浏览联赛、赛事、参赛方和订单簿。</Card>
