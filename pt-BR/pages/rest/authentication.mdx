@@ -1,14 +1,14 @@
 ---
-title: 'Autenticação'
-description: 'Faça login e autorize requisições'
+title: 'Entrar'
+description: 'POST /user/login: troque uma senha por um token de login'
 openapi: 'POST /user/login'
 ---
 
-<Note>
-**Sem chaves de API.** A 4casters ainda não emite chaves de API. Faça login com o nome de usuário e a senha da sua conta, exatamente como faria no site, e use o token retornado. Consulte a [visão geral de autenticação](/pt-BR/pages/authentication) para ver como o token é usado nas três APIs e como lidar com seu tempo de vida de 30 dias.
-</Note>
+<Warning>
+Um token de login é rotacionado no ato 30 dias após o login. A partir daí o valor antigo retorna `401` em todas as requisições, de modo que um programa que faz login uma vez e guarda o token para de funcionar após 30 dias. Programas devem usar uma [chave de API](/pt-BR/pages/rest/api-keys), que nunca é rotacionada. Consulte [Rotação de token](#token-rotation).
+</Warning>
 
-Para usar qualquer rota autenticada você precisa de um token de autenticação. Os tokens são obtidos ao fazer login e são válidos por **30 dias**, após o que um novo login é necessário.
+Toda rota autenticada aceita uma credencial no cabeçalho `Authorization`: uma [chave de API](/pt-BR/pages/rest/api-keys), que você cria uma vez na página da sua conta, ou um **token de login**, que este endpoint retorna em troca da sua senha. Se você está escrevendo um programa, use uma chave e pule esta página; a [visão geral de autenticação](/pt-BR/pages/authentication) compara as duas.
 
 ## Entrar {#log-in}
 
@@ -67,12 +67,12 @@ Consulte [`User`](/api-reference/openapi.json) no esquema OpenAPI para todos os 
 | ------ | ------- |
 | `400`  | `username` e `password` são obrigatórios. |
 | `401`  | O nome de usuário ou a senha está incorreto. |
-| `403`  | Conta banida, bloqueada ou encerrada. |
+| `403`  | Conta banida, bloqueada, encerrada ou congelada. |
 | `429`  | Limite de taxa de login excedido. |
 
 ## Autorizar requisições {#authorizing-requests}
 
-Passe o token de `data.user.auth` em cada requisição seguinte. Três formatos de cabeçalho / payload são aceitos, nesta ordem de preferência:
+Passe o token de `data.user.auth` em cada requisição seguinte. Uma chave de API vai exatamente no mesmo lugar. Três formatos de cabeçalho / payload são aceitos, nesta ordem de preferência:
 
 <Tabs>
   <Tab title="Cabeçalho Authorization (recomendado)">
@@ -93,15 +93,15 @@ Passe o token de `data.user.auth` em cada requisição seguinte. Três formatos 
   </Tab>
 </Tabs>
 
-Se nenhum token for fornecido — ou o token for desconhecido / estiver expirado — o servidor responde com `401 InvalidCredentials`.
+Se nenhuma credencial for fornecida, ou se ela for desconhecida, estiver revogada ou expirada, o servidor responde com `401 InvalidCredentials` (uma chave de API expirada diz `401 ApiKeyExpired`). Uma credencial recusada pela origem da requisição, ou por uma conta congelada, é um `403`; a [página de chaves de API](/pt-BR/pages/rest/api-keys#responses) lista todas as mensagens.
 
 ## Rotação de token {#token-rotation}
 
-As requisições autenticadas com tokens de mais de 30 dias rotacionam automaticamente para um token novo. Quando isso ocorre, o token novo é retornado no cabeçalho de resposta `X-Auth-Token` (e como cookie `auth` assinado atualizado). O token antigo para de funcionar imediatamente; a requisição que provocou a rotação ainda tem sucesso, mas cada requisição seguinte com o valor antigo retorna `401`. As integrações de longa duração devem ficar atentas a esse cabeçalho e persistir o valor novo, ou simplesmente fazer login novamente em qualquer `401`.
+As requisições autenticadas com tokens de mais de 30 dias rotacionam automaticamente para um token novo. Quando isso ocorre, o token novo é retornado no cabeçalho de resposta `X-Auth-Token` (e como cookie `auth` assinado atualizado). O token antigo para de funcionar imediatamente; a requisição que provocou a rotação ainda tem sucesso, mas cada requisição seguinte com o valor antigo retorna `401`. As integrações de longa duração devem usar uma [chave de API](/pt-BR/pages/rest/api-keys), que nunca é rotacionada. Uma que precise continuar com um token de login deve ficar atenta a esse cabeçalho e persistir o valor novo, ou simplesmente fazer login novamente em qualquer `401`.
 
 ## Sair {#logging-out}
 
-`POST /user/logout` invalida o token usado para fazer a chamada. As requisições seguintes com esse token retornam `401`; os demais tokens da mesma conta não são afetados.
+`POST /user/logout` invalida o token usado para fazer a chamada. As requisições seguintes com esse token retornam `401`; os demais tokens da mesma conta, e as chaves de API, não são afetados. Sair exige um token de login; uma chave é recusada aqui com `403 LoginSessionRequired`.
 
 ## Autenticação de dois fatores {#two-factor-authentication}
 

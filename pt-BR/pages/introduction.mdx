@@ -3,13 +3,13 @@ title: 'API da 4casters'
 description: 'Acesso programático à exchange de apostas peer-to-peer da 4casters'
 ---
 
-A 4casters expõe três APIs que compartilham o mesmo token de autenticação e o mesmo motor subjacente de conta / livro de ordens / liquidação. Escolha a que corresponde ao que você está construindo, ou combine-as — a maioria das integrações usa REST para configuração e histórico e um WebSocket para trading ao vivo.
+A 4casters expõe três APIs que compartilham as mesmas credenciais e o mesmo motor subjacente de conta / livro de ordens / liquidação. Escolha a que corresponde ao que você está construindo, ou combine-as — a maioria das integrações usa REST para configuração e histórico e um WebSocket para trading ao vivo.
 
 ## Escolha sua API {#choose-your-api}
 
 <CardGroup cols={3}>
   <Card title="API REST" icon="globe" href="/pt-BR/pages/rest/introduction">
-    Requisição / resposta por HTTPS. Use para login, estado da conta, histórico, consultas de mercado e envio / edição / cancelamento em lote.
+    Requisição / resposta por HTTPS. Use para estado da conta, histórico, consultas de mercado e envio / edição / cancelamento em lote.
   </Card>
   <Card title="WebSocket de ordens" icon="bolt" href="/pt-BR/pages/websocket/introduction">
     Canal persistente de baixa latência para enviar e cancelar ordens. Use quando a latência de ida e volta for importante para você.
@@ -23,20 +23,18 @@ A 4casters expõe três APIs que compartilham o mesmo token de autenticação e 
 
 | Canal | Ideal para | Evitar para |
 | --- | --- | --- |
-| **REST** (`https://api.4casters.io`) | Login, informações da conta, histórico de apostas, consultas, exploração de mercados, envio / edição / cancelamento em lote, qualquer coisa que você execute a partir de um script ou tarefa de backend. | Loops internos ajustados onde a latência de ida e volta importa. |
+| **REST** (`https://api.4casters.io`) | Informações da conta, histórico de apostas, consultas, exploração de mercados, envio / edição / cancelamento em lote, qualquer coisa que você execute a partir de um script ou tarefa de backend. | Loops internos ajustados onde a latência de ida e volta importa. |
 | **WebSocket de ordens** (`wss://orders-api.4casters.io/orders/ws`) | Trading ao vivo: envio + cancelamento de baixa latência com uma sessão persistente e correlação por `requestID`. | Leitura de estado — é um canal de escrita/comandos, não uma API de consulta. |
 | **WebSocket de streaming** (`wss://streaming-api.4casters.io/...`) | Ticks do livro de ordens em tempo real (feed de preços) e eventos de preenchimento / liquidação por conta (feed de usuário). | Leituras pontuais — use REST em vez de abrir um stream. |
 
 ## Autenticação {#authentication}
 
-**Não há chaves de API.** Você se autentica com o mesmo nome de usuário e senha que usa para entrar em 4casters.io, e as três APIs compartilham o único token que o login retorna. Chaves de API estão planejadas; consulte [Autenticação](/pt-BR/pages/authentication) para saber o estado atual.
+As três APIs aceitam uma credencial no cabeçalho `Authorization` (tanto nas requisições REST quanto nos handshakes WebSocket). Existem dois tipos:
 
-1. Chame [`POST /user/login`](/pt-BR/pages/rest/authentication) na API REST com seu nome de usuário e senha.
-2. Envie o token retornado em cada requisição seguinte:
-   - **REST**: cabeçalho `Authorization: Bearer <token>`.
-   - **WebSockets**: cabeçalho `Authorization: <token>` no handshake.
+- Uma **[chave de API](/pt-BR/pages/rest/api-keys)**, criada uma vez na página da sua conta. Para programas: sem etapa de login, sem rotação, com faixas de IP opcionais (IPv4 ou IPv6) e expiração, revogável separadamente.
+- Um **token de login**, de [`POST /user/login`](/pt-BR/pages/rest/authentication) com seu nome de usuário e senha. É o que o site usa; válido por 30 dias e depois rotacionado no ato.
 
-Os tokens são válidos por 30 dias e depois são rotacionados automaticamente. Consulte [Autenticação](/pt-BR/pages/authentication) para o tempo de vida do token, o tratamento de erros e as recomendações sobre credenciais, e a [referência de login REST](/pt-BR/pages/rest/authentication) para a forma completa da resposta.
+**Se você está lendo esta documentação para escrever código, use uma chave de API.** Um programa que guarda um token de login para de funcionar quando o token é rotacionado. [Autenticação](/pt-BR/pages/authentication) compara as duas e cobre o tempo de vida do token, os erros e os cuidados com credenciais.
 
 ## Convenções {#conventions}
 
@@ -51,7 +49,7 @@ Os tokens são válidos por 30 dias e depois são rotacionados automaticamente. 
 
 A maioria dos clientes não triviais combina as três:
 
-1. **REST** — `POST /user/login` uma vez, guarde o token em cache e depois chame `GET /user/getMe` e `GET /games/v2/leagues` para inicializar o estado.
+1. **REST** — com a sua chave de API, chame `GET /user/getMe` e `GET /games/v2/leagues` para inicializar o estado.
 2. **WebSocket de streaming** — abra o feed de preços dos mercados que importam para você e o feed de usuário para reagir aos seus próprios preenchimentos / liquidações.
 3. **WebSocket de ordens** — abra uma conexão persistente e envie / cancele ordens com baixa latência, correlacionando as respostas por `requestID`.
 4. **REST** — recorra a `POST /myBets/getMatchedBets`, `/myBets/getOrdersForGame`, etc. para histórico e conciliação.

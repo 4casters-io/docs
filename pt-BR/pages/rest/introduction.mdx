@@ -3,7 +3,7 @@ title: 'Introdução'
 description: 'API REST pública da exchange de apostas peer-to-peer da 4casters'
 ---
 
-A API REST da 4casters permite que você faça login, consulte eventos e o livro de ordens, envie / edite / cancele ordens e leia seu histórico de apostas de forma programática. É a mesma API que move a aplicação web da 4casters.
+A API REST da 4casters permite que você consulte eventos e o livro de ordens, envie / edite / cancele ordens e leia seu histórico de apostas de forma programática. É a mesma API que move a aplicação web da 4casters.
 
 ## URL base {#base-url}
 
@@ -24,7 +24,7 @@ https://api.4casters.io
 
 ## Autenticação {#authentication}
 
-Quase todos os endpoints exigem autenticação. Faça login uma vez com [POST `/user/login`](/pt-BR/pages/rest/authentication) e depois envie o token de autenticação retornado em cada requisição: consulte [Autenticação](/pt-BR/pages/rest/authentication) para mais detalhes.
+Quase todos os endpoints exigem autenticação: uma credencial no cabeçalho `Authorization`. Crie uma [chave de API](/pt-BR/pages/rest/api-keys) na página da sua conta e envie-a: é a credencial para programas. Um token de login, de [POST `/user/login`](/pt-BR/pages/rest/authentication), é o que o site usa; ele é rotacionado após 30 dias, e um programa que guarda um para de funcionar nesse momento. A [visão geral de autenticação](/pt-BR/pages/authentication) compara as duas.
 
 ## Erros por ordem frente a erros HTTP {#per-order-errors-vs-http-errors}
 
@@ -51,12 +51,13 @@ Uma requisição que continua retornando `5xx` após 5 tentativas é uma falha d
 
 ## Atualizações em tempo real {#real-time-updates}
 
-A API REST é complementada pela [API de streaming WebSocket](/pt-BR/pages/streaming/introduction) para ticks do livro de ordens em tempo real e eventos de casamento / liquidação por conta. O token de autenticação que `/user/login` retorna serve para ambas.
+A API REST é complementada pela [API de streaming WebSocket](/pt-BR/pages/streaming/introduction) para ticks do livro de ordens em tempo real e eventos de casamento / liquidação por conta. A mesma credencial, chave ou token, funciona nas duas.
 
 ## Índice de endpoints {#endpoint-index}
 
 <CardGroup cols={2}>
-  <Card title="Autenticação" href="/pt-BR/pages/rest/authentication">Faça login e obtenha um token de autenticação.</Card>
+  <Card title="Chaves de API" href="/pt-BR/pages/rest/api-keys">Crie uma chave para o seu programa e use-a em todos os lugares.</Card>
+  <Card title="Entrar" href="/pt-BR/pages/rest/authentication">Troque uma senha por um token de login de 30 dias.</Card>
   <Card title="Usuário"           href="/pt-BR/pages/rest/user/get-me">Informações de conta, saldo, apostas e ordens.</Card>
   <Card title="Ordens"         href="/pt-BR/pages/rest/orders/place-order">Envie, edite, consulte e cancele ordens.</Card>
   <Card title="Mercados"        href="/pt-BR/pages/rest/markets/get-orderbook">Explore ligas, eventos, participantes e o livro de ordens.</Card>

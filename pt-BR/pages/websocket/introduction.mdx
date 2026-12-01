@@ -9,27 +9,20 @@ A API de ordens da 4casters permite enviar e cancelar ordens em tempo real e ger
 
 ## Autenticação {#auth}
 
-A conexão se autentica com um token da 4Casters. Envie o token no
-cabeçalho `Authorization` do handshake WebSocket. O servidor deriva o usuário
-a partir do token: **sem nome de usuário na URL**.
-
-### Obter um token {#get-a-token}
-
-Não há uma chave de API separada. Faça login com seu nome de usuário e senha
-da 4Casters chamando o endpoint `/user/login` da API REST da 4Casters. A resposta
-inclui um token que você pode usar aqui. Consulte [Autenticação](/pt-BR/pages/authentication)
-para o tempo de vida e a rotação do token.
-
-Consulte [`POST /user/login` na documentação da API REST da 4Casters](/pt-BR/pages/rest/authentication).
+A conexão se autentica com uma credencial da 4casters no cabeçalho `Authorization`
+do handshake WebSocket: uma [chave de API](/pt-BR/pages/rest/api-keys) (crie
+uma na página da sua conta; a escolha certa para um programa) ou um token de login
+de [`POST /user/login`](/pt-BR/pages/rest/authentication). O servidor deriva o
+usuário a partir da credencial: **sem nome de usuário na URL**. Uma credencial recusada
+faz o handshake falhar com `401` ou `403`; consulte [Autenticação](/pt-BR/pages/authentication).
 
 ### Conectar {#connect}
 
 <CodeGroup>
 ```javascript JavaScript
 const WebSocket = require('ws');
-const token = process.env.FOURCASTERS_TOKEN;
 const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
-  headers: { Authorization: token },
+  headers: { Authorization: process.env.FOURCASTERS_API_KEY },
 });
 ```
 </CodeGroup>
