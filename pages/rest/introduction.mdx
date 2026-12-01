@@ -3,7 +3,7 @@ title: 'Introduction'
 description: 'Public REST API for the 4casters peer-to-peer betting exchange'
 ---
 
-The 4casters REST API lets you log in, query games and the orderbook, place / edit / cancel orders, and read your bet history programmatically. It is the same API that powers the 4casters web app.
+The 4casters REST API lets you query games and the orderbook, place / edit / cancel orders, and read your bet history programmatically. It is the same API that powers the 4casters web app.
 
 ## Base URL
 
@@ -24,7 +24,7 @@ https://api.4casters.io
 
 ## Authentication
 
-Almost every endpoint requires authentication: one credential in the `Authorization` header. For a program, create an [API key](/pages/rest/api-keys) on your account page and send that. Otherwise log in once via [POST `/user/login`](/pages/rest/authentication) and send the returned token. The [Authentication overview](/pages/authentication) compares the two.
+Almost every endpoint requires authentication: one credential in the `Authorization` header. Create an [API key](/pages/rest/api-keys) on your account page and send that: it is the credential for programs. A login token, from [POST `/user/login`](/pages/rest/authentication), is what the website uses; it is rotated after 30 days, and a program that stores one stops working then. The [Authentication overview](/pages/authentication) compares the two.
 
 ## Per-order errors vs HTTP errors
 

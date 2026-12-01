@@ -9,7 +9,7 @@ description: 'Programmatic access to the 4casters peer-to-peer betting exchange'
 
 <CardGroup cols={3}>
   <Card title="REST API" icon="globe" href="/pages/rest/introduction">
-    Request / response over HTTPS. Use for login, account state, history, market lookups, and batch place / edit / cancel.
+    Request / response over HTTPS. Use for account state, history, market lookups, and batch place / edit / cancel.
   </Card>
   <Card title="Orders WebSocket" icon="bolt" href="/pages/websocket/introduction">
     Persistent low-latency channel for placing and cancelling orders. Use when you care about round-trip latency.
@@ -23,7 +23,7 @@ description: 'Programmatic access to the 4casters peer-to-peer betting exchange'
 
 | Surface | Best for | Avoid for |
 | --- | --- | --- |
-| **REST** (`https://api.4casters.io`) | Login, account info, bet history, lookups, market browse, batch place / edit / cancel, anything you'd run from a script or backend job. | Tight inner loops where round-trip latency matters. |
+| **REST** (`https://api.4casters.io`) | Account info, bet history, lookups, market browse, batch place / edit / cancel, anything you'd run from a script or backend job. | Tight inner loops where round-trip latency matters. |
 | **Orders WebSocket** (`wss://orders-api.4casters.io/orders/ws`) | Live trading: low-latency place + cancel with a persistent session and `requestID` correlation. | Reading state — it's a write/command channel, not a query API. |
 | **Streaming WebSocket** (`wss://streaming-api.4casters.io/...`) | Real-time orderbook ticks (price feed) and per-account fill / settle events (user feed). | One-shot reads — use REST instead of opening a stream. |
 
@@ -34,7 +34,7 @@ All three APIs take one credential in the `Authorization` header (REST requests 
 - An **[API key](/pages/rest/api-keys)**, created once on your account page. For programs: no login step, no rotation, optional IP ranges (IPv4 or IPv6) and expiry, revocable on its own.
 - A **login token**, from [`POST /user/login`](/pages/rest/authentication) with your username and password. What the website uses; valid 30 days, then rotated in place.
 
-If you are reading these docs to write code, use a key. [Authentication](/pages/authentication) compares the two and covers token lifetime, errors and credential hygiene.
+**If you are reading these docs to write code, use an API key.** A program that stores a login token stops working when the token is rotated. [Authentication](/pages/authentication) compares the two and covers token lifetime, errors and credential hygiene.
 
 ## Conventions
 

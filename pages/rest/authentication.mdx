@@ -4,9 +4,11 @@ description: 'POST /user/login: exchange a password for a login token'
 openapi: 'POST /user/login'
 ---
 
-Every authenticated route takes one credential in the `Authorization` header: an [API key](/pages/rest/api-keys), which you create once on your account page, or a **login token**, which this endpoint returns in exchange for your password. If you are writing a program, use a key and skip this page; the [Authentication overview](/pages/authentication) compares the two.
+<Warning>
+A login token is rotated in place 30 days after login. The old value then returns `401` on every request, so a program that logs in once and stores the token stops working after 30 days. Programs should use an [API key](/pages/rest/api-keys), which is never rotated. See [Token rotation](#token-rotation).
+</Warning>
 
-A login token is valid for **30 days**, after which it is rotated in place (see [Token rotation](#token-rotation)).
+Every authenticated route takes one credential in the `Authorization` header: an [API key](/pages/rest/api-keys), which you create once on your account page, or a **login token**, which this endpoint returns in exchange for your password. If you are writing a program, use a key and skip this page; the [Authentication overview](/pages/authentication) compares the two.
 
 ## Log in
 
@@ -95,7 +97,7 @@ If no credential is provided, or it is unknown, revoked or expired, the server r
 
 ## Token rotation
 
-Authenticated requests with tokens older than 30 days automatically rotate to a new token. When this happens, the new token is returned in the `X-Auth-Token` response header (and as an updated signed `auth` cookie). The old token stops working immediately; the request that triggered the rotation still succeeds, but every later request with the old value returns `401`. Long-lived integrations should watch for this header and persist the new value, or simply log in again on any `401`.
+Authenticated requests with tokens older than 30 days automatically rotate to a new token. When this happens, the new token is returned in the `X-Auth-Token` response header (and as an updated signed `auth` cookie). The old token stops working immediately; the request that triggered the rotation still succeeds, but every later request with the old value returns `401`. Long-lived integrations should use an [API key](/pages/rest/api-keys), which is never rotated. One that must stay on a login token should watch for this header and persist the new value, or simply log in again on any `401`.
 
 ## Logging out
 

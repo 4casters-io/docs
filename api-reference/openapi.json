@@ -30,7 +30,7 @@
       "post": {
         "tags": ["Authentication"],
         "summary": "Log in",
-        "description": "Initialize a session and obtain an auth token. Auth tokens are valid for 30 days, after which a fresh login is required. The token returned here can also be used to authenticate against the 4casters Streaming WebSocket API.",
+        "description": "Exchange a username and password for a login token, the credential the website uses. A login token is rotated in place 30 days after login: the old value then returns `401` on every request, so a program that logs in once and stores the token stops working after 30 days. Programs should use an API key instead, created once on the account page and never rotated; see the API keys page. Either credential is accepted by the REST API and both WebSocket APIs.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -1051,7 +1051,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Pass your auth token in the `Authorization` header. The `Bearer` prefix is optional; the server also accepts a signed `auth` cookie or a `token` field in the request body."
+        "description": "Pass your API key or login token in the `Authorization` header. The `Bearer` prefix is optional; the server also accepts a signed `auth` cookie or a `token` field in the request body."
       }
     },
 
