@@ -1099,7 +1099,7 @@
       },
 
       "OddsFormat": { "type": "string", "enum": ["american", "decimal"] },
-      "UserType":   { "type": "string", "enum": ["free", "p2p", "marketmaker", "agent"], "description": "Account type." },
+      "UserType":   { "type": "string", "description": "Account type, for example free, p2p or marketmaker." },
 
       "MarketType": {
         "type": "string",

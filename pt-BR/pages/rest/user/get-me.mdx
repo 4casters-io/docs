@@ -27,7 +27,7 @@ curl https://api.4casters.io/user/getMe \
       <Expandable title="user">
         <ResponseField name="id" type="string">Id de usuário.</ResponseField>
         <ResponseField name="username" type="string">Nome de usuário da conta.</ResponseField>
-        <ResponseField name="type" type="string">Tipo de conta — `free`, `p2p`, `marketmaker` ou `agent`.</ResponseField>
+        <ResponseField name="type" type="string">Tipo de conta, por exemplo `free`, `p2p` ou `marketmaker`.</ResponseField>
         <ResponseField name="oddsFormat" type="string">Formato de odds padrão. `american` ou `decimal`.</ResponseField>
         <ResponseField name="displayBalance" type="number">Saldo atual (valor de exibição).</ResponseField>
         <ResponseField name="creditLimit" type="number">Limite de crédito (negativo em contas de crédito).</ResponseField>
@@ -49,7 +49,7 @@ curl https://api.4casters.io/user/getMe \
         <ResponseField name="showChatLastMessage" type="boolean" />
         <ResponseField name="yesNoSummary" type="boolean" />
         <ResponseField name="accessCode" type="string">Código de cadastro da conta.</ResponseField>
-        <ResponseField name="p2pCode" type="string">Se for uma conta de agente P2P, o código que os referidos dela usam ao se cadastrar.</ResponseField>
+        <ResponseField name="p2pCode" type="string">O código de convite da conta: o código do seu link de convite, usado pelos amigos que se cadastram por ele.</ResponseField>
         <ResponseField name="createdAt" type="string">Marca de tempo ISO 8601 de criação da conta.</ResponseField>
         <ResponseField name="emailConfirmation" type="boolean">Se o email da conta está confirmado.</ResponseField>
       </Expandable>
