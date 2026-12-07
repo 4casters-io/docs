@@ -29,7 +29,14 @@ A different coin, or a coin sent on the wrong network, may not be credited. Chec
 
 ## How deposits are held {#held}
 
-Your account tracks what you deposited. BTC, ETH and USDC deposits are held as USDC. USDT deposits are held as USDT, in your USDT balance, so if USDT ever loses its peg and USDC doesn't, only that USDT balance is affected.
+| You deposit | Held as |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+Your account keeps the two apart: a USDC part and a USDT part. Your balance shows them together in US dollars. If USDT ever loses its peg and USDC doesn't, only the USDT part of your balance is affected.
 
 ## Withdraw {#withdraw}
 

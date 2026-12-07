@@ -29,7 +29,14 @@ Otra moneda, o una moneda enviada por la red equivocada, puede no abonarse. Revi
 
 ## Cómo guardamos los depósitos {#held}
 
-Tu cuenta registra lo que depositaste. Los depósitos en BTC, ETH y USDC se guardan como USDC. Los depósitos en USDT se guardan como USDT, en tu saldo de USDT, así que si el USDT pierde su paridad y el USDC no, solo se ve afectado ese saldo de USDT.
+| Depositas | Se guarda como |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+Tu cuenta mantiene las dos partes por separado: una en USDC y otra en USDT. Tu saldo las muestra juntas en dólares estadounidenses. Si el USDT pierde su paridad y el USDC no, solo se ve afectada la parte en USDT de tu saldo.
 
 ## Retirar {#withdraw}
 

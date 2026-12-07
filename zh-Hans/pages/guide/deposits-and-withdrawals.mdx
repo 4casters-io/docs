@@ -29,7 +29,14 @@ description: '用 BTC、ETH、USDC 或 USDT 充值和提款。'
 
 ## 存款如何保管 {#held}
 
-你的账户会记录你充值的币种。BTC、ETH 和 USDC 存款以 USDC 形式保管。USDT 存款以 USDT 形式保管在你的 USDT 余额中，所以如果 USDT 脱锚而 USDC 没有，受影响的只有这部分 USDT 余额。
+| 你充值的币种 | 保管形式 |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+你的账户把这两部分分开记录：一部分是 USDC，一部分是 USDT。余额以美元把两部分合在一起显示。如果 USDT 脱锚而 USDC 没有，只有余额中的 USDT 部分会受影响。
 
 ## 提款 {#withdraw}
 
