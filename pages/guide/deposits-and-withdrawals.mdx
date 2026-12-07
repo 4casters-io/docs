@@ -1,9 +1,9 @@
 ---
 title: 'Deposits and withdrawals'
-description: 'Crypto in and out. Your balance is in US dollars.'
+description: 'Deposit and withdraw in BTC, ETH, USDC or USDT.'
 ---
 
-You deposit and withdraw in crypto. Your balance is held in US dollars, so it doesn't move with coin prices.
+You deposit and withdraw in crypto. Your balance is shown in US dollars.
 
 | Coin | Networks |
 |---|---|
@@ -14,14 +14,14 @@ You deposit and withdraw in crypto. Your balance is held in US dollars, so it do
 
 ## Deposit {#deposit}
 
-Open **Wallet**, pick the coin, the network and an amount in US dollars, and send that amount to the address shown. We match deposits to your request by amount, so send what you entered. No minimum, no fee.
+Open **Wallet**, pick the coin, the network and an amount in US dollars, and send it to the address shown. No minimum, no fee.
 
 <Frame>
   <img src="/images/guide/en/deposit.png" alt="The deposit window" width="440" />
 </Frame>
 
-- USDT and USDC are credited at $1.
-- BTC and ETH are credited at the market price when the deposit confirms on chain. The price can move between sending and confirming, and that move is yours.
+- USDC and USDT are credited by the coins sent: 1 coin is $1.
+- BTC is credited automatically at the mempool.space or Coinbase price, with no added fee. ETH is credited at the market price when it confirms.
 
 <Warning>
 A different coin, or a coin sent on the wrong network, is not credited. Check both before you send.
@@ -29,7 +29,7 @@ A different coin, or a coin sent on the wrong network, is not credited. Check bo
 
 ## How deposits are held {#held}
 
-Your balance is in US dollars. Behind it, we hold BTC and USDC deposits as USDC, and USDT deposits as USDT.
+Your account tracks what you deposited. BTC, ETH and USDC deposits are held as USDC. USDT deposits are held as USDT, in your USDT balance, so if USDT ever loses its peg and USDC doesn't, only that USDT balance is affected.
 
 ## Withdraw {#withdraw}
 

@@ -1,9 +1,9 @@
 ---
 title: 'Depósitos y retiros'
-description: 'Cripto para entrar y salir. Tu saldo está en dólares estadounidenses.'
+description: 'Deposita y retira en BTC, ETH, USDC o USDT.'
 ---
 
-Depositas y retiras en cripto. Tu saldo se mantiene en dólares estadounidenses, así que no se mueve con el precio de las monedas.
+Depositas y retiras en cripto. Tu saldo se muestra en dólares estadounidenses.
 
 | Moneda | Redes |
 |---|---|
@@ -14,14 +14,14 @@ Depositas y retiras en cripto. Tu saldo se mantiene en dólares estadounidenses,
 
 ## Depositar {#deposit}
 
-Abre **Billetera**, elige la moneda, la red y un importe en dólares estadounidenses, y envía ese importe a la dirección indicada. Asociamos los depósitos a tu solicitud por el importe, así que envía lo que ingresaste. Sin mínimo y sin comisión.
+Abre **Billetera**, elige la moneda, la red y un importe en dólares estadounidenses, y envíalo a la dirección indicada. Sin mínimo y sin comisión.
 
 <Frame>
   <img src="/images/guide/es/deposit.png" alt="La ventana de depósito" width="440" />
 </Frame>
 
-- USDT y USDC se abonan a $1.
-- BTC y ETH se abonan al precio de mercado cuando el depósito se confirma en la cadena. El precio puede moverse entre el envío y la confirmación, y ese movimiento corre por tu cuenta.
+- USDC y USDT se abonan por las monedas enviadas: 1 moneda es $1.
+- BTC se abona automáticamente al precio de mempool.space o Coinbase, sin comisión añadida. ETH se abona al precio de mercado cuando se confirma.
 
 <Warning>
 Otra moneda, o una moneda enviada por la red equivocada, no se abona. Revisa las dos cosas antes de enviar.
@@ -29,7 +29,7 @@ Otra moneda, o una moneda enviada por la red equivocada, no se abona. Revisa las
 
 ## Cómo guardamos los depósitos {#held}
 
-Tu saldo está en dólares estadounidenses. Detrás de él, guardamos los depósitos en BTC y USDC como USDC, y los depósitos en USDT como USDT.
+Tu cuenta registra lo que depositaste. Los depósitos en BTC, ETH y USDC se guardan como USDC. Los depósitos en USDT se guardan como USDT, en tu saldo de USDT, así que si el USDT pierde su paridad y el USDC no, solo se ve afectado ese saldo de USDT.
 
 ## Retirar {#withdraw}
 
