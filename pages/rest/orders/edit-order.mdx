@@ -6,7 +6,7 @@ openapi: 'POST /session/editOrder'
 
 Change the price (`orderOdds`) and/or volume (`orderVolume`) of an existing **limit** order.
 
-For partially-filled orders, 4casters cancels the existing order and submits a new one with the supplied values. The new `orderVolume` does **not** account for previously filled volume — if you originally placed `bet: 10`, $5 was filled, and you edit to `orderVolume: 10`, the previous order is cancelled (refunding $5) and a new order is created for $10 (debiting $10), leaving you net $5 down.
+For partially-filled orders, 4casters cancels the existing order and submits a new one with the supplied values. The new `orderVolume` does **not** account for previously filled volume — if you originally placed `bet: 10`, \$5 was filled, and you edit to `orderVolume: 10`, the previous order is cancelled (refunding \$5) and a new order is created for \$10 (debiting \$10), leaving you net \$5 down.
 
 <Note>
 A newer gRPC variant lives at `POST /session/v4/editOrder`. It accepts the same request body and additionally returns `errorType` on validation failures. Prefer it for new integrations once you've confirmed the shape works for you.

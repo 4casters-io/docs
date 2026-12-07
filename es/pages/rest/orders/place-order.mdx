@@ -97,7 +97,7 @@ Los rechazos llevan `errorType: rejected_order_type_rules` con uno de dos mensaj
 - `"fill or kill matched but not fully"` — parte de la liquidez cruzó, pero no tu tamaño completo. Esos cruces se revirtieron.
 
 <Note>
-  Un residual de **$10 o menos** cuenta como completo: un `fillOrKill` de $1,000 que cruza $992 tiene éxito, porque los $8 que no se pudieron cruzar están por debajo del tamaño mínimo que podría quedar en el libro. Un residual mayor de $10 rechaza la orden.
+  Un residual de **\$10 o menos** cuenta como completo: un `fillOrKill` de \$1,000 que cruza \$992 tiene éxito, porque los \$8 que no se pudieron cruzar están por debajo del tamaño mínimo que podría quedar en el libro. Un residual mayor de \$10 rechaza la orden.
 </Note>
 
 ## Respuesta {#response}
@@ -267,7 +267,7 @@ Un `fillAndKill` sin cruce devuelve un error por orden.
 
 ### Escenario 5 — Fill or Kill, liquidez insuficiente {#scenario-5-fill-or-kill-not-enough-liquidity}
 
-`fillOrKill` es el homólogo de todo o nada de `fillAndKill`. Donde un `fillAndKill` de $1,000 contra $400 de liquidez cruza $400 y cancela el resto, un `fillOrKill` rechaza toda la orden y revierte esos $400: nunca te deja parcialmente cruzado.
+`fillOrKill` es el homólogo de todo o nada de `fillAndKill`. Donde un `fillAndKill` de \$1,000 contra \$400 de liquidez cruza \$400 y cancela el resto, un `fillOrKill` rechaza toda la orden y revierte esos \$400: nunca te deja parcialmente cruzado.
 
 <CodeGroup>
 ```json Solicitud
