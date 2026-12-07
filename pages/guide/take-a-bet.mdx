@@ -1,0 +1,42 @@
+---
+title: 'Take a bet'
+description: 'Bet a price another user is offering.'
+---
+
+Taking a bet works like a sportsbook. The prices on the board are offers from other users, and you bet against them.
+
+<Steps>
+  <Step title="Pick a price">
+    Click the price of the side you want. The bet slip opens with that price and the amount available at it.
+  </Step>
+  <Step title="Enter your stake">
+    Type the amount you want to risk. The slip shows what you win.
+  </Step>
+  <Step title="Place the bet">
+    Click to place it. The bet is matched at once and appears in [My Bets](/pages/guide/my-bets).
+  </Step>
+</Steps>
+
+## The price you get {#price}
+
+- **Never worse than your slip.** If a better price is available when your bet reaches the exchange, you get the better price.
+- **Large stakes fill at several prices.** Each price has an amount available. If your stake is larger, the rest fills at the next best prices, and the slip shows the average price and the worst price before you place the bet.
+- **Want more than is available?** [Make an offer](/pages/guide/make-an-offer) for the rest and let other users take it.
+
+## Commission {#commission}
+
+You pay 1% commission on a bet you take, charged when it settles. Pre-game MLB moneylines are charged 0.75%.
+
+- If you win: 1% of what you win.
+- If you lose: 1% of the smaller of your stake and what you would have won.
+
+The risk and win shown on your slip and in My Bets already include it. To see prices with the commission included, turn on **Odds w/ Commission** in [Settings](/pages/guide/settings). Full details: [Fees](/pages/fees).
+
+## Live bets {#live}
+
+On a game in progress, a bet that would be matched waits a short delay first: 0.5 seconds for the NFL, NBA, NHL, MLB, WNBA and college football and basketball, and up to 10 seconds for other sports. After the delay:
+
+- If the price is the same or better, your bet is matched.
+- If the price got worse, your bet is cancelled, unless you allow slippage with **Live Bet Odds Slippage** in [Settings](/pages/guide/settings). Slippage lets a live bet fill a little past your price, never past the floor you set.
+
+The delay for every league is listed under [Live delay](/pages/rest/orders/place-order#live-delay).

@@ -6,6 +6,8 @@ openapi: 'GET /affiliate/getAffiliateCommission'
 
 Retorna a comissão paga à conta autenticada pelos jogadores que ela convidou, agrupada por nome de usuário do jogador. Sem parâmetros, retorna os ganhos de toda a vida; com `fromDate` / `toDate`, restringe o intervalo.
 
+Um jogador convidado paga a você 25% da comissão dele durante 12 meses a partir do dia do cadastro. Veja [Convide amigos](/pt-BR/pages/guide/invite-friends).
+
 <Note>
 Ao contrário da maioria dos endpoints, este retorna o resultado no **nível superior** como `commissionPaid` (não sob `data`).
 </Note>

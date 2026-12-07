@@ -6,6 +6,8 @@ openapi: 'GET /affiliate/getAffiliateCommission'
 
 返回调用方所邀请玩家向其支付的佣金，按玩家用户名分组。不带参数时返回终身收益；带 `fromDate` / `toDate` 时限定范围。
 
+受邀玩家自注册之日起 12 个月内，向你支付其佣金的 25%。见[邀请好友](/zh-Hans/pages/guide/invite-friends)。
+
 <Note>
 与大多数端点不同，此端点在**顶层**以 `commissionPaid` 返回结果（不在 `data` 下）。
 </Note>
