@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "4casters API",
+  "name": "4casters Docs",
   "colors": {
     "primary": "#343b86",
     "light": "#979ed1",
@@ -15,90 +15,140 @@
         "default": true,
         "tabs": [
           {
-            "tab": "Introduction",
-            "pages": [
-              "pages/introduction",
-              "pages/authentication"
-            ]
-          },
-          {
-            "tab": "WebSocket Streaming",
-            "pages": [
-              "pages/streaming/introduction",
-              "pages/streaming/user-feed",
-              "pages/streaming/price-feed"
-            ]
-          },
-          {
-            "tab": "Orders API",
-            "pages": [
-              "pages/websocket/introduction",
-              "pages/websocket/heartbeat",
-              "pages/websocket/place-order",
-              "pages/websocket/cancel-orders"
-            ]
-          },
-          {
-            "tab": "REST API",
+            "tab": "Guide",
             "groups": [
               {
                 "group": "Getting started",
                 "pages": [
+                  "pages/guide/overview",
+                  "pages/guide/sign-up",
+                  "pages/guide/deposits-and-withdrawals",
+                  "pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "How it works",
+                "pages": [
+                  "pages/guide/order-book",
+                  "pages/guide/balance",
+                  "pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Betting",
+                "pages": [
+                  "pages/guide/take-a-bet",
+                  "pages/guide/make-an-offer",
+                  "pages/guide/live-betting",
+                  "pages/guide/telegram",
+                  "pages/fees",
+                  "pages/guide/my-bets",
+                  "pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programs",
+                "pages": [
+                  "pages/offer-rebates",
+                  "pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Help",
+                "pages": [
+                  "pages/guide/faq",
+                  "pages/guide/troubleshooting",
+                  "pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "pages/introduction",
+                  "pages/authentication",
+                  "pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "pages/streaming/introduction",
+                  "pages/streaming/user-feed",
+                  "pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "Orders WebSocket",
+                "pages": [
+                  "pages/websocket/introduction",
+                  "pages/websocket/heartbeat",
+                  "pages/websocket/place-order",
+                  "pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "REST API",
+                "pages": [
                   "pages/rest/introduction",
                   "pages/rest/authentication",
-                  "pages/rest/api-keys"
-                ]
-              },
-              {
-                "group": "User",
-                "pages": [
-                  "pages/rest/user/get-me",
-                  "pages/rest/user/get-matched-bets",
-                  "pages/rest/user/get-unmatched-orders",
-                  "pages/rest/user/get-orders-for-game",
-                  "pages/rest/user/get-graded",
-                  "pages/rest/user/get-graded-since",
-                  "pages/rest/user/get-graded-wagers",
-                  "pages/rest/user/get-rebates",
-                  "pages/rest/user/get-bet-by-id",
-                  "pages/rest/user/get-bet-by-wager-request-id",
-                  "pages/rest/user/get-bet-by-user-reference",
-                  "pages/rest/user/orders-heartbeat",
-                  "pages/rest/user/get-game-liability"
-                ]
-              },
-              {
-                "group": "Orders",
-                "pages": [
-                  "pages/rest/orders/place-order",
-                  "pages/rest/orders/edit-order",
-                  "pages/rest/orders/lookup-order",
-                  "pages/rest/orders/cancel-order",
-                  "pages/rest/orders/cancel-multiple",
-                  "pages/rest/orders/cancel-by-reference",
-                  "pages/rest/orders/cancel-all-for-game",
-                  "pages/rest/orders/cancel-all-for-league",
-                  "pages/rest/orders/cancel-all-orders"
-                ]
-              },
-              {
-                "group": "Markets",
-                "pages": [
-                  "pages/rest/markets/get-leagues",
-                  "pages/rest/markets/get-participants",
-                  "pages/rest/markets/get-games",
-                  "pages/rest/markets/get-orderbook",
-                  "pages/rest/markets/get-single-orderbook",
-                  "pages/rest/markets/get-average-price",
-                  "pages/rest/markets/get-matched-volume",
-                  "pages/rest/markets/get-orderbook-v1"
-                ]
-              },
-              {
-                "group": "Affiliate",
-                "pages": [
-                  "pages/rest/affiliate/get-affiliate-commission",
-                  "pages/rest/affiliate/deep-links"
+                  "pages/rest/api-keys",
+                  {
+                    "group": "User",
+                    "pages": [
+                      "pages/rest/user/get-me",
+                      "pages/rest/user/get-matched-bets",
+                      "pages/rest/user/get-unmatched-orders",
+                      "pages/rest/user/get-orders-for-game",
+                      "pages/rest/user/get-graded",
+                      "pages/rest/user/get-graded-since",
+                      "pages/rest/user/get-graded-wagers",
+                      "pages/rest/user/get-rebates",
+                      "pages/rest/user/get-bet-by-id",
+                      "pages/rest/user/get-bet-by-wager-request-id",
+                      "pages/rest/user/get-bet-by-user-reference",
+                      "pages/rest/user/orders-heartbeat",
+                      "pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Orders",
+                    "pages": [
+                      "pages/rest/orders/place-order",
+                      "pages/rest/orders/edit-order",
+                      "pages/rest/orders/lookup-order",
+                      "pages/rest/orders/cancel-order",
+                      "pages/rest/orders/cancel-multiple",
+                      "pages/rest/orders/cancel-by-reference",
+                      "pages/rest/orders/cancel-all-for-game",
+                      "pages/rest/orders/cancel-all-for-league",
+                      "pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Markets",
+                    "pages": [
+                      "pages/rest/markets/get-leagues",
+                      "pages/rest/markets/get-participants",
+                      "pages/rest/markets/get-games",
+                      "pages/rest/markets/get-orderbook",
+                      "pages/rest/markets/get-single-orderbook",
+                      "pages/rest/markets/get-average-price",
+                      "pages/rest/markets/get-matched-volume",
+                      "pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Affiliate",
+                    "pages": [
+                      "pages/rest/affiliate/get-affiliate-commission",
+                      "pages/rest/affiliate/deep-links"
+                    ]
+                  }
                 ]
               }
             ]
@@ -108,24 +158,6 @@
             "pages": [
               "pages/changelog"
             ]
-          },
-          {
-            "tab": "Rate Limiting",
-            "pages": [
-              "pages/rate-limiting"
-            ]
-          },
-          {
-            "tab": "Fees",
-            "pages": [
-              "pages/fees"
-            ]
-          },
-          {
-            "tab": "Offer Rebates",
-            "pages": [
-              "pages/offer-rebates"
-            ]
           }
         ]
       },
@@ -133,89 +165,139 @@
         "language": "es",
         "tabs": [
           {
-            "tab": "Introducción",
-            "pages": [
-              "es/pages/introduction",
-              "es/pages/authentication"
-            ]
-          },
-          {
-            "tab": "Streaming WebSocket",
-            "pages": [
-              "es/pages/streaming/introduction",
-              "es/pages/streaming/user-feed",
-              "es/pages/streaming/price-feed"
-            ]
-          },
-          {
-            "tab": "API de órdenes",
-            "pages": [
-              "es/pages/websocket/introduction",
-              "es/pages/websocket/heartbeat",
-              "es/pages/websocket/place-order",
-              "es/pages/websocket/cancel-orders"
-            ]
-          },
-          {
-            "tab": "API REST",
+            "tab": "Guía",
             "groups": [
               {
                 "group": "Primeros pasos",
                 "pages": [
+                  "es/pages/guide/overview",
+                  "es/pages/guide/sign-up",
+                  "es/pages/guide/deposits-and-withdrawals",
+                  "es/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "Cómo funciona",
+                "pages": [
+                  "es/pages/guide/order-book",
+                  "es/pages/guide/balance",
+                  "es/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "es/pages/guide/take-a-bet",
+                  "es/pages/guide/make-an-offer",
+                  "es/pages/guide/live-betting",
+                  "es/pages/guide/telegram",
+                  "es/pages/fees",
+                  "es/pages/guide/my-bets",
+                  "es/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programas",
+                "pages": [
+                  "es/pages/offer-rebates",
+                  "es/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Ayuda",
+                "pages": [
+                  "es/pages/guide/faq",
+                  "es/pages/guide/troubleshooting",
+                  "es/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Resumen",
+                "pages": [
+                  "es/pages/introduction",
+                  "es/pages/authentication",
+                  "es/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "es/pages/streaming/introduction",
+                  "es/pages/streaming/user-feed",
+                  "es/pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "WebSocket de órdenes",
+                "pages": [
+                  "es/pages/websocket/introduction",
+                  "es/pages/websocket/heartbeat",
+                  "es/pages/websocket/place-order",
+                  "es/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "API REST",
+                "pages": [
                   "es/pages/rest/introduction",
                   "es/pages/rest/authentication",
-                  "es/pages/rest/api-keys"
-                ]
-              },
-              {
-                "group": "Usuario",
-                "pages": [
-                  "es/pages/rest/user/get-me",
-                  "es/pages/rest/user/get-matched-bets",
-                  "es/pages/rest/user/get-unmatched-orders",
-                  "es/pages/rest/user/get-orders-for-game",
-                  "es/pages/rest/user/get-graded",
-                  "es/pages/rest/user/get-graded-since",
-                  "es/pages/rest/user/get-graded-wagers",
-                  "es/pages/rest/user/get-bet-by-id",
-                  "es/pages/rest/user/get-bet-by-wager-request-id",
-                  "es/pages/rest/user/get-bet-by-user-reference",
-                  "es/pages/rest/user/orders-heartbeat",
-                  "es/pages/rest/user/get-game-liability"
-                ]
-              },
-              {
-                "group": "Órdenes",
-                "pages": [
-                  "es/pages/rest/orders/place-order",
-                  "es/pages/rest/orders/edit-order",
-                  "es/pages/rest/orders/lookup-order",
-                  "es/pages/rest/orders/cancel-order",
-                  "es/pages/rest/orders/cancel-multiple",
-                  "es/pages/rest/orders/cancel-by-reference",
-                  "es/pages/rest/orders/cancel-all-for-game",
-                  "es/pages/rest/orders/cancel-all-for-league",
-                  "es/pages/rest/orders/cancel-all-orders"
-                ]
-              },
-              {
-                "group": "Mercados",
-                "pages": [
-                  "es/pages/rest/markets/get-leagues",
-                  "es/pages/rest/markets/get-participants",
-                  "es/pages/rest/markets/get-games",
-                  "es/pages/rest/markets/get-orderbook",
-                  "es/pages/rest/markets/get-single-orderbook",
-                  "es/pages/rest/markets/get-average-price",
-                  "es/pages/rest/markets/get-matched-volume",
-                  "es/pages/rest/markets/get-orderbook-v1"
-                ]
-              },
-              {
-                "group": "Afiliados",
-                "pages": [
-                  "es/pages/rest/affiliate/get-affiliate-commission",
-                  "es/pages/rest/affiliate/deep-links"
+                  "es/pages/rest/api-keys",
+                  {
+                    "group": "Usuario",
+                    "pages": [
+                      "es/pages/rest/user/get-me",
+                      "es/pages/rest/user/get-matched-bets",
+                      "es/pages/rest/user/get-unmatched-orders",
+                      "es/pages/rest/user/get-orders-for-game",
+                      "es/pages/rest/user/get-graded",
+                      "es/pages/rest/user/get-graded-since",
+                      "es/pages/rest/user/get-graded-wagers",
+                      "es/pages/rest/user/get-bet-by-id",
+                      "es/pages/rest/user/get-bet-by-wager-request-id",
+                      "es/pages/rest/user/get-bet-by-user-reference",
+                      "es/pages/rest/user/orders-heartbeat",
+                      "es/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Órdenes",
+                    "pages": [
+                      "es/pages/rest/orders/place-order",
+                      "es/pages/rest/orders/edit-order",
+                      "es/pages/rest/orders/lookup-order",
+                      "es/pages/rest/orders/cancel-order",
+                      "es/pages/rest/orders/cancel-multiple",
+                      "es/pages/rest/orders/cancel-by-reference",
+                      "es/pages/rest/orders/cancel-all-for-game",
+                      "es/pages/rest/orders/cancel-all-for-league",
+                      "es/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Mercados",
+                    "pages": [
+                      "es/pages/rest/markets/get-leagues",
+                      "es/pages/rest/markets/get-participants",
+                      "es/pages/rest/markets/get-games",
+                      "es/pages/rest/markets/get-orderbook",
+                      "es/pages/rest/markets/get-single-orderbook",
+                      "es/pages/rest/markets/get-average-price",
+                      "es/pages/rest/markets/get-matched-volume",
+                      "es/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Afiliados",
+                    "pages": [
+                      "es/pages/rest/affiliate/get-affiliate-commission",
+                      "es/pages/rest/affiliate/deep-links"
+                    ]
+                  }
                 ]
               }
             ]
@@ -225,24 +307,6 @@
             "pages": [
               "es/pages/changelog"
             ]
-          },
-          {
-            "tab": "Límites de tasa",
-            "pages": [
-              "es/pages/rate-limiting"
-            ]
-          },
-          {
-            "tab": "Comisiones",
-            "pages": [
-              "es/pages/fees"
-            ]
-          },
-          {
-            "tab": "Reembolsos de ofertas",
-            "pages": [
-              "es/pages/offer-rebates"
-            ]
           }
         ]
       },
@@ -250,88 +314,138 @@
         "language": "pt-BR",
         "tabs": [
           {
-            "tab": "Introdução",
-            "pages": [
-              "pt-BR/pages/introduction",
-              "pt-BR/pages/authentication"
-            ]
-          },
-          {
-            "tab": "Streaming WebSocket",
-            "pages": [
-              "pt-BR/pages/streaming/introduction",
-              "pt-BR/pages/streaming/user-feed",
-              "pt-BR/pages/streaming/price-feed"
-            ]
-          },
-          {
-            "tab": "API de Ordens",
-            "pages": [
-              "pt-BR/pages/websocket/introduction",
-              "pt-BR/pages/websocket/heartbeat",
-              "pt-BR/pages/websocket/place-order",
-              "pt-BR/pages/websocket/cancel-orders"
-            ]
-          },
-          {
-            "tab": "API REST",
+            "tab": "Guia",
             "groups": [
               {
                 "group": "Primeiros passos",
                 "pages": [
+                  "pt-BR/pages/guide/overview",
+                  "pt-BR/pages/guide/sign-up",
+                  "pt-BR/pages/guide/deposits-and-withdrawals",
+                  "pt-BR/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "Como funciona",
+                "pages": [
+                  "pt-BR/pages/guide/order-book",
+                  "pt-BR/pages/guide/balance",
+                  "pt-BR/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "pt-BR/pages/guide/take-a-bet",
+                  "pt-BR/pages/guide/make-an-offer",
+                  "pt-BR/pages/guide/live-betting",
+                  "pt-BR/pages/guide/telegram",
+                  "pt-BR/pages/fees",
+                  "pt-BR/pages/guide/my-bets",
+                  "pt-BR/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programas",
+                "pages": [
+                  "pt-BR/pages/offer-rebates",
+                  "pt-BR/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Ajuda",
+                "pages": [
+                  "pt-BR/pages/guide/faq",
+                  "pt-BR/pages/guide/troubleshooting",
+                  "pt-BR/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Visão geral",
+                "pages": [
+                  "pt-BR/pages/introduction",
+                  "pt-BR/pages/authentication",
+                  "pt-BR/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "pt-BR/pages/streaming/introduction",
+                  "pt-BR/pages/streaming/user-feed",
+                  "pt-BR/pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "WebSocket de ordens",
+                "pages": [
+                  "pt-BR/pages/websocket/introduction",
+                  "pt-BR/pages/websocket/heartbeat",
+                  "pt-BR/pages/websocket/place-order",
+                  "pt-BR/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "API REST",
+                "pages": [
                   "pt-BR/pages/rest/introduction",
-                  "pt-BR/pages/rest/authentication"
-                ]
-              },
-              {
-                "group": "Usuário",
-                "pages": [
-                  "pt-BR/pages/rest/user/get-me",
-                  "pt-BR/pages/rest/user/get-matched-bets",
-                  "pt-BR/pages/rest/user/get-unmatched-orders",
-                  "pt-BR/pages/rest/user/get-orders-for-game",
-                  "pt-BR/pages/rest/user/get-graded",
-                  "pt-BR/pages/rest/user/get-graded-since",
-                  "pt-BR/pages/rest/user/get-graded-wagers",
-                  "pt-BR/pages/rest/user/get-bet-by-id",
-                  "pt-BR/pages/rest/user/get-bet-by-wager-request-id",
-                  "pt-BR/pages/rest/user/get-bet-by-user-reference",
-                  "pt-BR/pages/rest/user/orders-heartbeat",
-                  "pt-BR/pages/rest/user/get-game-liability"
-                ]
-              },
-              {
-                "group": "Ordens",
-                "pages": [
-                  "pt-BR/pages/rest/orders/place-order",
-                  "pt-BR/pages/rest/orders/edit-order",
-                  "pt-BR/pages/rest/orders/lookup-order",
-                  "pt-BR/pages/rest/orders/cancel-order",
-                  "pt-BR/pages/rest/orders/cancel-multiple",
-                  "pt-BR/pages/rest/orders/cancel-by-reference",
-                  "pt-BR/pages/rest/orders/cancel-all-for-game",
-                  "pt-BR/pages/rest/orders/cancel-all-for-league",
-                  "pt-BR/pages/rest/orders/cancel-all-orders"
-                ]
-              },
-              {
-                "group": "Mercados",
-                "pages": [
-                  "pt-BR/pages/rest/markets/get-leagues",
-                  "pt-BR/pages/rest/markets/get-participants",
-                  "pt-BR/pages/rest/markets/get-games",
-                  "pt-BR/pages/rest/markets/get-orderbook",
-                  "pt-BR/pages/rest/markets/get-single-orderbook",
-                  "pt-BR/pages/rest/markets/get-average-price",
-                  "pt-BR/pages/rest/markets/get-matched-volume",
-                  "pt-BR/pages/rest/markets/get-orderbook-v1"
-                ]
-              },
-              {
-                "group": "Afiliados",
-                "pages": [
-                  "pt-BR/pages/rest/affiliate/get-affiliate-commission",
-                  "pt-BR/pages/rest/affiliate/deep-links"
+                  "pt-BR/pages/rest/authentication",
+                  {
+                    "group": "Usuário",
+                    "pages": [
+                      "pt-BR/pages/rest/user/get-me",
+                      "pt-BR/pages/rest/user/get-matched-bets",
+                      "pt-BR/pages/rest/user/get-unmatched-orders",
+                      "pt-BR/pages/rest/user/get-orders-for-game",
+                      "pt-BR/pages/rest/user/get-graded",
+                      "pt-BR/pages/rest/user/get-graded-since",
+                      "pt-BR/pages/rest/user/get-graded-wagers",
+                      "pt-BR/pages/rest/user/get-bet-by-id",
+                      "pt-BR/pages/rest/user/get-bet-by-wager-request-id",
+                      "pt-BR/pages/rest/user/get-bet-by-user-reference",
+                      "pt-BR/pages/rest/user/orders-heartbeat",
+                      "pt-BR/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Ordens",
+                    "pages": [
+                      "pt-BR/pages/rest/orders/place-order",
+                      "pt-BR/pages/rest/orders/edit-order",
+                      "pt-BR/pages/rest/orders/lookup-order",
+                      "pt-BR/pages/rest/orders/cancel-order",
+                      "pt-BR/pages/rest/orders/cancel-multiple",
+                      "pt-BR/pages/rest/orders/cancel-by-reference",
+                      "pt-BR/pages/rest/orders/cancel-all-for-game",
+                      "pt-BR/pages/rest/orders/cancel-all-for-league",
+                      "pt-BR/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Mercados",
+                    "pages": [
+                      "pt-BR/pages/rest/markets/get-leagues",
+                      "pt-BR/pages/rest/markets/get-participants",
+                      "pt-BR/pages/rest/markets/get-games",
+                      "pt-BR/pages/rest/markets/get-orderbook",
+                      "pt-BR/pages/rest/markets/get-single-orderbook",
+                      "pt-BR/pages/rest/markets/get-average-price",
+                      "pt-BR/pages/rest/markets/get-matched-volume",
+                      "pt-BR/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Afiliados",
+                    "pages": [
+                      "pt-BR/pages/rest/affiliate/get-affiliate-commission",
+                      "pt-BR/pages/rest/affiliate/deep-links"
+                    ]
+                  }
                 ]
               }
             ]
@@ -340,24 +454,6 @@
             "tab": "Registro de alterações",
             "pages": [
               "pt-BR/pages/changelog"
-            ]
-          },
-          {
-            "tab": "Limitação de taxa",
-            "pages": [
-              "pt-BR/pages/rate-limiting"
-            ]
-          },
-          {
-            "tab": "Taxas",
-            "pages": [
-              "pt-BR/pages/fees"
-            ]
-          },
-          {
-            "tab": "Cashback em ofertas",
-            "pages": [
-              "pt-BR/pages/offer-rebates"
             ]
           }
         ],
@@ -371,88 +467,138 @@
         "language": "zh-Hans",
         "tabs": [
           {
-            "tab": "简介",
-            "pages": [
-              "zh-Hans/pages/introduction",
-              "zh-Hans/pages/authentication"
-            ]
-          },
-          {
-            "tab": "WebSocket 推送",
-            "pages": [
-              "zh-Hans/pages/streaming/introduction",
-              "zh-Hans/pages/streaming/user-feed",
-              "zh-Hans/pages/streaming/price-feed"
-            ]
-          },
-          {
-            "tab": "订单 API",
-            "pages": [
-              "zh-Hans/pages/websocket/introduction",
-              "zh-Hans/pages/websocket/heartbeat",
-              "zh-Hans/pages/websocket/place-order",
-              "zh-Hans/pages/websocket/cancel-orders"
-            ]
-          },
-          {
-            "tab": "REST API",
+            "tab": "指南",
             "groups": [
               {
                 "group": "入门",
                 "pages": [
+                  "zh-Hans/pages/guide/overview",
+                  "zh-Hans/pages/guide/sign-up",
+                  "zh-Hans/pages/guide/deposits-and-withdrawals",
+                  "zh-Hans/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "运作方式",
+                "pages": [
+                  "zh-Hans/pages/guide/order-book",
+                  "zh-Hans/pages/guide/balance",
+                  "zh-Hans/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "投注",
+                "pages": [
+                  "zh-Hans/pages/guide/take-a-bet",
+                  "zh-Hans/pages/guide/make-an-offer",
+                  "zh-Hans/pages/guide/live-betting",
+                  "zh-Hans/pages/guide/telegram",
+                  "zh-Hans/pages/fees",
+                  "zh-Hans/pages/guide/my-bets",
+                  "zh-Hans/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "计划",
+                "pages": [
+                  "zh-Hans/pages/offer-rebates",
+                  "zh-Hans/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "帮助",
+                "pages": [
+                  "zh-Hans/pages/guide/faq",
+                  "zh-Hans/pages/guide/troubleshooting",
+                  "zh-Hans/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "概览",
+                "pages": [
+                  "zh-Hans/pages/introduction",
+                  "zh-Hans/pages/authentication",
+                  "zh-Hans/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "WebSocket 推送",
+                "pages": [
+                  "zh-Hans/pages/streaming/introduction",
+                  "zh-Hans/pages/streaming/user-feed",
+                  "zh-Hans/pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "订单 WebSocket",
+                "pages": [
+                  "zh-Hans/pages/websocket/introduction",
+                  "zh-Hans/pages/websocket/heartbeat",
+                  "zh-Hans/pages/websocket/place-order",
+                  "zh-Hans/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "REST API",
+                "pages": [
                   "zh-Hans/pages/rest/introduction",
-                  "zh-Hans/pages/rest/authentication"
-                ]
-              },
-              {
-                "group": "用户",
-                "pages": [
-                  "zh-Hans/pages/rest/user/get-me",
-                  "zh-Hans/pages/rest/user/get-matched-bets",
-                  "zh-Hans/pages/rest/user/get-unmatched-orders",
-                  "zh-Hans/pages/rest/user/get-orders-for-game",
-                  "zh-Hans/pages/rest/user/get-graded",
-                  "zh-Hans/pages/rest/user/get-graded-since",
-                  "zh-Hans/pages/rest/user/get-graded-wagers",
-                  "zh-Hans/pages/rest/user/get-bet-by-id",
-                  "zh-Hans/pages/rest/user/get-bet-by-wager-request-id",
-                  "zh-Hans/pages/rest/user/get-bet-by-user-reference",
-                  "zh-Hans/pages/rest/user/orders-heartbeat",
-                  "zh-Hans/pages/rest/user/get-game-liability"
-                ]
-              },
-              {
-                "group": "订单",
-                "pages": [
-                  "zh-Hans/pages/rest/orders/place-order",
-                  "zh-Hans/pages/rest/orders/edit-order",
-                  "zh-Hans/pages/rest/orders/lookup-order",
-                  "zh-Hans/pages/rest/orders/cancel-order",
-                  "zh-Hans/pages/rest/orders/cancel-multiple",
-                  "zh-Hans/pages/rest/orders/cancel-by-reference",
-                  "zh-Hans/pages/rest/orders/cancel-all-for-game",
-                  "zh-Hans/pages/rest/orders/cancel-all-for-league",
-                  "zh-Hans/pages/rest/orders/cancel-all-orders"
-                ]
-              },
-              {
-                "group": "市场",
-                "pages": [
-                  "zh-Hans/pages/rest/markets/get-leagues",
-                  "zh-Hans/pages/rest/markets/get-participants",
-                  "zh-Hans/pages/rest/markets/get-games",
-                  "zh-Hans/pages/rest/markets/get-orderbook",
-                  "zh-Hans/pages/rest/markets/get-single-orderbook",
-                  "zh-Hans/pages/rest/markets/get-average-price",
-                  "zh-Hans/pages/rest/markets/get-matched-volume",
-                  "zh-Hans/pages/rest/markets/get-orderbook-v1"
-                ]
-              },
-              {
-                "group": "联盟",
-                "pages": [
-                  "zh-Hans/pages/rest/affiliate/get-affiliate-commission",
-                  "zh-Hans/pages/rest/affiliate/deep-links"
+                  "zh-Hans/pages/rest/authentication",
+                  {
+                    "group": "用户",
+                    "pages": [
+                      "zh-Hans/pages/rest/user/get-me",
+                      "zh-Hans/pages/rest/user/get-matched-bets",
+                      "zh-Hans/pages/rest/user/get-unmatched-orders",
+                      "zh-Hans/pages/rest/user/get-orders-for-game",
+                      "zh-Hans/pages/rest/user/get-graded",
+                      "zh-Hans/pages/rest/user/get-graded-since",
+                      "zh-Hans/pages/rest/user/get-graded-wagers",
+                      "zh-Hans/pages/rest/user/get-bet-by-id",
+                      "zh-Hans/pages/rest/user/get-bet-by-wager-request-id",
+                      "zh-Hans/pages/rest/user/get-bet-by-user-reference",
+                      "zh-Hans/pages/rest/user/orders-heartbeat",
+                      "zh-Hans/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "订单",
+                    "pages": [
+                      "zh-Hans/pages/rest/orders/place-order",
+                      "zh-Hans/pages/rest/orders/edit-order",
+                      "zh-Hans/pages/rest/orders/lookup-order",
+                      "zh-Hans/pages/rest/orders/cancel-order",
+                      "zh-Hans/pages/rest/orders/cancel-multiple",
+                      "zh-Hans/pages/rest/orders/cancel-by-reference",
+                      "zh-Hans/pages/rest/orders/cancel-all-for-game",
+                      "zh-Hans/pages/rest/orders/cancel-all-for-league",
+                      "zh-Hans/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "市场",
+                    "pages": [
+                      "zh-Hans/pages/rest/markets/get-leagues",
+                      "zh-Hans/pages/rest/markets/get-participants",
+                      "zh-Hans/pages/rest/markets/get-games",
+                      "zh-Hans/pages/rest/markets/get-orderbook",
+                      "zh-Hans/pages/rest/markets/get-single-orderbook",
+                      "zh-Hans/pages/rest/markets/get-average-price",
+                      "zh-Hans/pages/rest/markets/get-matched-volume",
+                      "zh-Hans/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "联盟",
+                    "pages": [
+                      "zh-Hans/pages/rest/affiliate/get-affiliate-commission",
+                      "zh-Hans/pages/rest/affiliate/deep-links"
+                    ]
+                  }
                 ]
               }
             ]
@@ -461,24 +607,6 @@
             "tab": "更新日志",
             "pages": [
               "zh-Hans/pages/changelog"
-            ]
-          },
-          {
-            "tab": "速率限制",
-            "pages": [
-              "zh-Hans/pages/rate-limiting"
-            ]
-          },
-          {
-            "tab": "费用",
-            "pages": [
-              "zh-Hans/pages/fees"
-            ]
-          },
-          {
-            "tab": "挂单返利",
-            "pages": [
-              "zh-Hans/pages/offer-rebates"
             ]
           }
         ],
@@ -492,88 +620,138 @@
         "language": "zh-Hant",
         "tabs": [
           {
-            "tab": "簡介",
-            "pages": [
-              "zh-Hant/pages/introduction",
-              "zh-Hant/pages/authentication"
-            ]
-          },
-          {
-            "tab": "WebSocket 推送",
-            "pages": [
-              "zh-Hant/pages/streaming/introduction",
-              "zh-Hant/pages/streaming/user-feed",
-              "zh-Hant/pages/streaming/price-feed"
-            ]
-          },
-          {
-            "tab": "訂單 API",
-            "pages": [
-              "zh-Hant/pages/websocket/introduction",
-              "zh-Hant/pages/websocket/heartbeat",
-              "zh-Hant/pages/websocket/place-order",
-              "zh-Hant/pages/websocket/cancel-orders"
-            ]
-          },
-          {
-            "tab": "REST API",
+            "tab": "指南",
             "groups": [
               {
                 "group": "入門",
                 "pages": [
+                  "zh-Hant/pages/guide/overview",
+                  "zh-Hant/pages/guide/sign-up",
+                  "zh-Hant/pages/guide/deposits-and-withdrawals",
+                  "zh-Hant/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "運作方式",
+                "pages": [
+                  "zh-Hant/pages/guide/order-book",
+                  "zh-Hant/pages/guide/balance",
+                  "zh-Hant/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "投注",
+                "pages": [
+                  "zh-Hant/pages/guide/take-a-bet",
+                  "zh-Hant/pages/guide/make-an-offer",
+                  "zh-Hant/pages/guide/live-betting",
+                  "zh-Hant/pages/guide/telegram",
+                  "zh-Hant/pages/fees",
+                  "zh-Hant/pages/guide/my-bets",
+                  "zh-Hant/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "計畫",
+                "pages": [
+                  "zh-Hant/pages/offer-rebates",
+                  "zh-Hant/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "幫助",
+                "pages": [
+                  "zh-Hant/pages/guide/faq",
+                  "zh-Hant/pages/guide/troubleshooting",
+                  "zh-Hant/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "概覽",
+                "pages": [
+                  "zh-Hant/pages/introduction",
+                  "zh-Hant/pages/authentication",
+                  "zh-Hant/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "WebSocket 推送",
+                "pages": [
+                  "zh-Hant/pages/streaming/introduction",
+                  "zh-Hant/pages/streaming/user-feed",
+                  "zh-Hant/pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "訂單 WebSocket",
+                "pages": [
+                  "zh-Hant/pages/websocket/introduction",
+                  "zh-Hant/pages/websocket/heartbeat",
+                  "zh-Hant/pages/websocket/place-order",
+                  "zh-Hant/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "REST API",
+                "pages": [
                   "zh-Hant/pages/rest/introduction",
-                  "zh-Hant/pages/rest/authentication"
-                ]
-              },
-              {
-                "group": "使用者",
-                "pages": [
-                  "zh-Hant/pages/rest/user/get-me",
-                  "zh-Hant/pages/rest/user/get-matched-bets",
-                  "zh-Hant/pages/rest/user/get-unmatched-orders",
-                  "zh-Hant/pages/rest/user/get-orders-for-game",
-                  "zh-Hant/pages/rest/user/get-graded",
-                  "zh-Hant/pages/rest/user/get-graded-since",
-                  "zh-Hant/pages/rest/user/get-graded-wagers",
-                  "zh-Hant/pages/rest/user/get-bet-by-id",
-                  "zh-Hant/pages/rest/user/get-bet-by-wager-request-id",
-                  "zh-Hant/pages/rest/user/get-bet-by-user-reference",
-                  "zh-Hant/pages/rest/user/orders-heartbeat",
-                  "zh-Hant/pages/rest/user/get-game-liability"
-                ]
-              },
-              {
-                "group": "訂單",
-                "pages": [
-                  "zh-Hant/pages/rest/orders/place-order",
-                  "zh-Hant/pages/rest/orders/edit-order",
-                  "zh-Hant/pages/rest/orders/lookup-order",
-                  "zh-Hant/pages/rest/orders/cancel-order",
-                  "zh-Hant/pages/rest/orders/cancel-multiple",
-                  "zh-Hant/pages/rest/orders/cancel-by-reference",
-                  "zh-Hant/pages/rest/orders/cancel-all-for-game",
-                  "zh-Hant/pages/rest/orders/cancel-all-for-league",
-                  "zh-Hant/pages/rest/orders/cancel-all-orders"
-                ]
-              },
-              {
-                "group": "市場",
-                "pages": [
-                  "zh-Hant/pages/rest/markets/get-leagues",
-                  "zh-Hant/pages/rest/markets/get-participants",
-                  "zh-Hant/pages/rest/markets/get-games",
-                  "zh-Hant/pages/rest/markets/get-orderbook",
-                  "zh-Hant/pages/rest/markets/get-single-orderbook",
-                  "zh-Hant/pages/rest/markets/get-average-price",
-                  "zh-Hant/pages/rest/markets/get-matched-volume",
-                  "zh-Hant/pages/rest/markets/get-orderbook-v1"
-                ]
-              },
-              {
-                "group": "聯盟",
-                "pages": [
-                  "zh-Hant/pages/rest/affiliate/get-affiliate-commission",
-                  "zh-Hant/pages/rest/affiliate/deep-links"
+                  "zh-Hant/pages/rest/authentication",
+                  {
+                    "group": "使用者",
+                    "pages": [
+                      "zh-Hant/pages/rest/user/get-me",
+                      "zh-Hant/pages/rest/user/get-matched-bets",
+                      "zh-Hant/pages/rest/user/get-unmatched-orders",
+                      "zh-Hant/pages/rest/user/get-orders-for-game",
+                      "zh-Hant/pages/rest/user/get-graded",
+                      "zh-Hant/pages/rest/user/get-graded-since",
+                      "zh-Hant/pages/rest/user/get-graded-wagers",
+                      "zh-Hant/pages/rest/user/get-bet-by-id",
+                      "zh-Hant/pages/rest/user/get-bet-by-wager-request-id",
+                      "zh-Hant/pages/rest/user/get-bet-by-user-reference",
+                      "zh-Hant/pages/rest/user/orders-heartbeat",
+                      "zh-Hant/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "訂單",
+                    "pages": [
+                      "zh-Hant/pages/rest/orders/place-order",
+                      "zh-Hant/pages/rest/orders/edit-order",
+                      "zh-Hant/pages/rest/orders/lookup-order",
+                      "zh-Hant/pages/rest/orders/cancel-order",
+                      "zh-Hant/pages/rest/orders/cancel-multiple",
+                      "zh-Hant/pages/rest/orders/cancel-by-reference",
+                      "zh-Hant/pages/rest/orders/cancel-all-for-game",
+                      "zh-Hant/pages/rest/orders/cancel-all-for-league",
+                      "zh-Hant/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "市場",
+                    "pages": [
+                      "zh-Hant/pages/rest/markets/get-leagues",
+                      "zh-Hant/pages/rest/markets/get-participants",
+                      "zh-Hant/pages/rest/markets/get-games",
+                      "zh-Hant/pages/rest/markets/get-orderbook",
+                      "zh-Hant/pages/rest/markets/get-single-orderbook",
+                      "zh-Hant/pages/rest/markets/get-average-price",
+                      "zh-Hant/pages/rest/markets/get-matched-volume",
+                      "zh-Hant/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "聯盟",
+                    "pages": [
+                      "zh-Hant/pages/rest/affiliate/get-affiliate-commission",
+                      "zh-Hant/pages/rest/affiliate/deep-links"
+                    ]
+                  }
                 ]
               }
             ]
@@ -582,24 +760,6 @@
             "tab": "更新日誌",
             "pages": [
               "zh-Hant/pages/changelog"
-            ]
-          },
-          {
-            "tab": "速率限制",
-            "pages": [
-              "zh-Hant/pages/rate-limiting"
-            ]
-          },
-          {
-            "tab": "費用",
-            "pages": [
-              "zh-Hant/pages/fees"
-            ]
-          },
-          {
-            "tab": "掛單返利",
-            "pages": [
-              "zh-Hant/pages/offer-rebates"
             ]
           }
         ],
@@ -618,6 +778,13 @@
   "footer": {
     "socials": {
       "telegram": "https://t.me/+EynAojaTFNhhMDlh"
+    }
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "4casters.io",
+      "href": "https://4casters.io"
     }
   }
 }

@@ -90,7 +90,7 @@ title: '下單'
 
 立即作為 taker 按你的價格或更優價格吃掉當前可成交數量，並取消剩餘部分。`fillAndKill` 永遠不會留在訂單簿上。
 
-**部分成交**也是成功結果：向 $400 可匹配流動性傳送 `bet: 1000`，將成交 $400，剩餘 $600 被取消——這是成功，而非錯誤。僅當完全沒有可匹配流動性時，訂單才會被拒絕（`"fill and kill has no matches"`）。參見下方[示例](#examples)中的 Fill And Kill 場景。
+**部分成交**也是成功結果：向 \$400 可匹配流動性傳送 `bet: 1000`，將成交 \$400，剩餘 \$600 被取消——這是成功，而非錯誤。僅當完全沒有可匹配流動性時，訂單才會被拒絕（`"fill and kill has no matches"`）。參見下方[示例](#examples)中的 Fill And Kill 場景。
 
 ### `fillOrKill` {#fillorkill}
 
@@ -104,7 +104,7 @@ title: '下單'
 - `"fill or kill matched but not fully"` — 有部分流動性成交，但未達到你的全部數量。這些成交已被復原。
 
 <Note>
-  剩餘量 **$10 及以下** 視為已完成：一筆 $1,000 的 `fillOrKill` 若成交 $992 即算成功，因為未能成交的 $8 低於訂單簿上可掛單的最小數量。剩餘量大於 $10 則會拒絕該訂單。
+  剩餘量 **\$10 及以下** 視為已完成：一筆 \$1,000 的 `fillOrKill` 若成交 \$992 即算成功，因為未能成交的 \$8 低於訂單簿上可掛單的最小數量。剩餘量大於 \$10 則會拒絕該訂單。
 </Note>
 
 ## 回應 {#response}
@@ -345,7 +345,7 @@ title: '下單'
 
 ### 場景 5：無法全部成交的 Fill or Kill 訂單 {#scenario-5-fill-or-kill-order-that-cannot-be-filled-in-full}
 
-`fillOrKill` 是 `fillAndKill` 的全成或全撤對應物。一筆 $1,000 的 `fillAndKill` 面對 $400 流動性會成交 $400 並取消剩餘；而 `fillOrKill` 會拒絕整筆訂單並復原那 $400——你不會留下部分倉位。
+`fillOrKill` 是 `fillAndKill` 的全成或全撤對應物。一筆 \$1,000 的 `fillAndKill` 面對 \$400 流動性會成交 \$400 並取消剩餘；而 `fillOrKill` 會拒絕整筆訂單並復原那 \$400——你不會留下部分倉位。
 
 <CodeGroup>
 ```json JSON

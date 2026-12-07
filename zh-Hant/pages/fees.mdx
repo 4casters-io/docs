@@ -13,6 +13,8 @@ description: '已成交投注的佣金及其計算方式'
 
 費率按帳戶設定。它是 [獲取當前使用者](/zh-Hant/pages/rest/user/get-me) 和 [登入回應](/zh-Hant/pages/rest/authentication) 中的 `commissionCharged`，以小數表示：`0.01` 即 1%。標準費率為 1%。
 
+賽前 MLB moneyline（獨贏盤）收取 0.75%；如果你自己的費率更低，則按你的費率收取。
+
 單月 taker 成交量超過 $2M 的帳戶，可在下個月調整為 0.75% 的 taker 佣金。
 
 ## 計算方式 {#calculation}

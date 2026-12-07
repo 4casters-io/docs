@@ -108,6 +108,8 @@ for key, path in sorted(mdx.items()):
             skipped += 1
             continue
         if resolved not in mdx:
+            if os.path.isfile(resolved):       # a static asset (image) on disk
+                continue
             bad_page.append((path, link))
             continue
         if frag and frag not in anchors_of(mdx[resolved]):

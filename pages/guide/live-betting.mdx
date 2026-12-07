@@ -1,0 +1,38 @@
+---
+title: 'Live betting'
+description: 'Betting games in progress: the delay, and slippage.'
+---
+
+Live prices move fast, and makers pull and adjust their offers constantly. Two things work differently on a game in progress.
+
+## The delay {#delay}
+
+On a game in progress, a bet that would match an offer is held for a short delay before it's matched. An offer that doesn't match anything goes on the board right away.
+
+| Sport | Delay |
+|---|---|
+| NFL, NBA, NHL, MLB, WNBA, college football and basketball | 0.5 seconds |
+| Major soccer (Europe's top leagues, Champions League, MLS, Liga MX, the World Cup and other big competitions), tennis, CFL | 2 seconds |
+| UFC and MMA | 3 seconds |
+| Other soccer (second divisions, Brazil, the rest of South America, Asia) | 5 seconds |
+
+Halves and periods use their game's delay. Every league: [Live delay](/pages/rest/orders/place-order#live-delay).
+
+When the delay ends:
+
+- **Same price or better**: you're matched.
+- **Worse price, or the offer is gone**: your bet is cancelled, unless you've turned on slippage.
+
+The user who posted the price can still change or pull it during the delay, so a live bet can come back with nothing matched.
+
+## Slippage {#slippage}
+
+The -110 you clicked may be -111 by the time your bet lands. If you were happy at -110, you're probably still happy at -111. Slippage lets the bet fill through a small move like that instead of cancelling.
+
+Set a tolerance from 0% to 5% under **Live Bet Odds Slippage** in [Settings](/pages/guide/settings), or for a single bet on the slip. 0% turns it off, and it's off until you turn it on. The slip shows the worst price you could get before you book. You still get the best price available: slippage only matters when nothing is left at your price.
+
+<Frame>
+  ![Live slippage settings](/images/guide/en/slippage.png)
+</Frame>
+
+Slippage is saved on each device, not on your account.

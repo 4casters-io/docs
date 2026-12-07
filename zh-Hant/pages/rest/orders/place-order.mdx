@@ -97,7 +97,7 @@ curl -X POST https://api.4casters.io/session/v3/place \
 - `"fill or kill matched but not fully"` — 有部分流動性成交，但未達到你的全部數量。這些成交已被復原。
 
 <Note>
-  剩餘量 **$10 及以下** 視為已完成：一筆 $1,000 的 `fillOrKill` 若成交 $992 即算成功，因為未能成交的 $8 低於訂單簿上可掛單的最小數量。剩餘量大於 $10 則會拒絕該訂單。
+  剩餘量 **\$10 及以下** 視為已完成：一筆 \$1,000 的 `fillOrKill` 若成交 \$992 即算成功，因為未能成交的 \$8 低於訂單簿上可掛單的最小數量。剩餘量大於 \$10 則會拒絕該訂單。
 </Note>
 
 ## 回應 {#response}
@@ -267,7 +267,7 @@ curl -X POST https://api.4casters.io/session/v3/place \
 
 ### 場景 5 — Fill or Kill，流動性不足 {#scenario-5-fill-or-kill-not-enough-liquidity}
 
-`fillOrKill` 是 `fillAndKill` 的全成或全撤對應物。一筆 $1,000 的 `fillAndKill` 面對 $400 流動性會成交 $400 並取消剩餘；而 `fillOrKill` 會拒絕整筆訂單並復原那 $400——你不會留下部分倉位。
+`fillOrKill` 是 `fillAndKill` 的全成或全撤對應物。一筆 \$1,000 的 `fillAndKill` 面對 \$400 流動性會成交 \$400 並取消剩餘；而 `fillOrKill` 會拒絕整筆訂單並復原那 \$400——你不會留下部分倉位。
 
 <CodeGroup>
 ```json 請求

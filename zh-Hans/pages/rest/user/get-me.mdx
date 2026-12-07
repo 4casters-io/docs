@@ -27,7 +27,7 @@ curl https://api.4casters.io/user/getMe \
       <Expandable title="user">
         <ResponseField name="id" type="string">用户 ID。</ResponseField>
         <ResponseField name="username" type="string">账户用户名。</ResponseField>
-        <ResponseField name="type" type="string">账户类型 — `free`、`p2p`、`marketmaker` 或 `agent`。</ResponseField>
+        <ResponseField name="type" type="string">账户类型，例如 `free`、`p2p` 或 `marketmaker`。</ResponseField>
         <ResponseField name="oddsFormat" type="string">默认赔率格式。`american` 或 `decimal`。</ResponseField>
         <ResponseField name="displayBalance" type="number">当前余额（展示值）。</ResponseField>
         <ResponseField name="creditLimit" type="number">信用额度（信用账户为负）。</ResponseField>
@@ -49,7 +49,7 @@ curl https://api.4casters.io/user/getMe \
         <ResponseField name="showChatLastMessage" type="boolean" />
         <ResponseField name="yesNoSummary" type="boolean" />
         <ResponseField name="accessCode" type="string">账户上的注册码。</ResponseField>
-        <ResponseField name="p2pCode" type="string">若为 P2P 代理账户，其推荐用户注册时使用的邀请码。</ResponseField>
+        <ResponseField name="p2pCode" type="string">账户的邀请码：即邀请链接中的代码，好友通过该链接注册时使用。</ResponseField>
         <ResponseField name="createdAt" type="string">ISO 8601 账户创建时间戳。</ResponseField>
         <ResponseField name="emailConfirmation" type="boolean">账户邮箱是否已确认。</ResponseField>
       </Expandable>

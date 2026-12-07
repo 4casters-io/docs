@@ -1,0 +1,47 @@
+---
+title: 'Depósitos e saques'
+description: 'Deposite e saque em BTC, ETH, USDC ou USDT.'
+---
+
+Você deposita e saca em cripto. Seu saldo é mostrado em dólares americanos.
+
+| Moeda | Redes |
+|---|---|
+| Bitcoin (BTC) | Bitcoin |
+| Ethereum (ETH) | Ethereum |
+| USDT | Ethereum, Polygon |
+| USDC | Ethereum, Polygon |
+
+## Depositar {#deposit}
+
+Abra **Carteira**, escolha a moeda, a rede e um valor em dólares americanos, e envie para o endereço mostrado. Sem mínimo e sem taxa.
+
+<Frame>
+  <img src="/images/guide/pt-BR/deposit.png" alt="A janela de depósito" width="440" />
+</Frame>
+
+- USDC e USDT são creditados pelas moedas enviadas: 1 moeda vale US$ 1.
+- BTC é creditado automaticamente pelo preço da mempool.space ou da Coinbase, sem taxa adicional. ETH é creditado pelo preço de mercado quando é confirmado.
+
+<Warning>
+Outra moeda, ou uma moeda enviada pela rede errada, pode não ser creditada. Confira as duas coisas antes de enviar.
+</Warning>
+
+## Como guardamos os depósitos {#held}
+
+| Você deposita | Guardado como |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+Sua conta mantém as duas partes separadas: uma em USDC e outra em USDT. Seu saldo mostra as duas juntas, em dólares americanos. Se o USDT perder a paridade e o USDC não, só a parte em USDT do seu saldo é afetada.
+
+## Sacar {#withdraw}
+
+Abra **Carteira** e escolha **Sacar**. O mínimo é US$ 10. O primeiro saque para um endereço novo pede um código 2FA. Cada saque é revisado e enviado pela nossa equipe de caixa, então não é instantâneo, e você pode cancelá-lo enquanto estiver pendente.
+
+Você pode sacar para qualquer endereço, a menos que tenha depositado moedas em lista negra (por exemplo, vindas de um mixer). Essas só podem voltar para o endereço de onde vieram.
+
+Se algo der errado, envie um e-mail para hello@4casters.io com seu nome de usuário e o ID da transação.

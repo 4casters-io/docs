@@ -1,0 +1,47 @@
+---
+title: 'Deposits and withdrawals'
+description: 'Deposit and withdraw in BTC, ETH, USDC or USDT.'
+---
+
+You deposit and withdraw in crypto. Your balance is shown in US dollars.
+
+| Coin | Networks |
+|---|---|
+| Bitcoin (BTC) | Bitcoin |
+| Ethereum (ETH) | Ethereum |
+| USDT | Ethereum, Polygon |
+| USDC | Ethereum, Polygon |
+
+## Deposit {#deposit}
+
+Open **Wallet**, pick the coin, the network and an amount in US dollars, and send it to the address shown. No minimum, no fee.
+
+<Frame>
+  <img src="/images/guide/en/deposit.png" alt="The deposit window" width="440" />
+</Frame>
+
+- USDC and USDT are credited by the coins sent: 1 coin is $1.
+- BTC is credited automatically at the mempool.space or Coinbase price, with no added fee. ETH is credited at the market price when it confirms.
+
+<Warning>
+A different coin, or a coin sent on the wrong network, may not be credited. Check both before you send.
+</Warning>
+
+## How deposits are held {#held}
+
+| You deposit | Held as |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+Your account keeps the two apart: a USDC part and a USDT part. Your balance shows them together in US dollars. If USDT ever loses its peg and USDC doesn't, only the USDT part of your balance is affected.
+
+## Withdraw {#withdraw}
+
+Open **Wallet** and choose **Withdraw**. The minimum is $10. Your first withdrawal to a new address needs a 2FA code. Every withdrawal is reviewed and sent by our cashier team, so it isn't instant, and you can cancel it while it's pending.
+
+You can withdraw to any address, unless you deposited blacklisted coins (for example from a mixer). Those can only go back to the address they came from.
+
+If something goes wrong, email hello@4casters.io with your username and the transaction ID.

@@ -3,6 +3,8 @@ title: '4casters API'
 description: 'Programmatic access to the 4casters peer-to-peer betting exchange'
 ---
 
+This section is for developers. For how the site works (betting, fees, deposits and affiliates), see the [Guide](/pages/guide/overview).
+
 4casters exposes three APIs that share the same credentials and the same underlying account / orderbook / settlement engine. Pick the one that matches what you're building, or mix-and-match — most integrations use REST for setup + history and a WebSocket for live trading.
 
 ## Choose your API
@@ -53,11 +55,3 @@ Most non-trivial clients combine all three:
 2. **Streaming WebSocket** — open the price feed for the markets you care about and the user feed to react to your own fills / settles.
 3. **Orders WebSocket** — open a persistent connection and place / cancel orders with low latency, correlating responses by `requestID`.
 4. **REST** — fall back to `POST /myBets/getMatchedBets`, `/myBets/getOrdersForGame`, etc. for history and reconciliation.
-
-## Need the old docs?
-
-The previous documentation lived as a Postman collection. It's preserved for reference, but these Mintlify docs are now the source of truth — the Postman collection may lag behind for new endpoints, parameters, or response shapes.
-
-<Card title="4Casters API — Postman collection" icon="link" href="https://documenter.getpostman.com/view/6710109/U16gNmHG">
-  View the legacy Postman documentation
-</Card>

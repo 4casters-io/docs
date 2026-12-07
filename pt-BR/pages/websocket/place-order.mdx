@@ -104,7 +104,7 @@ As rejeições levam `errorType: rejected_order_type_rules` com uma de duas mens
 - `"fill or kill matched but not fully"` — parte da liquidez casou, mas não o seu tamanho completo. Esses casamentos foram revertidos.
 
 <Note>
-  Um resíduo de **$10 ou menos** conta como completo: um `fillOrKill` de $1,000 que casa $992 tem sucesso, porque os $8 que não puderam casar estão abaixo do tamanho mínimo que poderia ficar no livro. Um resíduo maior que $10 rejeita a ordem.
+  Um resíduo de **\$10 ou menos** conta como completo: um `fillOrKill` de \$1,000 que casa \$992 tem sucesso, porque os \$8 que não puderam casar estão abaixo do tamanho mínimo que poderia ficar no livro. Um resíduo maior que \$10 rejeita a ordem.
 </Note>
 
 ## Resposta {#response}
@@ -345,7 +345,7 @@ Uma ordem fill-and-kill sem casamento. O servidor responde com um `error` e um `
 
 ### Cenário 5: Ordem Fill or Kill que não pode ser casada por completo {#scenario-5-fill-or-kill-order-that-cannot-be-filled-in-full}
 
-`fillOrKill` é o equivalente de tudo ou nada de `fillAndKill`. Onde um `fillAndKill` de $1,000 contra $400 de liquidez casa $400 e cancela o restante, um `fillOrKill` rejeita toda a ordem e reverte esses $400: nunca deixa você parcialmente casado.
+`fillOrKill` é o equivalente de tudo ou nada de `fillAndKill`. Onde um `fillAndKill` de \$1,000 contra \$400 de liquidez casa \$400 e cancela o restante, um `fillOrKill` rejeita toda a ordem e reverte esses \$400: nunca deixa você parcialmente casado.
 
 <CodeGroup>
 ```json JSON

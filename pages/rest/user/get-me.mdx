@@ -27,7 +27,7 @@ curl https://api.4casters.io/user/getMe \
       <Expandable title="user">
         <ResponseField name="id" type="string">User id.</ResponseField>
         <ResponseField name="username" type="string">Account username.</ResponseField>
-        <ResponseField name="type" type="string">Account type — `free`, `p2p`, `marketmaker`, or `agent`.</ResponseField>
+        <ResponseField name="type" type="string">Account type, for example `free`, `p2p` or `marketmaker`.</ResponseField>
         <ResponseField name="oddsFormat" type="string">Default odds format. `american` or `decimal`.</ResponseField>
         <ResponseField name="displayBalance" type="number">Current balance (display value).</ResponseField>
         <ResponseField name="creditLimit" type="number">Credit limit (negative for credit accounts).</ResponseField>
@@ -49,7 +49,7 @@ curl https://api.4casters.io/user/getMe \
         <ResponseField name="showChatLastMessage" type="boolean" />
         <ResponseField name="yesNoSummary" type="boolean" />
         <ResponseField name="accessCode" type="string">Sign-up code on the account.</ResponseField>
-        <ResponseField name="p2pCode" type="string">If this is a P2P agent account, the code their referrals use at sign-up.</ResponseField>
+        <ResponseField name="p2pCode" type="string">The account's invite code: the code in its invite link, used by friends who sign up through it.</ResponseField>
         <ResponseField name="createdAt" type="string">ISO 8601 account-creation timestamp.</ResponseField>
         <ResponseField name="emailConfirmation" type="boolean">Whether the account's email is confirmed.</ResponseField>
       </Expandable>

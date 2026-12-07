@@ -1,0 +1,47 @@
+---
+title: '充值與提款'
+description: '用 BTC、ETH、USDC 或 USDT 充值和提款。'
+---
+
+充值和提款都用加密貨幣。餘額以美元顯示。
+
+| 幣種 | 網路 |
+|---|---|
+| Bitcoin (BTC) | Bitcoin |
+| Ethereum (ETH) | Ethereum |
+| USDT | Ethereum、Polygon |
+| USDC | Ethereum、Polygon |
+
+## 充值 {#deposit}
+
+開啟**我的錢包**，選擇幣種、網路和美元金額，然後傳送到顯示的地址。沒有最低金額，不收費用。
+
+<Frame>
+  <img src="/images/guide/zh-Hant/deposit.png" alt="充值視窗" width="440" />
+</Frame>
+
+- USDC 和 USDT 按傳送的幣數入賬：1 個幣為 $1。
+- BTC 按 mempool.space 或 Coinbase 的價格自動入賬，不另收費用。ETH 按確認時的市場價格入賬。
+
+<Warning>
+其他幣種，或通過錯誤網路傳送的幣，可能無法入賬。傳送前請核對這兩項。
+</Warning>
+
+## 存款如何保管 {#held}
+
+| 你充值的幣種 | 保管形式 |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+你的帳戶把這兩部分分開記錄：一部分是 USDC，一部分是 USDT。餘額以美元把兩部分合在一起顯示。如果 USDT 脫錨而 USDC 沒有，只有餘額中的 USDT 部分會受影響。
+
+## 提款 {#withdraw}
+
+開啟**我的錢包**，選擇**提款**。最低 $10。向新地址的首次提款需要 2FA 驗證碼。每筆提款都由我們的出納團隊稽核並發送，所以不是即時到賬；待處理期間你可以取消。
+
+你可以提款到任何地址，除非你充值的是被列入黑名單的幣（例如來自混幣器）。這類資金只能退回到其來源地址。
+
+如有問題，請發郵件至 hello@4casters.io，附上你的使用者名稱和交易 ID。

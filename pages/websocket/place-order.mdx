@@ -104,7 +104,7 @@ Rejections carry `errorType: rejected_order_type_rules` with one of two messages
 - `"fill or kill matched but not fully"` — some liquidity matched, but not your full size. Those fills were rolled back.
 
 <Note>
-  A residual of **$10 or less** counts as complete: a `fillOrKill` for $1,000 that matches $992 succeeds, because the $8 that could not be filled is below the minimum size that could ever rest on the book. A residual larger than $10 rejects the order.
+  A residual of **\$10 or less** counts as complete: a `fillOrKill` for \$1,000 that matches \$992 succeeds, because the \$8 that could not be filled is below the minimum size that could ever rest on the book. A residual larger than \$10 rejects the order.
 </Note>
 
 ## Response
@@ -352,7 +352,7 @@ A fill-and-kill order with no match. The server responds with an `error` and `er
 
 ### Scenario 5: Fill or Kill order that cannot be filled in full
 
-`fillOrKill` is the all-or-nothing counterpart to `fillAndKill`. Where a `fillAndKill` for $1,000 against $400 of liquidity fills $400 and cancels the rest, a `fillOrKill` rejects the whole order and rolls back that $400 — you are never left partially filled.
+`fillOrKill` is the all-or-nothing counterpart to `fillAndKill`. Where a `fillAndKill` for \$1,000 against \$400 of liquidity fills \$400 and cancels the rest, a `fillOrKill` rejects the whole order and rolls back that \$400 — you are never left partially filled.
 
 <CodeGroup>
 ```json JSON

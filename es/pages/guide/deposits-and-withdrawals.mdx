@@ -1,0 +1,47 @@
+---
+title: 'Depósitos y retiros'
+description: 'Deposita y retira en BTC, ETH, USDC o USDT.'
+---
+
+Depositas y retiras en cripto. Tu saldo se muestra en dólares estadounidenses.
+
+| Moneda | Redes |
+|---|---|
+| Bitcoin (BTC) | Bitcoin |
+| Ethereum (ETH) | Ethereum |
+| USDT | Ethereum, Polygon |
+| USDC | Ethereum, Polygon |
+
+## Depositar {#deposit}
+
+Abre **Billetera**, elige la moneda, la red y un importe en dólares estadounidenses, y envíalo a la dirección indicada. Sin mínimo y sin comisión.
+
+<Frame>
+  <img src="/images/guide/es/deposit.png" alt="La ventana de depósito" width="440" />
+</Frame>
+
+- USDC y USDT se abonan por las monedas enviadas: 1 moneda es $1.
+- BTC se abona automáticamente al precio de mempool.space o Coinbase, sin comisión añadida. ETH se abona al precio de mercado cuando se confirma.
+
+<Warning>
+Otra moneda, o una moneda enviada por la red equivocada, puede no abonarse. Revisa las dos cosas antes de enviar.
+</Warning>
+
+## Cómo guardamos los depósitos {#held}
+
+| Depositas | Se guarda como |
+|---|---|
+| BTC | USDC |
+| ETH | USDC |
+| USDC | USDC |
+| USDT | USDT |
+
+Tu cuenta mantiene las dos partes por separado: una en USDC y otra en USDT. Tu saldo las muestra juntas en dólares estadounidenses. Si el USDT pierde su paridad y el USDC no, solo se ve afectada la parte en USDT de tu saldo.
+
+## Retirar {#withdraw}
+
+Abre **Billetera** y elige **Retirar**. El mínimo es $10. Tu primer retiro a una dirección nueva necesita un código 2FA. Nuestro equipo de caja revisa y envía cada retiro, así que no es instantáneo, y puedes cancelarlo mientras está pendiente.
+
+Puedes retirar a cualquier dirección, salvo que hayas depositado monedas en lista negra (por ejemplo, de un mezclador). Esas solo pueden volver a la dirección de la que vinieron.
+
+Si algo sale mal, escribe a hello@4casters.io con tu usuario y el ID de la transacción.

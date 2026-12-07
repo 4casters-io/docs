@@ -27,6 +27,9 @@ POST = [
     ('返回', '回傳'),
     ('撥用', '呼叫'),      # s2twp mangles 调用 into 撥用 (to appropriate funds)
     ('調用', '呼叫'),
+    ('稽核併', '稽核並'),  # s2twp reads 并 (and) as 併 (merge) in these phrases
+    ('持牌併', '持牌並'),
+    ('派彩併', '派彩並'),
     ('標識符', '識別碼'),
     # 标识 is noun (identifier) AND verb (marks / identifies). The verb
     # cases must not become the noun 識別碼 -- "`0` 識別碼取消" is gibberish.
