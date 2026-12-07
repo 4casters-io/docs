@@ -1,53 +1,30 @@
 ---
 title: '4casters 如何運作'
-description: '一個投注交易所：每筆投注都與另一位使用者成交，而不是與莊家。'
+description: '使用者之間的投注交易所。'
 ---
 
-4casters 是一個使用者之間的體育投注交易所。你的投注對面沒有莊家：每筆投注都與另一位使用者成交。自 2021 年以來，4casters 上的交易額已超過 10 億美元。
+4casters 上的每筆投注都與另一位使用者成交，沒有莊家。
 
-## 兩種投注方式 {#two-ways-to-bet}
+## 接受與掛單 {#two-ways-to-bet}
 
-盤口上的每個價格都是另一位使用者的掛單。你可以接受其中一個價格，也可以發布你自己的價格。
+- **接受**盤口上的價格，支付佣金。見[接受投注](/zh-Hant/pages/guide/take-a-bet)。
+- 按你自己的價格和金額**掛單**。掛單不收佣金。見[發布掛單](/zh-Hant/pages/guide/make-an-offer)。
 
-<CardGroup cols={2}>
-  <Card title="接受投注" icon="hand-pointer" href="/zh-Hant/pages/guide/take-a-bet">
-    按盤口上已有的價格投注，和在普通博彩網站一樣。
-  </Card>
-  <Card title="發布掛單" icon="pen-to-square" href="/zh-Hant/pages/guide/make-an-offer">
-    自己設定價格和金額，讓其他使用者來接受。
-  </Card>
-</CardGroup>
-
-接受一個掛單時，你按該掛單的價格投注相反的一方。如果有人掛出 Bengals +7 賠率 +110，你可以投注另一方：對手 -7 賠率 -110。
+接受掛單即按相反的價格投注相反的一方：Bengals +7 賠率 +110 的掛單，接受後是對手 -7 賠率 -110。
 
 ## 費用 {#fees}
 
-| | 費用 |
+| | |
 |---|---|
-| 接受投注 | 1% 佣金，在投注結算時收取。賽前 MLB moneyline（獨贏盤）：0.75%。 |
-| 發布掛單 | 不收佣金。2026 年底前，每筆成交的掛單可獲得 0.1% 返利。 |
+| 接受 | 1% 佣金，結算時收取。賽前 MLB moneyline（獨贏盤）：0.75%。 |
+| 掛單 | 不收佣金。2026 年底前，每筆成交的掛單可獲得 0.1% 返利。 |
 
-各項的計算方式見[費用](/zh-Hant/pages/fees)和[掛單返利](/zh-Hant/pages/offer-rebates)。
+詳見[費用](/zh-Hant/pages/fees)和[掛單返利](/zh-Hant/pages/offer-rebates)。
 
-## 你的餘額 {#balance}
+## 餘額 {#balance}
 
-你的餘額以美元計。充值和提款使用 Bitcoin、Ethereum、USDT 或 USDC。見[充值與提款](/zh-Hant/pages/guide/deposits-and-withdrawals)。
+餘額以美元計。充值和提款使用 BTC、ETH、USDT 或 USDC。未成交的掛單在成交前不佔用餘額，同一場比賽上的投注會相互抵消。見[餘額與風險](/zh-Hant/pages/guide/balance)。
 
-未成交的掛單在成交前不佔用你的餘額，你在同一場比賽上的投注會相互抵消。見[餘額與風險](/zh-Hant/pages/guide/balance)。
+## 使用資格 {#eligibility}
 
-## 誰可以使用 4casters {#eligibility}
-
-你必須年滿 21 歲。身處美國境內、身為美國公民，或在體育投注不合法的地區，均不能使用 4casters。
-
-## 下一步 {#next-steps}
-
-<CardGroup cols={2}>
-  <Card title="邀請好友" icon="user-plus" href="/zh-Hant/pages/guide/invite-friends">
-    12 個月內賺取好友所付佣金的 25%。
-  </Card>
-  <Card title="API" icon="code" href="/zh-Hant/pages/introduction">
-    通過 REST 和 WebSocket 進行程式化交易。
-  </Card>
-</CardGroup>
-
-有疑問？見[規則與支援](/zh-Hant/pages/guide/help)。
+須年滿 21 歲。不向美國境內使用者、美國公民或體育投注不合法地區的使用者提供服務。

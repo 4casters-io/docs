@@ -3,45 +3,26 @@ title: 'Tomar una apuesta'
 description: 'Apuesta un precio que ofrece otro usuario.'
 ---
 
-Tomar una apuesta funciona como en una casa de apuestas. Los precios del tablero son ofertas de otros usuarios, y apuestas contra ellos.
+Haz clic en un precio, ingresa tu importe en el boleto y coloca la apuesta. Se cruza al instante.
 
-<Steps>
-  <Step title="Elige un precio">
-    Haz clic en el precio del lado que quieres. El boleto de apuesta se abre con ese precio y el importe disponible.
-  </Step>
-  <Step title="Introduce tu importe">
-    Escribe lo que quieres arriesgar. El boleto muestra lo que ganas.
-  </Step>
-  <Step title="Coloca la apuesta">
-    Haz clic para colocarla. La apuesta se cruza al instante y aparece en [Mis apuestas](/es/pages/guide/my-bets).
-  </Step>
-</Steps>
+## Cruce {#price}
 
-## El precio que obtienes {#price}
-
-- **Nunca peor que el de tu boleto.** Si hay un precio mejor cuando tu apuesta llega al exchange, obtienes el mejor precio.
-- **Los importes grandes se cruzan a varios precios.** Cada precio tiene un importe disponible. Si tu importe es mayor, el resto se cruza a los siguientes mejores precios, y el boleto muestra el precio medio y el peor precio antes de colocar la apuesta.
-- **¿Quieres más de lo disponible?** [Haz una oferta](/es/pages/guide/make-an-offer) por el resto y deja que otros usuarios la tomen.
+- Nunca obtienes un precio peor que el de tu boleto. Si hay un precio mejor cuando la apuesta llega al exchange, obtienes ese.
+- Un importe mayor que lo disponible al mejor precio se cruza en los siguientes precios. El boleto muestra el precio medio y el peor precio antes de colocarla.
+- Para apostar más de lo disponible, [haz una oferta](/es/pages/guide/make-an-offer) por el resto.
 
 ## Otras líneas y la página del evento {#lines}
 
-- **Otro spread u otro total.** Haz clic en el número del spread o del total de un evento para abrir la lista de líneas ofrecidas, con el precio y el importe de cada una. Elige una línea para apostarla.
-- **La página del evento.** Haz clic en los equipos de un evento para abrir su página. Muestra todos los precios ofrecidos en el evento, sus otros mercados, como los props de jugador, y tus apuestas y ofertas en él.
+Haz clic en un spread o un total para ver todas las líneas ofrecidas, con su precio e importe. Haz clic en los equipos para abrir la página del evento: todos los mercados, incluidos los props de jugadores, y tus apuestas y ofertas en él.
 
 ## Comisión {#commission}
 
-Pagas un 1% de comisión en las apuestas que tomas, cobrado cuando se liquidan. Las moneylines de MLB antes del partido pagan un 0.75%.
+1% de la ganancia si ganas. 1% del menor entre tu importe y la ganancia si pierdes. Moneylines de MLB antes del partido: 0.75%.
 
-- Si ganas: el 1% de lo que ganas.
-- Si pierdes: el 1% de lo menor entre tu importe y lo que habrías ganado.
-
-El riesgo y la ganancia que muestran tu boleto y Mis apuestas ya la incluyen. Para ver los precios con la comisión incluida, activa **Cuotas con comisión** en [Ajustes](/es/pages/guide/settings). Todos los detalles: [Comisiones](/es/pages/fees).
+El riesgo y la ganancia del boleto y de Mis apuestas ya la incluyen. **Cuotas con comisión** en [Ajustes](/es/pages/guide/settings) muestra los precios con la comisión incluida. Consulta [Comisiones](/es/pages/fees).
 
 ## Apuestas en vivo {#live}
 
-En un evento en vivo, una apuesta que se cruzaría espera primero un breve retraso: 0.5 segundos para la NFL, la NBA, la NHL, la MLB, la WNBA y el fútbol americano y el baloncesto universitarios, y hasta 10 segundos para otros deportes. Tras el retraso:
+Las apuestas en vivo esperan un breve retraso antes de cruzarse: 0.5 segundos en la NFL, NBA, NHL, MLB, WNBA y el fútbol americano y baloncesto universitarios, hasta 10 segundos en otros deportes ([cada liga](/es/pages/rest/orders/place-order#live-delay)).
 
-- Si el precio es igual o mejor, tu apuesta se cruza.
-- Si el precio empeoró, tu apuesta se cancela, salvo que permitas slippage con **Slippage de cuotas en apuestas en vivo** en [Ajustes](/es/pages/guide/settings). El slippage permite que una apuesta en vivo se cruce un poco más allá de tu precio, nunca más allá del límite que fijes.
-
-El retraso de cada liga está en [Retraso en vivo](/es/pages/rest/orders/place-order#live-delay).
+Si el precio empeora durante el retraso, la apuesta se cancela. **Slippage de cuotas en apuestas en vivo** en [Ajustes](/es/pages/guide/settings) permite que se cruce más allá de tu precio, hasta el límite que fijes.
