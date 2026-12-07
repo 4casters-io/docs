@@ -22,7 +22,8 @@
                 "pages": [
                   "pages/guide/overview",
                   "pages/guide/sign-up",
-                  "pages/guide/deposits-and-withdrawals"
+                  "pages/guide/deposits-and-withdrawals",
+                  "pages/guide/kyc"
                 ]
               },
               {
@@ -171,7 +172,8 @@
                 "pages": [
                   "es/pages/guide/overview",
                   "es/pages/guide/sign-up",
-                  "es/pages/guide/deposits-and-withdrawals"
+                  "es/pages/guide/deposits-and-withdrawals",
+                  "es/pages/guide/kyc"
                 ]
               },
               {
@@ -319,7 +321,8 @@
                 "pages": [
                   "pt-BR/pages/guide/overview",
                   "pt-BR/pages/guide/sign-up",
-                  "pt-BR/pages/guide/deposits-and-withdrawals"
+                  "pt-BR/pages/guide/deposits-and-withdrawals",
+                  "pt-BR/pages/guide/kyc"
                 ]
               },
               {
@@ -471,7 +474,8 @@
                 "pages": [
                   "zh-Hans/pages/guide/overview",
                   "zh-Hans/pages/guide/sign-up",
-                  "zh-Hans/pages/guide/deposits-and-withdrawals"
+                  "zh-Hans/pages/guide/deposits-and-withdrawals",
+                  "zh-Hans/pages/guide/kyc"
                 ]
               },
               {
@@ -623,7 +627,8 @@
                 "pages": [
                   "zh-Hant/pages/guide/overview",
                   "zh-Hant/pages/guide/sign-up",
-                  "zh-Hant/pages/guide/deposits-and-withdrawals"
+                  "zh-Hant/pages/guide/deposits-and-withdrawals",
+                  "zh-Hant/pages/guide/kyc"
                 ]
               },
               {
