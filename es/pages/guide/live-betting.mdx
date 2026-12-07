@@ -7,9 +7,24 @@ Los precios en vivo se mueven rápido, y quienes ofertan retiran y ajustan sus o
 
 ## El retraso {#delay}
 
-Una apuesta en vivo espera un breve retraso antes de cruzarse: 0.5 segundos en la NFL, NBA, NHL, MLB, WNBA y el fútbol americano y baloncesto universitarios, y hasta 10 segundos en otros deportes. [Cada liga](/es/pages/rest/orders/place-order#live-delay).
+En un partido en curso, una apuesta que cruzaría con una oferta espera un breve retraso antes de cruzarse. Una oferta que no cruza con nada entra al tablero al instante.
 
-Si después del retraso el precio es igual o mejor, se cruza. Si empeoró, la apuesta se cancela, a menos que hayas activado el slippage.
+| Deporte | Retraso |
+|---|---|
+| NFL, NBA, NHL, MLB, WNBA, fútbol americano y baloncesto universitarios | 0.5 segundos |
+| Fútbol principal (las grandes ligas de Europa, Champions League, MLS, Liga MX, el Mundial y otras grandes competiciones), tenis, CFL | 2 segundos |
+| UFC y MMA | 3 segundos |
+| Resto del fútbol (segundas divisiones, Brasil, el resto de Sudamérica, Asia) | 5 segundos |
+| Todo lo demás | 10 segundos |
+
+Las mitades y los periodos usan el retraso de su partido. Cada liga: [Retraso en vivo](/es/pages/rest/orders/place-order#live-delay).
+
+Cuando termina el retraso:
+
+- **Mismo precio o mejor**: se cruza.
+- **Precio peor, o la oferta ya no está**: tu apuesta se cancela, a menos que hayas activado el slippage.
+
+Quien publicó el precio todavía puede cambiarlo o retirarlo durante el retraso, así que una apuesta en vivo puede volver sin nada cruzado.
 
 ## Slippage {#slippage}
 

@@ -7,9 +7,24 @@ Os preços ao vivo mudam rápido, e quem oferta retira e ajusta suas ofertas o t
 
 ## O atraso {#delay}
 
-Uma aposta ao vivo espera um breve atraso antes de ser casada: 0.5 segundo na NFL, NBA, NHL, MLB, WNBA e no futebol americano e basquete universitários, e até 10 segundos nos outros esportes. [Todas as ligas](/pt-BR/pages/rest/orders/place-order#live-delay).
+Em um evento em andamento, uma aposta que casaria com uma oferta espera um breve atraso antes de ser casada. Uma oferta que não casa com nada entra no quadro na hora.
 
-Se o preço estiver igual ou melhor depois do atraso, sua aposta é casada. Se piorou, a aposta é cancelada, a menos que você tenha ativado o slippage.
+| Esporte | Atraso |
+|---|---|
+| NFL, NBA, NHL, MLB, WNBA, futebol americano e basquete universitários | 0.5 segundo |
+| Futebol principal (as grandes ligas da Europa, Champions League, MLS, Liga MX, a Copa do Mundo e outras grandes competições), tênis, CFL | 2 segundos |
+| UFC e MMA | 3 segundos |
+| Restante do futebol (segundas divisões, Brasil, o resto da América do Sul, Ásia) | 5 segundos |
+| Todo o resto | 10 segundos |
+
+Tempos e períodos usam o atraso do seu jogo. Todas as ligas: [Atraso ao vivo](/pt-BR/pages/rest/orders/place-order#live-delay).
+
+Quando o atraso termina:
+
+- **Mesmo preço ou melhor**: sua aposta é casada.
+- **Preço pior, ou a oferta sumiu**: sua aposta é cancelada, a menos que você tenha ativado o slippage.
+
+Quem publicou o preço ainda pode alterá-lo ou retirá-lo durante o atraso, então uma aposta ao vivo pode voltar sem nada casado.
 
 ## Slippage {#slippage}
 

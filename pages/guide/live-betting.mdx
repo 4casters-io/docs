@@ -7,9 +7,24 @@ Live prices move fast, and makers pull and adjust their offers constantly. Two t
 
 ## The delay {#delay}
 
-A live bet waits a short delay before it's matched: 0.5 seconds for the NFL, NBA, NHL, MLB, WNBA and college football and basketball, and up to 10 seconds for other sports. [Every league](/pages/rest/orders/place-order#live-delay).
+On a game in progress, a bet that would match an offer is held for a short delay before it's matched. An offer that doesn't match anything goes on the board right away.
 
-If the price is the same or better after the delay, you're matched. If it got worse, the bet is cancelled, unless you've turned on slippage.
+| Sport | Delay |
+|---|---|
+| NFL, NBA, NHL, MLB, WNBA, college football and basketball | 0.5 seconds |
+| Major soccer (Europe's top leagues, Champions League, MLS, Liga MX, the World Cup and other big competitions), tennis, CFL | 2 seconds |
+| UFC and MMA | 3 seconds |
+| Other soccer (second divisions, Brazil, the rest of South America, Asia) | 5 seconds |
+| Everything else | 10 seconds |
+
+Halves and periods use their game's delay. Every league: [Live delay](/pages/rest/orders/place-order#live-delay).
+
+When the delay ends:
+
+- **Same price or better**: you're matched.
+- **Worse price, or the offer is gone**: your bet is cancelled, unless you've turned on slippage.
+
+The user who posted the price can still change or pull it during the delay, so a live bet can come back with nothing matched.
 
 ## Slippage {#slippage}
 
