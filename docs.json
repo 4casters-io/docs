@@ -21,23 +21,33 @@
                 "group": "Getting started",
                 "pages": [
                   "pages/guide/overview",
-                  "pages/guide/take-a-bet",
-                  "pages/guide/make-an-offer"
+                  "pages/guide/sign-up",
+                  "pages/guide/deposits-and-withdrawals"
                 ]
               },
               {
-                "group": "Your account",
+                "group": "How it works",
                 "pages": [
+                  "pages/guide/order-book",
                   "pages/guide/balance",
+                  "pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Betting",
+                "pages": [
+                  "pages/guide/take-a-bet",
+                  "pages/guide/make-an-offer",
+                  "pages/guide/live-betting",
+                  "pages/guide/telegram",
+                  "pages/fees",
                   "pages/guide/my-bets",
                   "pages/guide/settings"
                 ]
               },
               {
-                "group": "Money",
+                "group": "Programs",
                 "pages": [
-                  "pages/guide/deposits-and-withdrawals",
-                  "pages/fees",
                   "pages/offer-rebates",
                   "pages/guide/invite-friends"
                 ]
@@ -45,6 +55,8 @@
               {
                 "group": "Help",
                 "pages": [
+                  "pages/guide/faq",
+                  "pages/guide/troubleshooting",
                   "pages/guide/help"
                 ]
               }
@@ -158,23 +170,33 @@
                 "group": "Primeros pasos",
                 "pages": [
                   "es/pages/guide/overview",
-                  "es/pages/guide/take-a-bet",
-                  "es/pages/guide/make-an-offer"
+                  "es/pages/guide/sign-up",
+                  "es/pages/guide/deposits-and-withdrawals"
                 ]
               },
               {
-                "group": "Tu cuenta",
+                "group": "Cómo funciona",
                 "pages": [
+                  "es/pages/guide/order-book",
                   "es/pages/guide/balance",
+                  "es/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "es/pages/guide/take-a-bet",
+                  "es/pages/guide/make-an-offer",
+                  "es/pages/guide/live-betting",
+                  "es/pages/guide/telegram",
+                  "es/pages/fees",
                   "es/pages/guide/my-bets",
                   "es/pages/guide/settings"
                 ]
               },
               {
-                "group": "Dinero",
+                "group": "Programas",
                 "pages": [
-                  "es/pages/guide/deposits-and-withdrawals",
-                  "es/pages/fees",
                   "es/pages/offer-rebates",
                   "es/pages/guide/invite-friends"
                 ]
@@ -182,6 +204,8 @@
               {
                 "group": "Ayuda",
                 "pages": [
+                  "es/pages/guide/faq",
+                  "es/pages/guide/troubleshooting",
                   "es/pages/guide/help"
                 ]
               }
@@ -294,23 +318,33 @@
                 "group": "Primeiros passos",
                 "pages": [
                   "pt-BR/pages/guide/overview",
-                  "pt-BR/pages/guide/take-a-bet",
-                  "pt-BR/pages/guide/make-an-offer"
+                  "pt-BR/pages/guide/sign-up",
+                  "pt-BR/pages/guide/deposits-and-withdrawals"
                 ]
               },
               {
-                "group": "Sua conta",
+                "group": "Como funciona",
                 "pages": [
+                  "pt-BR/pages/guide/order-book",
                   "pt-BR/pages/guide/balance",
+                  "pt-BR/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "pt-BR/pages/guide/take-a-bet",
+                  "pt-BR/pages/guide/make-an-offer",
+                  "pt-BR/pages/guide/live-betting",
+                  "pt-BR/pages/guide/telegram",
+                  "pt-BR/pages/fees",
                   "pt-BR/pages/guide/my-bets",
                   "pt-BR/pages/guide/settings"
                 ]
               },
               {
-                "group": "Dinheiro",
+                "group": "Programas",
                 "pages": [
-                  "pt-BR/pages/guide/deposits-and-withdrawals",
-                  "pt-BR/pages/fees",
                   "pt-BR/pages/offer-rebates",
                   "pt-BR/pages/guide/invite-friends"
                 ]
@@ -318,6 +352,8 @@
               {
                 "group": "Ajuda",
                 "pages": [
+                  "pt-BR/pages/guide/faq",
+                  "pt-BR/pages/guide/troubleshooting",
                   "pt-BR/pages/guide/help"
                 ]
               }
@@ -434,23 +470,33 @@
                 "group": "入门",
                 "pages": [
                   "zh-Hans/pages/guide/overview",
-                  "zh-Hans/pages/guide/take-a-bet",
-                  "zh-Hans/pages/guide/make-an-offer"
+                  "zh-Hans/pages/guide/sign-up",
+                  "zh-Hans/pages/guide/deposits-and-withdrawals"
                 ]
               },
               {
-                "group": "你的账户",
+                "group": "运作方式",
                 "pages": [
+                  "zh-Hans/pages/guide/order-book",
                   "zh-Hans/pages/guide/balance",
+                  "zh-Hans/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "投注",
+                "pages": [
+                  "zh-Hans/pages/guide/take-a-bet",
+                  "zh-Hans/pages/guide/make-an-offer",
+                  "zh-Hans/pages/guide/live-betting",
+                  "zh-Hans/pages/guide/telegram",
+                  "zh-Hans/pages/fees",
                   "zh-Hans/pages/guide/my-bets",
                   "zh-Hans/pages/guide/settings"
                 ]
               },
               {
-                "group": "资金",
+                "group": "计划",
                 "pages": [
-                  "zh-Hans/pages/guide/deposits-and-withdrawals",
-                  "zh-Hans/pages/fees",
                   "zh-Hans/pages/offer-rebates",
                   "zh-Hans/pages/guide/invite-friends"
                 ]
@@ -458,6 +504,8 @@
               {
                 "group": "帮助",
                 "pages": [
+                  "zh-Hans/pages/guide/faq",
+                  "zh-Hans/pages/guide/troubleshooting",
                   "zh-Hans/pages/guide/help"
                 ]
               }
@@ -574,23 +622,33 @@
                 "group": "入門",
                 "pages": [
                   "zh-Hant/pages/guide/overview",
-                  "zh-Hant/pages/guide/take-a-bet",
-                  "zh-Hant/pages/guide/make-an-offer"
+                  "zh-Hant/pages/guide/sign-up",
+                  "zh-Hant/pages/guide/deposits-and-withdrawals"
                 ]
               },
               {
-                "group": "你的帳戶",
+                "group": "運作方式",
                 "pages": [
+                  "zh-Hant/pages/guide/order-book",
                   "zh-Hant/pages/guide/balance",
+                  "zh-Hant/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "投注",
+                "pages": [
+                  "zh-Hant/pages/guide/take-a-bet",
+                  "zh-Hant/pages/guide/make-an-offer",
+                  "zh-Hant/pages/guide/live-betting",
+                  "zh-Hant/pages/guide/telegram",
+                  "zh-Hant/pages/fees",
                   "zh-Hant/pages/guide/my-bets",
                   "zh-Hant/pages/guide/settings"
                 ]
               },
               {
-                "group": "資金",
+                "group": "計畫",
                 "pages": [
-                  "zh-Hant/pages/guide/deposits-and-withdrawals",
-                  "zh-Hant/pages/fees",
                   "zh-Hant/pages/offer-rebates",
                   "zh-Hant/pages/guide/invite-friends"
                 ]
@@ -598,6 +656,8 @@
               {
                 "group": "幫助",
                 "pages": [
+                  "zh-Hant/pages/guide/faq",
+                  "zh-Hant/pages/guide/troubleshooting",
                   "zh-Hant/pages/guide/help"
                 ]
               }

@@ -1,17 +1,35 @@
 ---
-title: 'Ajustes'
-description: 'Ajustes de la cuenta que cambian cómo apuestas.'
+title: 'Configuración'
+description: 'Los ajustes que cambian cómo apuestas.'
 ---
 
-En **Mi cuenta**. Los ajustes se guardan en tu cuenta.
+Abre **Mi cuenta** desde el menú de la cuenta. Los ajustes se guardan en tu cuenta, excepto el slippage en vivo, que se guarda en cada dispositivo.
+
+## Visualización {#display}
 
 | Ajuste | |
 |---|---|
-| Vista de apuestas | **Sportsbook**: el mejor precio de cada lado. **Exchange**: el libro de órdenes completo. |
-| Formato de cuotas | Americano o decimal. |
-| Cuotas con comisión | Muestra los precios para tomar con la comisión incluida. |
+| Vista de cuotas predeterminada | **Sportsbook**: el mejor precio de cada lado. **Exchange**: el libro de órdenes completo. |
+| Mostrar cuotas | Americano, decimal o probabilidad. |
+| ¿Ver cuotas con comisión? | Muestra cada precio que puedes tomar con la comisión incluida. |
+| ¿Mostrar marcadores en vivo? | Desactívalo si ves los partidos en diferido, para que el sitio no te adelante nada. |
+
+## Apuestas {#betting}
+
+| Ajuste | |
+|---|---|
+| Modo Pro | Abre el boleto del lado de la oferta, en todos los partidos o solo antes del partido. |
+| Post only | Tus ofertas solo quedan en espera en el tablero. Una oferta que se cruzaría al instante no se coloca. |
 | Vencimiento predeterminado de órdenes | Cuánto tiempo quedan abiertas tus ofertas por defecto. |
-| Slippage de cuotas en apuestas en vivo | Cuánto más allá de tu precio puede cruzarse una apuesta en vivo. 0 lo desactiva. |
-| Notificaciones de órdenes cruzadas | Tu usuario de Telegram, para alertas de cruce. |
-| Seguridad | 2FA por correo o con una app de autenticación. Obligatoria para retirar a una dirección nueva. |
-| Claves API | Claves para la [API](/es/pages/rest/api-keys). |
+| Slippage de cuotas en apuestas en vivo | Cuánto más allá de tu precio puede cruzarse una apuesta en vivo, hasta 5%. Consulta [Apuestas en vivo](/es/pages/guide/live-betting#slippage). |
+| Apuesta máx. ($) | Un tope para cada apuesta, para que no coloques más de lo que querías. |
+| Notificaciones de órdenes cruzadas | Tu usuario de Telegram, para recibir un mensaje cuando se cruza una oferta. |
+
+## Seguridad {#security}
+
+Activa la autenticación de dos factores con códigos por correo o con una app de autenticación. La necesitas para retirar a una dirección nueva.
+
+## Telegram y API {#telegram-api}
+
+- **Telegram**: conecta [@castersTrade_bot](/es/pages/guide/telegram).
+- **Claves API**: claves para operar desde tu propio código. Consulta [Claves de API](/es/pages/rest/api-keys).

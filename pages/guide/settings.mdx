@@ -1,17 +1,35 @@
 ---
 title: 'Settings'
-description: 'Account settings that change how you bet.'
+description: 'The settings that change how you bet.'
 ---
 
-Under **My Account**. Settings are saved to your account.
+Open **My Account** from the account menu. Settings are saved to your account, except live slippage, which is saved on each device.
+
+## Display {#display}
 
 | Setting | |
 |---|---|
-| Betting View | **Sportsbook**: the best price for each side. **Exchange**: the full order book. |
-| Odds format | American or decimal. |
-| Odds w/ Commission | Shows takeable prices with commission included. |
+| Default Odds View | **Sportsbook**: the best price for each side. **Exchange**: the full order book. |
+| Display Odds | American, decimal or probability. |
+| View Odds With Commission? | Shows every price you can take with the commission built in. |
+| Show Live Scores? | Turn it off if you watch games on delay, so nothing on the site spoils them. |
+
+## Betting {#betting}
+
+| Setting | |
+|---|---|
+| Pro Mode | Opens the bet slip on the offer side, for every game or pre-game only. |
+| Post only | Your offers only rest on the board. An offer that would match right away isn't placed. |
 | Default Order Expiry | How long your offers stay open by default. |
-| Live Bet Odds Slippage | How far past your price a live bet may fill. 0 turns it off. |
-| Matched Order Notifications | Your Telegram username, for match alerts. |
-| Security | 2FA by email or an authenticator app. Required to withdraw to a new address. |
-| API Keys | Keys for the [API](/pages/rest/api-keys). |
+| Live Bet Odds Slippage | How far past your price a live bet may fill, up to 5%. See [Live betting](/pages/guide/live-betting#slippage). |
+| Max Bet ($) | A cap on any single bet, so you can't book more than you meant to. |
+| Matched Order Notifications | Your Telegram username, for a message when an offer is matched. |
+
+## Security {#security}
+
+Turn on two-factor authentication with email codes or an authenticator app. You need it to withdraw to a new address.
+
+## Telegram and API {#telegram-api}
+
+- **Telegram**: connect [@castersTrade_bot](/pages/guide/telegram).
+- **API Keys**: keys for trading from your own code. See [API keys](/pages/rest/api-keys).
