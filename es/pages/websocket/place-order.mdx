@@ -90,7 +90,9 @@ Las órdenes colocadas como `postArb` se marcan con `isPostArb: true` en sus act
 
 Ejecuta de inmediato como taker contra el tamaño disponible a tu precio o mejor y cancela el resto. Un `fillAndKill` nunca queda en el libro.
 
-Un cruce **parcial** es un resultado correcto: envía `bet: 1000` contra $400 de liquidez cruzable y se te cruza por $400 con los $600 restantes cancelados: un éxito, no un error. La orden solo se rechaza (`"fill and kill has no matches"`) cuando no hay liquidez cruzable en absoluto. Consulta los escenarios de Fill And Kill en los [ejemplos](#examples) más abajo.
+Un cruce **parcial** es un resultado correcto: envía `bet: 1000` contra $400 de liquidez cruzable y se te cruza por $400 con los $600 restantes cancelados: un éxito, no un error. La orden solo se rechaza (`"fill and kill has no matches"`) cuando no hay liquidez cruzable en absoluto al llegar la orden. Consulta los escenarios de Fill And Kill en los [ejemplos](#examples) más abajo.
+
+En un evento en vivo esa comprobación se hace cuando llega la orden, antes del [retraso en vivo](#live-delay). Si al llegar había órdenes en espera a tu precio y se cancelaron o cambiaron de precio durante el retraso, la respuesta es un éxito con `matched: null` y `unmatched: {}`, no el error. Trata un `matched` `null` o vacío como no cruzado.
 
 ### `fillOrKill` {#fillorkill}
 
@@ -438,6 +440,25 @@ Sin liquidez cruzable en absoluto, la misma orden se rechaza con `"fill or kill 
 
 Para apostar a que el **equipo local no gana**, envía `side: "no"` y pon `market` al ID del participante local.
 
+### Escenario 8: Orden Fill and Kill en un evento en vivo, órdenes retiradas durante el retraso {#scenario-8-fill-and-kill-on-a-live-game-offers-pulled-during-the-delay}
+
+Una orden fill-and-kill en un evento en vivo que tenía órdenes en espera a su precio al llegar, todas canceladas durante el retraso en vivo. El servidor responde con un éxito sin nada cruzado: `matched` es `null`.
+
+<CodeGroup>
+```json JSON
+{
+  "data": [
+    {
+      "matched": null,
+      "unmatched": {},
+      "liveDelayMs": 500
+    }
+  ],
+  "requestID": "fillandkill-live-1796693199176"
+}
+```
+</CodeGroup>
+
 ## Retraso en vivo {#live-delay}
 
 Las órdenes colocadas en un juego marcado como live siguen estas reglas:
@@ -452,9 +473,9 @@ Las órdenes colocadas en un juego marcado como live siguen estas reglas:
     - Por defecto: 10 segundos.
 
     Los mercados en vivo de mitades, periodos y props de jugadores usan el retraso de su liga principal. Estos valores son ajustes operativos y pueden cambiar sin aviso.
-4. Tras el retraso, la orden intenta ejecutarse:
-    - Si las cuotas mejoran, cruza al instante.
-    - Si las cuotas empeoran, no cruza.
+4. Tras el retraso, la orden cruza contra el libro tal como esté en ese momento. Los makers pueden cancelar o editar sus órdenes durante el retraso.
+    - Las órdenes que sigan a tu precio o mejor se cruzan.
+    - Si se retiraron o pasaron a un precio peor, no cruza nada: una `limit` queda en el libro, una `fillOrKill` se rechaza y una `fillAndKill` devuelve un éxito sin nada cruzado (consulta [`fillAndKill`](#fillandkill)).
 
 ## Respuestas de error {#error-responses}
 
