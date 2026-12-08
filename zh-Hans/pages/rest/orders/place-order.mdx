@@ -83,7 +83,9 @@ curl -X POST https://api.4casters.io/session/v3/place \
 
 立即作为 taker 按你的价格或更优价格吃掉当前可成交数量，并取消剩余部分。`fillAndKill` 永远不会留在订单簿上。
 
-**部分成交**也是成功结果：如果你发送 `bet: 1000` 而可匹配流动性只有 $400，则成交 $400，剩余 $600 被取消——响应为成功，而非错误。仅当完全没有可匹配流动性时，订单才会被拒绝（`rejected_order_type_rules`，`"fill and kill has no matches"`）。参见下方[示例](#examples)中的 Fill And Kill 场景。
+**部分成交**也是成功结果：如果你发送 `bet: 1000` 而可匹配流动性只有 $400，则成交 $400，剩余 $600 被取消——响应为成功，而非错误。仅当订单到达时完全没有可匹配流动性，订单才会被拒绝（`rejected_order_type_rules`，`"fill and kill has no matches"`）。参见下方[示例](#examples)中的 Fill And Kill 场景。
+
+在滚球赛事上，这项检查在订单到达时进行，早于[滚球延迟](#live-delay)。如果订单到达时有符合你价格的挂单，但它们在延迟期间被取消或改价，响应仍为成功，其中 `matched: []`、`unmatched: {}`，而不是上述错误。请把空的 `matched` 视为未成交。
 
 ### `fillOrKill` {#fillorkill}
 
@@ -349,6 +351,26 @@ curl -X POST https://api.4casters.io/session/v3/place \
 
 若要投注**主队不胜**，发送 `side: "no"`，并将 `market` 设为主队参赛者 id。
 
+### 场景 8 — 滚球赛事上的 Fill and Kill，挂单在延迟期间被取消 {#scenario-8-fill-and-kill-on-a-live-game-offers-pulled-during-the-delay}
+
+滚球赛事上的一笔 `fillAndKill`：订单到达时有符合其价格的挂单，但在滚球延迟期间全部被取消。响应为成功但没有任何成交，`liveDelayMs` 为它等待的延迟。
+
+<CodeGroup>
+```json 响应
+{
+  "data": {
+    "createdSessions": [
+      {
+        "matched": [],
+        "unmatched": {},
+        "liveDelayMs": 500
+      }
+    ]
+  }
+}
+```
+</CodeGroup>
+
 ## 滚球延迟 {#live-delay}
 
 在标记为滚球的赛事上下单时，遵循以下规则：
@@ -363,9 +385,9 @@ curl -X POST https://api.4casters.io/session/v3/place \
     - **默认**: 10 秒。
 
     半场、小节和球员道具的滚球市场沿用所属联赛的延迟。这些数值属于运营设置，可能随时调整。
-4. 延迟结束后，订单尝试执行：
-    - 若赔率变得更优，则立即成交。
-    - 若赔率变差，则不成交。
+4. 延迟结束后，订单按当时的订单簿撮合。maker 可以在延迟期间取消或修改挂单。
+    - 仍处于你的价格或更优价格的挂单会成交。
+    - 如果挂单已被取消或改到更差的价格，则没有任何成交：`limit` 会挂到订单簿上，`fillOrKill` 被拒绝，`fillAndKill` 返回成功但没有任何成交（参见 [`fillAndKill`](#fillandkill)）。
 
 ## 速率限制 {#rate-limits}
 

@@ -83,7 +83,9 @@ As ordens enviadas como `postArb` são marcadas com `isPostArb: true` em suas at
 
 Executa imediatamente como taker contra o tamanho disponível ao seu preço ou melhor e cancela o restante. Um `fillAndKill` nunca fica no livro.
 
-Um casamento **parcial** é um resultado correto: se você envia `bet: 1000` e só há $400 de liquidez casável, você casa por $400 e o restante de $600 é cancelado: a resposta é um sucesso, não um erro. A ordem só é rejeitada (`rejected_order_type_rules`, `"fill and kill has no matches"`) quando não há liquidez casável alguma. Consulte os cenários de Fill And Kill nos [exemplos](#examples) abaixo.
+Um casamento **parcial** é um resultado correto: se você envia `bet: 1000` e só há $400 de liquidez casável, você casa por $400 e o restante de $600 é cancelado: a resposta é um sucesso, não um erro. A ordem só é rejeitada (`rejected_order_type_rules`, `"fill and kill has no matches"`) quando não há liquidez casável alguma no momento em que ela chega. Consulte os cenários de Fill And Kill nos [exemplos](#examples) abaixo.
+
+Em um evento ao vivo essa verificação é feita quando a ordem chega, antes do [atraso ao vivo](#live-delay). Se havia ordens em aberto ao seu preço na chegada e elas foram canceladas ou tiveram o preço alterado durante o atraso, a resposta é um sucesso com `matched: []` e `unmatched: {}`, não o erro. Trate um `matched` vazio como não casado.
 
 ### `fillOrKill` {#fillorkill}
 
@@ -349,6 +351,26 @@ Sem liquidez casável alguma, a mesma ordem é rejeitada com `"fill or kill has 
 
 Para apostar que o **time mandante não vence**, envie `side: "no"` e defina `market` como o id do participante mandante.
 
+### Cenário 8 — Fill and Kill em um evento ao vivo, ordens retiradas durante o atraso {#scenario-8-fill-and-kill-on-a-live-game-offers-pulled-during-the-delay}
+
+Um `fillAndKill` em um evento ao vivo que tinha ordens em aberto ao seu preço quando chegou, todas canceladas durante o atraso ao vivo. A resposta é um sucesso sem nada casado, e `liveDelayMs` é o atraso que ele esperou.
+
+<CodeGroup>
+```json Resposta
+{
+  "data": {
+    "createdSessions": [
+      {
+        "matched": [],
+        "unmatched": {},
+        "liveDelayMs": 500
+      }
+    ]
+  }
+}
+```
+</CodeGroup>
+
 ## Atraso ao vivo {#live-delay}
 
 As ordens enviadas em um evento marcado como live seguem estas regras:
@@ -363,9 +385,9 @@ As ordens enviadas em um evento marcado como live seguem estas regras:
     - **Padrão**: 10 segundos.
 
     Os mercados ao vivo de tempos, períodos e props de jogadores usam o atraso da liga principal. Esses valores são configurações operacionais e podem mudar sem aviso.
-4. Após o atraso, a ordem tenta executar:
-    - Se as odds melhoram, casa na hora.
-    - Se as odds pioram, não casa.
+4. Após o atraso, a ordem casa contra o livro como ele estiver naquele momento. Os makers podem cancelar ou editar suas ordens durante o atraso.
+    - As ordens que continuarem ao seu preço ou melhor são casadas.
+    - Se foram retiradas ou passaram a um preço pior, nada casa: uma `limit` fica no livro, uma `fillOrKill` é rejeitada e uma `fillAndKill` retorna um sucesso sem nada casado (veja [`fillAndKill`](#fillandkill)).
 
 ## Limites de taxa {#rate-limits}
 

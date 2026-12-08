@@ -139,6 +139,8 @@ connectPriceFeed();
 
 任意市场中的订单发生变化时发出（新建、修改、成交或取消）。载荷仅包含接收用户有权看到的 `sideOrders`（自己的订单以及可成交的对手方）。
 
+`sideOrders` 是你在该市场这一方向、这一盘口数值上能看到的全部未成交挂单，而不是增量。请用它整体替换你本地保存的内容。空数组表示该处没有任何挂单。
+
 以 `orderType: "postArb"` 下的订单，其 `sideOrders` 条目会包含 `isPostArb: true`；否则省略该字段。
 
 <CodeGroup>

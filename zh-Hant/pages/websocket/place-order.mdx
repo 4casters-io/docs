@@ -90,7 +90,9 @@ title: '下單'
 
 立即作為 taker 按你的價格或更優價格吃掉當前可成交數量，並取消剩餘部分。`fillAndKill` 永遠不會留在訂單簿上。
 
-**部分成交**也是成功結果：向 \$400 可匹配流動性傳送 `bet: 1000`，將成交 \$400，剩餘 \$600 被取消——這是成功，而非錯誤。僅當完全沒有可匹配流動性時，訂單才會被拒絕（`"fill and kill has no matches"`）。參見下方[示例](#examples)中的 Fill And Kill 場景。
+**部分成交**也是成功結果：向 \$400 可匹配流動性傳送 `bet: 1000`，將成交 \$400，剩餘 \$600 被取消——這是成功，而非錯誤。僅當訂單到達時完全沒有可匹配流動性，訂單才會被拒絕（`"fill and kill has no matches"`）。參見下方[示例](#examples)中的 Fill And Kill 場景。
+
+在滾球賽事上，這項檢查在訂單到達時進行，早於[滾球延遲](#live-delay)。如果訂單到達時有符合你價格的掛單，但它們在延遲期間被取消或改價，回應仍為成功，其中 `matched: null`、`unmatched: {}`，而不是上述錯誤。請把 `null` 或空的 `matched` 視為未成交。
 
 ### `fillOrKill` {#fillorkill}
 
@@ -438,6 +440,25 @@ title: '下單'
 
 若要投注**主隊不勝**，傳送 `side: "no"`，並將 `market` 設為主隊參賽者 ID。
 
+### 場景 8：滾球賽事上的 Fill and Kill 訂單，掛單在延遲期間被取消 {#scenario-8-fill-and-kill-on-a-live-game-offers-pulled-during-the-delay}
+
+滾球賽事上的一筆 fill-and-kill 訂單：訂單到達時有符合其價格的掛單，但在滾球延遲期間全部被取消。伺服器回傳成功但沒有任何成交：`matched` 為 `null`。
+
+<CodeGroup>
+```json JSON
+{
+  "data": [
+    {
+      "matched": null,
+      "unmatched": {},
+      "liveDelayMs": 500
+    }
+  ],
+  "requestID": "fillandkill-live-1796693199176"
+}
+```
+</CodeGroup>
+
 ## 滾球延遲 {#live-delay}
 
 在標記為滾球的賽事上下單時，遵循以下規則：
@@ -452,9 +473,9 @@ title: '下單'
     - 預設：10 秒。
 
     半場、小節和球員道具的滾球市場沿用所屬聯賽的延遲。這些數值屬於運營設定，可能隨時調整。
-4. 延遲結束後，訂單嘗試執行：
-    - 若賠率變得更優，則立即成交。
-    - 若賠率變差，則不成交。
+4. 延遲結束後，訂單按當時的訂單簿撮合。maker 可以在延遲期間取消或修改掛單。
+    - 仍處於你的價格或更優價格的掛單會成交。
+    - 如果掛單已被取消或改到更差的價格，則沒有任何成交：`limit` 會掛到訂單簿上，`fillOrKill` 被拒絕，`fillAndKill` 回傳成功但沒有任何成交（參見 [`fillAndKill`](#fillandkill)）。
 
 ## 錯誤回應 {#error-responses}
 

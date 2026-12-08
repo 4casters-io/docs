@@ -138,6 +138,8 @@ Cada mensagem em `/price-stream` chega como uma 2-tupla `[type, payload]`. Três
 
 É emitido toda vez que uma ordem muda em qualquer mercado (nova, editada, casada ou cancelada). O payload inclui somente os `sideOrders` que o usuário receptor pode ver (suas próprias ordens mais as contrapartes casáveis).
 
+`sideOrders` é a lista completa de ordens em aberto que você pode ver naquele lado do mercado e naquele número, não um delta. Substitua por ela o que você tiver. Um array vazio significa que não há nada em aberto ali.
+
 As entradas de `sideOrders` de ordens enviadas com `orderType: "postArb"` incluem `isPostArb: true`; nos demais casos o campo é omitido.
 
 <CodeGroup>

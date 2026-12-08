@@ -83,7 +83,9 @@ Orders placed as `postArb` are flagged with `isPostArb: true` on their [user fee
 
 Execute immediately as a taker against whatever size is available at your price or better, and cancel any remainder. A `fillAndKill` never rests on the book.
 
-A **partial** fill is a successful outcome: if you send `bet: 1000` and only $400 of matchable liquidity exists, you are filled for $400 and the remaining $600 is cancelled — the response is a success, not an error. The order is rejected (`rejected_order_type_rules`, `"fill and kill has no matches"`) only when there is no matchable liquidity at all. See the Fill And Kill scenarios in the [examples](#examples) below.
+A **partial** fill is a successful outcome: if you send `bet: 1000` and only $400 of matchable liquidity exists, you are filled for $400 and the remaining $600 is cancelled — the response is a success, not an error. The order is rejected (`rejected_order_type_rules`, `"fill and kill has no matches"`) only when there is no matchable liquidity at all when it arrives. See the Fill And Kill scenarios in the [examples](#examples) below.
+
+On a live game that check runs when the order arrives, before the [live delay](#live-delay). If offers were at your price on arrival and were cancelled or repriced during the delay, the response is a success with `matched: []` and `unmatched: {}`, not the error. Treat an empty `matched` as not filled.
 
 ### `fillOrKill`
 
@@ -356,6 +358,26 @@ With no matchable liquidity at all, the same order is rejected with `"fill or ki
 
 To bet that the **home team does not win**, send `side: "no"` and set `market` to the home participant's id.
 
+### Scenario 8 — Fill and Kill on a live game, offers pulled during the delay
+
+A `fillAndKill` on a live game that had offers at its price when it arrived, all cancelled during the live delay. The response is a success with nothing matched, and `liveDelayMs` is the delay it waited.
+
+<CodeGroup>
+```json Response
+{
+  "data": {
+    "createdSessions": [
+      {
+        "matched": [],
+        "unmatched": {},
+        "liveDelayMs": 500
+      }
+    ]
+  }
+}
+```
+</CodeGroup>
+
 ## Live delay
 
 Orders placed on a game marked as live follow these rules:
@@ -370,9 +392,9 @@ Orders placed on a game marked as live follow these rules:
     - **Default**: 10 seconds.
 
     Live half and period markets use their parent league's delay. These values are operational settings and can change without notice. The delay that applies to a game is on the game itself: `liveDelayMs` in the [getOrderbook](/pages/rest/markets/get-orderbook#response) response — a number only while the game is live and the delay is known, `null` otherwise (a game that is not live has no live delay).
-4. After the delay, the order attempts to execute:
-    - If the odds improve, it matches instantly.
-    - If the odds decrease, it does not match.
+4. After the delay, the order matches against the book as it stands then. Makers can cancel or edit their offers during the delay.
+    - Offers still at your price or better are matched.
+    - If the offers were pulled or moved to a worse price, nothing matches: a `limit` posts, a `fillOrKill` is rejected, and a `fillAndKill` returns a success with nothing matched (see [`fillAndKill`](#fillandkill)).
 
 ## Rate limits
 

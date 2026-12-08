@@ -139,6 +139,8 @@ connectPriceFeed();
 
 任意市場中的訂單發生變化時發出（新建、修改、成交或取消）。酬載僅包含接收使用者有權看到的 `sideOrders`（自己的訂單以及可成交的對手方）。
 
+`sideOrders` 是你在該市場這一方向、這一盤口數值上能看到的全部未成交掛單，而不是增量。請用它整體替換你本地儲存的內容。空陣列表示該處沒有任何掛單。
+
 以 `orderType: "postArb"` 下的訂單，其 `sideOrders` 條目會包含 `isPostArb: true`；否則省略該欄位。
 
 <CodeGroup>
