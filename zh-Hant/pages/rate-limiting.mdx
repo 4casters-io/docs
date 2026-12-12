@@ -22,7 +22,7 @@ description: 'REST API 和訂單 API 的限制'
 - 每批最多 1,000 筆訂單。
 - 取消、改單和替換從不計數。
 
-高階檔按帳戶設定。申請請發郵件至 hello@4casters.io，附上你的使用者名稱、你報價的市場、每秒訂單峰值和最大批次。
+高階檔按帳戶設定。請在帳戶的 [API 金鑰](https://4casters.io/account/api-keys) 頁面，於 **下單限制** 處申請。
 
 [按引用取消](/zh-Hant/pages/rest/orders/cancel-by-reference) 和 `pauseOrders` 走按帳戶的佇列：每秒 15 筆取消，排隊超過 50 筆時回傳 `429`，全部取消進行中時回傳 `423`。其他取消不走該佇列。
 
