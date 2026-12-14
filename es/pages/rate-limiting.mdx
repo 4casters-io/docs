@@ -14,7 +14,7 @@ Los límites se miden desde el 2026-10-26 y se aplican desde el **lunes 2026-11-
 | Nivel | Ráfaga | Sostenido |
 |---|---|---|
 | Estándar | 200 órdenes | 20 / segundo |
-| Avanzado | 2,000 órdenes | 150 / segundo |
+| Avanzado | 400 órdenes | 40 / segundo |
 
 - Cada orden cuenta. Un lote de 50 usa 50.
 - Una cuenta inactiva puede colocar su ráfaga de una vez y luego su tasa sostenida. La capacidad se recarga de forma continua.
@@ -22,7 +22,7 @@ Los límites se miden desde el 2026-10-26 y se aplican desde el **lunes 2026-11-
 - Los lotes tienen un máximo de 1,000 órdenes.
 - Las cancelaciones, ediciones y reemplazos nunca cuentan.
 
-Los límites avanzados se asignan por cuenta. Contacta a soporte para solicitarlos.
+El nivel Avanzado se asigna por cuenta. Solicítalo en **Límites de órdenes**, en la página [Claves API](https://4casters.io/account/api-keys) de tu cuenta.
 
 [Cancelar por referencia](/es/pages/rest/orders/cancel-by-reference) y `pauseOrders` pasan por una cola por cuenta: 15 cancelaciones / segundo, `429` cuando hay 50 en cola y `423` mientras se ejecuta un cancel-all. Las demás cancelaciones no pasan por ella.
 
