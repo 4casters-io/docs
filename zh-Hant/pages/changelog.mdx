@@ -14,6 +14,11 @@ description: '4casters API 中對用戶端可見的重要變更。'
 
 ---
 
+<Update label="2026-12-20" tags={["REST API", "訂單 API"]}>
+  ### 變更
+  - **`postArb` 區間由 1% 改為 2%。** 只有當將被成交的掛單比你的價格好 2% 以上時，`postArb` 訂單才會被拒絕。拒絕原因現為 `price difference greater than 2%`。見 [訂單型別](/zh-Hant/pages/rest/orders/place-order#postarb)。
+</Update>
+
 <Update label="2026-12-12" tags={["REST API", "訂單 API"]}>
   ### 變更
   - **高階訂單限制改為突發 400 筆、每秒 40 筆。** 在帳戶的 API 金鑰頁面申請。已獲得更高限制的帳戶保持不變。見 [速率限制](/zh-Hant/pages/rate-limiting)。

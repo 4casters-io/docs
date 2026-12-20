@@ -73,14 +73,14 @@ Cria uma oferta em aberto. Se a ordem **casaria** com liquidez existente ao ser 
 
 ### `postArb` {#postarb}
 
-Comporta-se como `post`, mas você pode enviar **mesmo quando a ordem casaria**, **somente se** suas **odds americanas** estiverem dentro de **1%** das odds da ordem em aberto com a qual você casaria. Se essa diferença de preço for **maior que 1%**, o envio é rejeitado.
+Comporta-se como `post`, mas você pode enviar **mesmo quando a ordem casaria**, **somente se** suas **odds americanas** estiverem dentro de **2%** das odds da ordem em aberto com a qual você casaria. Se essa diferença de preço for **maior que 2%**, o envio é rejeitado.
 
 Exemplos:
 
 - Melhor oferta **+100** e você envia **+100** — `post` é rejeitada (casaria); `postArb` pode ser permitida.
-- Melhor oferta **+200** — `postArb` a **+190** é rejeitada (longe demais de **+200**). Em torno de **+198** está na borda da faixa de 1% frente a **+200**.
-- Melhor ordem **−200** — a faixa se estende até cerca de **−202** no lado negativo (a mesma regra de 1%).
-- Com **+100** no livro, **−101** é o limite de referência do outro lado para a tolerância de 1% (segundo as regras do produto).
+- Melhor oferta **+200** — `postArb` a **+190** é rejeitada (longe demais de **+200**). Em torno de **+196** está na borda da faixa de 2% frente a **+200**.
+- Melhor ordem **−200** — a faixa se estende até cerca de **−204** no lado negativo (a mesma regra de 2%).
+- Com **+100** no livro, **−102** é o limite de referência do outro lado para a tolerância de 2% (segundo as regras do produto).
 
 `postArb` evita as **comissões de taker** de um cruzamento normal: você não é cobrado por comissões de taker neste fluxo como ocorreria se tomasse ou atingisse liquidez em aberto como taker.
 
@@ -387,7 +387,7 @@ Sem liquidez casável alguma, a mesma ordem é rejeitada com `"fill or kill has 
 
 ### Cenário 6: postArb frente a post quando o livro casaria {#scenario-6-postarb-vs-post-when-the-book-would-match}
 
-`post` rejeita uma ordem que casaria com liquidez em aberto (por exemplo, melhor oferta **+100** e você tenta enviar **+100**). `postArb` permite essa situação quando suas odds estão dentro de **1%** da ordem com a qual você casaria, de modo que o mesmo envio a **+100** pode ter sucesso como `postArb` e você **evita** as **comissões de taker** que pagaria em um cruzamento normal se tomasse essa liquidez como taker. Se o seu preço estiver longe demais da cotação em aberto (p. ex. melhor oferta **+200** mas você envia **+190**), `postArb` é rejeitada; um preço em torno de **+198** está perto do limite frente a **+200**. Use `"orderType": "postArb"` no objeto de ordem assim como `limit`, `post`, `fillAndKill` ou `fillOrKill`.
+`post` rejeita uma ordem que casaria com liquidez em aberto (por exemplo, melhor oferta **+100** e você tenta enviar **+100**). `postArb` permite essa situação quando suas odds estão dentro de **2%** da ordem com a qual você casaria, de modo que o mesmo envio a **+100** pode ter sucesso como `postArb` e você **evita** as **comissões de taker** que pagaria em um cruzamento normal se tomasse essa liquidez como taker. Se o seu preço estiver longe demais da cotação em aberto (p. ex. melhor oferta **+200** mas você envia **+190**), `postArb` é rejeitada; um preço em torno de **+196** está perto do limite frente a **+200**. Use `"orderType": "postArb"` no objeto de ordem assim como `limit`, `post`, `fillAndKill` ou `fillOrKill`.
 
 <CodeGroup>
 ```json JSON
@@ -503,7 +503,7 @@ Os erros são retornados de forma posicional no array `data`, correspondendo ao 
 - `error_type` é um enum no qual você pode se apoiar para o tratamento programático:
     - `validation_error` — o payload ou o estado não passou na validação (p. ex. campos ausentes, odds/número incorretos, lado inválido, evento inativo).
     - `rejected_liability` — restrições de usuário, conta ou exposição impediram o envio ou a execução.
-    - `rejected_order_type_rules` — as regras do tipo de ordem proíbem a execução (p. ex. `fillAndKill` não encontrou liquidez executável, então nada pôde ser casado e a ordem foi rejeitada; `fillOrKill` não pôde ser casada por completo; `post` encontrou casamentos quando casamentos não são permitidos; ou `postArb` foi rejeitada porque suas odds americanas diferem da ordem em aberto com a qual você casaria em **mais de 1%**).
+    - `rejected_order_type_rules` — as regras do tipo de ordem proíbem a execução (p. ex. `fillAndKill` não encontrou liquidez executável, então nada pôde ser casado e a ordem foi rejeitada; `fillOrKill` não pôde ser casada por completo; `post` encontrou casamentos quando casamentos não são permitidos; ou `postArb` foi rejeitada porque suas odds americanas diferem da ordem em aberto com a qual você casaria em **mais de 2%**).
     - `system_error` — erro transitório ou interno; tentar novamente pode funcionar.
     - `rate_limited` — o orçamento de ordens da sua conta se esgotou. Vale para a requisição inteira: `data[]` tem uma única entrada e nenhuma ordem foi processada. Aguarde `retryAfterMs` e reenvie. `-1` significa dividir o lote. Consulte [Limitação de taxa](/pt-BR/pages/rate-limiting).
 

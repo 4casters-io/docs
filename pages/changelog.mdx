@@ -14,6 +14,11 @@ Conventions:
 
 ---
 
+<Update label="2026-12-20" tags={["REST API", "Orders API"]}>
+  ### Changed
+  - **`postArb` band is now 2%, was 1%.** A `postArb` order is rejected only when the order it would match is more than 2% better than your price. The rejection reason now reads `price difference greater than 2%`. See [Order types](/pages/rest/orders/place-order#postarb).
+</Update>
+
 <Update label="2026-12-12" tags={["REST API", "Orders API"]}>
   ### Changed
   - **Advanced order limit is now 400 burst, 40 / second.** Apply from your account, under API Keys. Accounts already on higher limits keep them. See [Rate limiting](/pages/rate-limiting).

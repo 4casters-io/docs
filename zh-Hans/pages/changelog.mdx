@@ -14,6 +14,11 @@ description: '4casters API 中对客户端可见的重要变更。'
 
 ---
 
+<Update label="2026-12-20" tags={["REST API", "订单 API"]}>
+  ### 变更
+  - **`postArb` 区间由 1% 改为 2%。** 只有当将被成交的挂单比你的价格好 2% 以上时，`postArb` 订单才会被拒绝。拒绝原因现为 `price difference greater than 2%`。见 [订单类型](/zh-Hans/pages/rest/orders/place-order#postarb)。
+</Update>
+
 <Update label="2026-12-12" tags={["REST API", "订单 API"]}>
   ### 变更
   - **高级订单限制改为突发 400 笔、每秒 40 笔。** 在账户的 API 密钥页面申请。已获得更高限制的账户保持不变。见 [速率限制](/zh-Hans/pages/rate-limiting)。

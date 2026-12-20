@@ -13,5 +13,5 @@ Os erros são retornados **por posição** no array de resultados, correspondend
 - `errorType` é um enum estável no qual você pode confiar para o tratamento programático:
   - `validation_error` — o payload ou o estado não passaram na validação (campos faltando, odds/número inválidos, `side` inválido, evento inativo).
   - `rejected_liability` — restrições de usuário / conta / exposição impediram o envio ou a execução.
-  - `rejected_order_type_rules` — as regras do tipo de ordem proibiram a execução. Exemplos: `fillAndKill` não tinha liquidez executável, `fillOrKill` não pôde ser casada por completo, `post` casaria com ordens em aberto, ou `postArb` está a mais de 1% do preço casável.
+  - `rejected_order_type_rules` — as regras do tipo de ordem proibiram a execução. Exemplos: `fillAndKill` não tinha liquidez executável, `fillOrKill` não pôde ser casada por completo, `post` casaria com ordens em aberto, ou `postArb` está a mais de 2% do preço casável.
   - `system_error` — erro interno transitório; uma nova tentativa pode funcionar.
