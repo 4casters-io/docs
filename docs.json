@@ -79,7 +79,8 @@
                 "pages": [
                   "pages/streaming/introduction",
                   "pages/streaming/user-feed",
-                  "pages/streaming/price-feed"
+                  "pages/streaming/price-feed",
+                  "pages/streaming/price-feed-resumable"
                 ]
               },
               {

@@ -1,0 +1,638 @@
+---
+title: 'Price feed: resumable protocol'
+description: 'Price levels for every side, one answer to every subscribe, and a resume token to reconnect without losing your place.'
+---
+
+The resumable protocol is a second way to read the price feed. It sends the book of each side as price levels, answers every subscribe with exactly one message, and puts a resume token on every message so that a client that reconnects receives only what changed while it was away.
+
+It is served on the same URL as the [original price feed](/pages/streaming/price-feed). The `protocol=resumable` query parameter selects it:
+
+```
+wss://streaming-api.4casters.io/price-stream?protocol=resumable
+```
+
+A connect without `protocol=resumable` is served the original feed, exactly as before. A connection keeps its protocol for its whole life.
+
+| | Original feed | Resumable protocol |
+|---|---|---|
+| URL | `/price-stream` | `/price-stream?protocol=resumable` |
+| What a price message carries | every open order of the side (`sideOrders`) | the side's price levels: odds and the volume on offer at those odds |
+| What a new connection receives | everything, until it narrows the feed | nothing, until it subscribes |
+| Starting state | none: you receive changes from the moment you connect | the answer to each subscribe is the current state |
+| After a reconnect | start again | send the last resume token and receive only the changes |
+
+If your client needs individual orders (their ids, sizes and expiry), stay on the original feed. See [Moving from the original feed](#moving-from-the-original-feed).
+
+## Connect
+
+Authenticate the same way as on the other feeds: your [API key](/pages/rest/api-keys) or login token in the `Authorization` header of the WebSocket handshake. A client that cannot set headers can send it as the `token` query parameter.
+
+```
+wss://streaming-api.4casters.io/price-stream?protocol=resumable&subscribe=league:NBA&token=<your API key>
+```
+
+| Query parameter | Meaning |
+|---|---|
+| `protocol` | `resumable` selects this protocol. |
+| `token` | Your API key or login token, when it is not in the `Authorization` header. |
+| `subscribe` | A subscription to start with: `game:<game id>`, `league:<name>`, `sport:<name>` or `all`. Repeat the parameter for several, up to 100. |
+| `resumeToken` | The last resume token your client received. It applies to every `subscribe` on the URL. |
+| `cid` | Any string of your own. It comes back in `hello`, so you can match the connection to your logs. |
+
+The handshake is refused with `401` when the credential is missing or not accepted, and with `429` when too many price feed connections are already open (the limit is 10).
+
+<CodeGroup>
+```javascript JavaScript
+// price_feed_resumable.js
+const WebSocket = require('ws');
+
+const URL = 'wss://streaming-api.4casters.io/price-stream?protocol=resumable';
+const SUBSCRIPTIONS = [{ scope: 'league', league: 'NBA' }];
+
+const games = new Map(); // game id -> { game, mainLines }
+const books = new Map(); // game id -> Map(side key -> price levels)
+let resumeToken = null;  // the token of the last message received
+
+const sideKey = (side) => JSON.stringify(side);
+
+function covers(scope, game) {
+  const kind = (scope.scope || 'all').toLowerCase();
+  if (kind === 'game') return game.id === scope.gameID;
+  if (kind === 'league') return game.league === scope.league;
+  if (kind === 'sport') return game.sport === scope.sport;
+  return true;
+}
+
+function setLevels(side, priceLevels) {
+  if (!books.has(side.gameID)) books.set(side.gameID, new Map());
+  books.get(side.gameID).set(sideKey(side), priceLevels);
+}
+
+// snapshot-subscribed and snapshot
+function applySnapshot(body) {
+  const whole = !body.scope.resumeToken;
+  if (whole) {
+    // The message is the whole scope: drop what it does not carry.
+    const listed = new Set(body.games.map((entry) => entry.game.id));
+    for (const [id, held] of games) {
+      if (covers(body.scope, held.game) && !listed.has(id)) {
+        games.delete(id);
+        books.delete(id);
+      }
+    }
+    for (const id of listed) books.delete(id);
+  }
+  for (const entry of body.games) games.set(entry.game.id, entry);
+  for (const entry of body.sides) setLevels(entry.side, entry.priceLevels);
+}
+
+function onMessage(name, body) {
+  if (body && body.resumeToken) resumeToken = body.resumeToken;
+  switch (name) {
+    case 'snapshot-subscribed':
+    case 'snapshot':
+      applySnapshot(body);
+      break;
+    case 'sideUpdate':
+      setLevels(body.side, body.priceLevels);
+      if (games.has(body.side.gameID)) games.get(body.side.gameID).mainLines = body.mainLines;
+      break;
+    case 'gameUpdate':
+      games.set(body.game.id, { game: body.game, mainLines: body.mainLines });
+      break;
+    case 'subscribeFailed':
+      console.warn('no subscription:', body.reason, JSON.stringify(body.scope));
+      break;
+    default:
+      break; // hello, heartbeat, unsubscribed, notSubscribed, and any name added later
+  }
+}
+
+function connect() {
+  const ws = new WebSocket(URL, {
+    headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+  });
+
+  ws.on('open', () => {
+    for (const subscription of SUBSCRIPTIONS) {
+      const payload = resumeToken ? { ...subscription, resumeToken } : subscription;
+      ws.send(JSON.stringify(['priceFeedSubscribe', payload]));
+    }
+  });
+
+  ws.on('message', (data) => {
+    const text = data.toString();
+    if (!text.startsWith('[')) return; // a text pong
+    const [name, body] = JSON.parse(text);
+    onMessage(name, body);
+  });
+
+  ws.on('error', (error) => console.error('price feed error:', error.message));
+
+  ws.on('close', (code, reason) => {
+    console.log(`price feed closed: ${code} ${reason}`);
+    setTimeout(connect, 1000); // resumes from resumeToken
+  });
+}
+
+connect();
+```
+</CodeGroup>
+
+## Message format
+
+Every message, in both directions, is a WebSocket text frame holding a two-element JSON array: the message name, then one object.
+
+```json
+["<name>", { }]
+```
+
+Ignore any message whose name you do not know. New names can be added, and a client must not treat one as an error.
+
+## Subscribing
+
+A new connection has no subscription and receives no prices until it has one. A subscription is about one **scope**:
+
+| Scope | What it covers |
+|---|---|
+| `game` | One game, whatever its state. |
+| `league` | The games of one league that are open for betting or still have open orders. |
+| `sport` | The same, for every league of one sport. |
+| `all` | The same, for every game. |
+
+A game subscription covers that game only. Props and live markets are games of their own, in leagues of their own (`NBA-PROPS`, `VIETNAM-V-LEAGUE-1-LIVE`); each names the game it belongs to in `parentGameID`.
+
+Subscribe on the connect URL (`subscribe=league:NBA`) or by sending `priceFeedSubscribe` at any time:
+
+<CodeGroup>
+```json Game
+["priceFeedSubscribe", { "scope": "game", "gameID": "6b280c445db0764dc11de838" }]
+```
+```json League
+["priceFeedSubscribe", { "scope": "league", "league": "NBA" }]
+```
+```json Sport
+["priceFeedSubscribe", { "scope": "sport", "sport": "basketball" }]
+```
+```json Everything
+["priceFeedSubscribe", { "scope": "all" }]
+```
+```json With a resume token
+["priceFeedSubscribe", { "scope": "game", "gameID": "6b280c445db0764dc11de838", "resumeToken": "826B290B5A0000000200000000" }]
+```
+</CodeGroup>
+
+| Field | Meaning |
+|---|---|
+| `scope` | `game`, `league`, `sport` or `all`. |
+| `gameID` | With `game`: the game's id, 24 hexadecimal characters, as [Get Games](/pages/rest/markets/get-games) returns it. |
+| `league` | With `league`: the league's name, written exactly as the API writes it (`NBA`). See [Get Leagues](/pages/rest/markets/get-leagues). |
+| `sport` | With `sport`: the sport's name, written exactly as the API writes it (`basketball`). |
+| `resumeToken` | Optional. The last token your client received; the answer then carries only what changed after it. |
+
+**Every subscribe gets exactly one answer.**
+
+- [`snapshot-subscribed`](#snapshot-subscribed) when the subscription was made. It is sent even when the scope has no prices, and even when nothing changed since your token.
+- [`subscribeFailed`](#subscribefailed) when the game does not exist, or no game has ever had that league or sport. No subscription is made.
+
+The answer carries the object you sent, unchanged, as its `scope`, so you can tell which subscribe it answers. A subscription made on the connect URL has its `scope` written by the server in the same form: `{"scope":"league","league":"NBA"}`.
+
+A subscribe the server cannot read (a frame that is not JSON, an unknown message name, an unknown scope) gets no answer.
+
+### One subscription per scope
+
+A connection holds at most one subscription to a given scope. Subscribing again to a scope you already hold ends the first subscription and starts a new one: you receive [`unsubscribed`](#unsubscribed) for the old one, then the answer to the new one. This is also the way to ask for a fresh copy of a scope.
+
+Scopes can overlap, for example a league and one of its games. A change inside the overlap is sent once.
+
+### Unsubscribing
+
+```json
+["priceFeedUnsubscribe", { "scope": "game", "gameID": "6b280c445db0764dc11de838" }]
+```
+
+Answered with one [`unsubscribed`](#unsubscribed) message. An unsubscribe for a scope the connection does not hold gets no answer.
+
+### Limits
+
+- 100 `subscribe` parameters on a connect URL.
+- 5,000 subscriptions on a connection.
+- `league`, `sport` and `all` subscribes sent as messages: 30 at once, then 2 a second.
+- A subscribe's object: 2,048 bytes.
+
+A connection that passes a limit is closed with code `4009`.
+
+## Messages you receive
+
+`snapshot-subscribed`, `snapshot`, `sideUpdate`, `gameUpdate`, `unsubscribed` and `heartbeat` all begin with the same two fields:
+
+| Field | Meaning |
+|---|---|
+| `resumeToken` | The position of this message in the feed. Keep the last one you received. See [Resume tokens](#resume-tokens-and-reconnecting). |
+| `time` | The time of the change that produced the message: UTC, six fractional digits. Informational; the order of messages is the order they arrive in. |
+
+The examples on this page are messages the feed sent on 2026-12-21. Where one is shortened, the text above it says so.
+
+### `hello`
+
+Sent once, right after the connection opens. It identifies the connection: quote `connectionId` and `fanoutId` if you ask us about a connection. `cid` is the `cid` from your connect URL, or empty.
+
+```json
+["hello", { "formatVersion": 1, "connectionId": "13555796994936035235", "fanoutId": "7946068287207486467", "cid": "docs-check-2" }]
+```
+
+### `snapshot-subscribed`
+
+The answer to a subscribe.
+
+| Field | Meaning |
+|---|---|
+| `scope` | The subscribe as you sent it. It still has its `resumeToken` when the answer carries only the changes since that token. The `resumeToken` is left out when the answer is the whole scope. |
+| `games` | The games, each as `{ game, mainLines }`. Ordered by game id. |
+| `sides` | The sides, each as `{ side, priceLevels }`. Grouped by game. |
+
+Read `scope` to know what you received:
+
+- **No `resumeToken` in `scope`: the message is the whole scope.** `games` lists every game the scope covers, and `sides` carries every side of those games, including sides whose book is empty (`"priceLevels": []`). Drop anything you hold for this scope that the message does not carry: every game it does not list, and every side of a listed game that it does not carry.
+- **A `resumeToken` in `scope`: the message holds changes only.** `sides` carries the sides that changed after your token, and `games` the games they belong to plus any game that changed. Update what it carries and drop nothing. A game subscription's answer always carries the game.
+
+The server answers with the whole scope when you sent no token, and when it cannot answer from the token you sent (the token is too old, or is not a token). So one check, whether `scope` has a `resumeToken`, covers every case.
+
+Either list can be empty. A game in `games` with no entry in `sides` is a game with no sides yet.
+
+The whole-scope answer to a game subscription made on the connect URL. This game had 85 sides, 34 of them empty; six are shown.
+
+```json
+["snapshot-subscribed", {
+  "resumeToken": "826B290B4E0000003500000000",
+  "time": "2026-12-21T11:19:42.422000Z",
+  "scope": { "scope": "game", "gameID": "6b280c445db0764dc11de838" },
+  "games": [
+    {
+      "game": {
+        "cheapDataUID": "RC-63dbc5dab7393dbfc168e6783dae0956",
+        "ended": false,
+        "eventName": "INDIANA PACERS VS LOS ANGELES LAKERS",
+        "futuresTeam": "IND",
+        "id": "6b280c445db0764dc11de838",
+        "isSpecials": false,
+        "league": "NBA",
+        "live": false,
+        "parentGameID": null,
+        "participants": [
+          { "futuresSide": "", "homeAway": "away", "id": "61a3128dd819546d4cdea556", "longName": "Indiana Pacers", "rotationNumber": "537", "shortName": "IND" },
+          { "futuresSide": "", "homeAway": "home", "id": "61a391cf4cc627895f27e1dd", "longName": "Los Angeles Lakers", "rotationNumber": "538", "shortName": "LAL" }
+        ],
+        "periodName": "Full Time",
+        "sport": "basketball",
+        "start": "2026-12-22T03:10:00.000Z",
+        "userCreated": false
+      },
+      "mainLines": { "mainHomeSpread": -9.5, "mainAwaySpread": 9.5, "mainTotal": 228.5 }
+    }
+  ],
+  "sides": [
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "moneyline", "participantID": "61a3128dd819546d4cdea556" },
+      "priceLevels": [ { "odds": 340, "volume": 111.51 }, { "odds": 338, "volume": 147.93 }, { "odds": 330, "volume": 483.47 }, { "odds": 324, "volume": 480.00 }, { "odds": 317, "volume": 150.72 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "spread", "participantID": "61a3128dd819546d4cdea556", "spread": 9.5 },
+      "priceLevels": [ { "odds": 101, "volume": 720.00 }, { "odds": -103, "volume": 402.24 }, { "odds": -104, "volume": 93.36 }, { "odds": -105, "volume": 536.13 }, { "odds": -113, "volume": 43.35 }, { "odds": -113.5, "volume": 6382.12 }, { "odds": -114, "volume": 562.02 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "spread", "participantID": "61a391cf4cc627895f27e1dd", "spread": -9.5 },
+      "priceLevels": [ { "odds": -116, "volume": 1237.44 }, { "odds": -118, "volume": 1019.85 }, { "odds": -122.5, "volume": 46.99 }, { "odds": -123, "volume": 2903.07 }, { "odds": -133, "volume": 668.99 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "over", "total": 228.5 },
+      "priceLevels": [ { "odds": -105, "volume": 1008.00 }, { "odds": -107, "volume": 677.91 }, { "odds": -109, "volume": 240.96 }, { "odds": -112, "volume": 193.41 }, { "odds": -114.5, "volume": 146.42 }, { "odds": -115, "volume": 3190.56 }, { "odds": -116, "volume": 290.00 }, { "odds": -122, "volume": 572.18 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "under", "total": 228.5 },
+      "priceLevels": [ { "odds": -111, "volume": 1306.56 }, { "odds": -115, "volume": 728.59 }, { "odds": -119, "volume": 415.84 }, { "odds": -119.5, "volume": 3697.66 }, { "odds": -123, "volume": 307.50 }, { "odds": -129, "volume": 619.20 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "spread", "participantID": "61a3128dd819546d4cdea556", "spread": 1.5 },
+      "priceLevels": []
+    }
+  ]
+}]
+```
+
+An answer from a token, complete. The client sent the subscribe shown under [Subscribing](#subscribing), with its own spacing, and the answer's `scope` is that text. Two sides had changed since the token:
+
+```json
+["snapshot-subscribed", {
+  "resumeToken": "826B290B600000007B00000000",
+  "time": "2026-12-21T11:20:00.565000Z",
+  "scope": { "scope": "game", "gameID": "6b280c445db0764dc11de838", "resumeToken": "826B290B5A0000000200000000" },
+  "games": [
+    {
+      "game": {
+        "cheapDataUID": "RC-63dbc5dab7393dbfc168e6783dae0956",
+        "ended": false,
+        "eventName": "INDIANA PACERS VS LOS ANGELES LAKERS",
+        "futuresTeam": "IND",
+        "id": "6b280c445db0764dc11de838",
+        "isSpecials": false,
+        "league": "NBA",
+        "live": false,
+        "parentGameID": null,
+        "participants": [
+          { "futuresSide": "", "homeAway": "away", "id": "61a3128dd819546d4cdea556", "longName": "Indiana Pacers", "rotationNumber": "537", "shortName": "IND" },
+          { "futuresSide": "", "homeAway": "home", "id": "61a391cf4cc627895f27e1dd", "longName": "Los Angeles Lakers", "rotationNumber": "538", "shortName": "LAL" }
+        ],
+        "periodName": "Full Time",
+        "sport": "basketball",
+        "start": "2026-12-22T03:10:00.000Z",
+        "userCreated": false
+      },
+      "mainLines": { "mainHomeSpread": -9.5, "mainAwaySpread": 9.5, "mainTotal": 228.5 }
+    }
+  ],
+  "sides": [
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "over", "total": 223.5 },
+      "priceLevels": [ { "odds": -165.5, "volume": 19.33 } ]
+    },
+    {
+      "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "over", "total": 233.5 },
+      "priceLevels": [ { "odds": 131.5, "volume": 551.05 } ]
+    }
+  ]
+}]
+```
+
+### `sideUpdate`
+
+The book of one side changed. Sent to every connection with a subscription that covers the game.
+
+| Field | Meaning |
+|---|---|
+| `side` | What identifies the side. It never changes for the life of the side. |
+| `priceLevels` | The side's whole book after the change, not a difference. Replace what you hold with it. |
+| `mainLines` | The main lines of the side's game. |
+
+```json
+["sideUpdate", {
+  "resumeToken": "826B290B590000007000000000",
+  "time": "2026-12-21T11:19:53.596000Z",
+  "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "over", "total": 231.5 },
+  "priceLevels": [ { "odds": 128, "volume": 19.30 }, { "odds": 126.5, "volume": 101.08 } ],
+  "mainLines": { "mainHomeSpread": -9.5, "mainAwaySpread": 9.5, "mainTotal": 228.5 }
+}]
+```
+
+A side that lost its last order has an empty book. Keep the side and show it with no prices; a later update can fill it again.
+
+```json
+["sideUpdate", {
+  "resumeToken": "826B290B57000000C900000000",
+  "time": "2026-12-21T11:19:51.883000Z",
+  "side": { "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "over", "total": 223.5 },
+  "priceLevels": [],
+  "mainLines": { "mainHomeSpread": -9.5, "mainAwaySpread": 9.5, "mainTotal": 228.5 }
+}]
+```
+
+#### The `side` object
+
+`gameID`, `type` and `participantID` are always present. The other fields depend on `type`:
+
+| `type` | Further fields | Example |
+|---|---|---|
+| `moneyline` | none; `participantID` is the team | `{ "gameID": "6b280c445db0764dc11de838", "type": "moneyline", "participantID": "61a3128dd819546d4cdea556" }` |
+| `spread` | `spread`: the line for the team in `participantID` | `{ "gameID": "6b280c445db0764dc11de838", "type": "spread", "participantID": "61a391cf4cc627895f27e1dd", "spread": -9.5 }` |
+| `total` | `OU`: `over` or `under`; `total`: the line. `participantID` is empty. | `{ "gameID": "6b280c445db0764dc11de838", "type": "total", "participantID": "", "OU": "under", "total": 228.5 }` |
+| `moneyline1x2` | `market`: a participant id, or `draw`; `side`: `yes` or `no`. `participantID` is empty. | `{ "gameID": "6b1997573d62218103287372", "type": "moneyline1x2", "participantID": "", "market": "draw", "side": "yes" }` |
+| `outright` | `market`: a participant id; `side`: `yes` or `no`. `participantID` is empty. | `{ "gameID": "6abedd036f04b21fa9299e14", "type": "outright", "participantID": "", "market": "6459956c1e4a19a9e12ecb28", "side": "yes" }` |
+
+The side does not repeat the game's sport, league or live flag. They are on the game, and you hold the game before you receive its sides.
+
+Two sides are the same side when every field of their `side` objects is equal.
+
+#### Price levels
+
+`priceLevels` is a list of `{ odds, volume }`:
+
+- `odds`: American odds, as a taker of this side receives them. Whole numbers or halves (`-110`, `-112.5`, `101`).
+- `volume`: the amount a taker can bet at those odds, summed over the orders at that price, with two decimals.
+
+The list is ordered best price for the taker first, that is, by `odds` from highest to lowest (`101`, `-103`, `-104`).
+
+The levels are built from the orders your account can match against, together with your own orders. Two accounts can therefore receive different levels for the same change.
+
+#### Main lines
+
+`mainLines` holds the game's main lines: `mainHomeSpread` and `mainAwaySpread` when the game has a main spread, `mainTotal` when it has a main total. A game with neither has `{}`. On a `sideUpdate` and a `gameUpdate` it is beside the side or game; in `snapshot-subscribed` and `snapshot` it is beside each game in `games`.
+
+### `gameUpdate`
+
+A game was created or changed: it was edited, started, ended or reopened.
+
+| Field | Meaning |
+|---|---|
+| `game` | The game. `id`, `league`, `sport`, `live`, `ended`, `start`, `eventName`, `parentGameID` and `participants` are always present; other fields appear when the game has them. |
+| `mainLines` | The game's main lines. |
+
+A game's subscribers receive every update to it. League, sport and `all` subscribers receive a game's update when the game is covered by their scope before the change or after it. That is how they learn that a game was created, and that a game ended with no open orders left.
+
+A game with no open orders that reaches its start time stops being covered without any message, because nothing changed. Compare `start` with the clock.
+
+When a game that was not covered receives its first order, you are sent its `gameUpdate` and then the `sideUpdate`. You always hold a game before its first side.
+
+A prop game being created, as a `sport` or `all` subscriber received it:
+
+```json
+["gameUpdate", {
+  "resumeToken": "826B290C2A0000006500000000",
+  "time": "2026-12-21T11:23:22.575000Z",
+  "game": {
+    "cheapDataUID": "VN-PROP-6b280c445db0764dc11de834-STEALS-DERIK_QUEEN",
+    "ended": false,
+    "eventName": "DERIK QUEEN (STEALS)",
+    "futuresTeam": "MEM",
+    "id": "6b290c2a5db0764dc11df0c4",
+    "isSpecials": true,
+    "league": "NBA-PROPS",
+    "live": false,
+    "parentGameID": "6b280c445db0764dc11de834",
+    "participants": [
+      { "futuresSide": "", "homeAway": "away", "id": "61a3910374d20e4d8c83399f", "longName": "Memphis Grizzlies", "rotationNumber": "533", "shortName": "MEM" },
+      { "futuresSide": "", "homeAway": "home", "id": "61a4e609400850fc5386fb28", "longName": "New Orleans Pelicans", "rotationNumber": "534", "shortName": "NOP" }
+    ],
+    "periodName": "Full Time",
+    "sport": "basketball",
+    "start": "2026-12-22T01:10:00.000Z"
+  },
+  "mainLines": {}
+}]
+```
+
+### `snapshot`
+
+The server can send the whole of a subscription at any time, without being asked. The message has the fields of a whole-scope `snapshot-subscribed`; only the name differs, and its `scope` never has a `resumeToken`. Apply it the same way: drop what it does not carry, then take what it carries.
+
+A `snapshot` is not an error and needs no reply. It is how the server puts a connection right after an interruption on its side. The server does not ask a client to resubscribe or reload.
+
+The form. The game object is cut down to its id here, and no sides are shown:
+
+```json
+["snapshot", {
+  "resumeToken": "826B290B600000007B00000000",
+  "time": "2026-12-21T11:20:00.565000Z",
+  "scope": { "scope": "game", "gameID": "6b280c445db0764dc11de838" },
+  "games": [ { "game": { "id": "6b280c445db0764dc11de838" }, "mainLines": { "mainHomeSpread": -9.5, "mainAwaySpread": 9.5, "mainTotal": 228.5 } } ],
+  "sides": []
+}]
+```
+
+### `unsubscribed`
+
+The answer to an unsubscribe, and the first of the two messages you receive when you subscribe again to a scope you hold.
+
+Its `scope` is the subscription that ended, with `resumeToken` set to this message's token. It is exactly the object to send in a `priceFeedSubscribe` to continue from where you left off.
+
+```json
+["unsubscribed", {
+  "resumeToken": "826B290B5A0000000200000000",
+  "time": "2026-12-21T11:19:54.008000Z",
+  "scope": { "scope": "game", "gameID": "6b280c445db0764dc11de838", "resumeToken": "826B290B5A0000000200000000" }
+}]
+```
+
+### `subscribeFailed`
+
+The answer to a subscribe that made no subscription. It has no `resumeToken` and no `time`. Your other subscriptions are not affected.
+
+| Field | Meaning |
+|---|---|
+| `scope` | The subscribe as you sent it. |
+| `reason` | `game not found`, `league not found` or `sport not found`. |
+
+```json
+["subscribeFailed", { "scope": { "scope": "game", "gameID": "6b1ea147cbd11e86012b98ef" }, "reason": "game not found" }]
+```
+```json
+["subscribeFailed", { "scope": { "scope": "league", "league": "XFL" }, "reason": "league not found" }]
+```
+```json
+["subscribeFailed", { "scope": { "scope": "sport", "sport": "quidditch" }, "reason": "sport not found" }]
+```
+
+A league name in the wrong letter case is a league that is not found: `nba` fails where `NBA` subscribes.
+
+A league whose games have all ended is still a league: the subscribe succeeds with an empty answer, and you are sent each game created in it afterwards.
+
+### `notSubscribed`
+
+Sent to a connection that holds no subscription: 5 seconds after it came to hold none, and every 5 seconds until it subscribes. It has no `resumeToken` and no `time`.
+
+```json
+["notSubscribed", { "message": "This connection has no subscriptions. Send priceFeedSubscribe to receive prices." }]
+```
+
+### `heartbeat`
+
+Sent to a connection that holds a subscription when nothing else has been sent to it from the feed for about 5 seconds. A connection that is receiving updates is sent none.
+
+```json
+["heartbeat", { "resumeToken": "826B290B560000007700000000", "time": "2026-12-21T11:19:50.473000Z" }]
+```
+
+You can keep its token as your resume token.
+
+### `matchedVolumeUpdate`
+
+The matched volume of a game changed. Sent to connections with a subscription that covers the game or, for a prop or live market, the game it belongs to. It has no `resumeToken`.
+
+```json
+["matchedVolumeUpdate", {
+  "gameID": "6b2817fb5db0764dc11de86c",
+  "league": "NCAAB",
+  "market": { "awaySpreadNumber": 31.5, "type": "spread" },
+  "marketMatchedVolume": 4164.979999999999,
+  "matchedVolume": 3933.5539999999996,
+  "rootGameID": "6b2817fb5db0764dc11de86c",
+  "rootGameMatchedVolumeIncludingChildren": 3933.5539999999996,
+  "sport": "basketball"
+}]
+```
+
+## Resume tokens and reconnecting
+
+A resume token is a position in the feed, written as 26 hexadecimal characters: `826B290B5A0000000200000000`. Treat it as an opaque string.
+
+- **Keep one token:** the top-level `resumeToken` of the last message you received, whichever message it was. One token is enough for the whole connection; do not keep one per game or per side.
+- **Send it back to resume.** Put it in each `priceFeedSubscribe`, or once on the connect URL as `resumeToken`. Each answer then carries only what changed after it.
+- **Read the answer's `scope`.** With your token in it, you received the changes. Without it, the server could not answer from that token and sent the whole scope instead; apply it as one. Either way your book is correct after the answer. There is no error to handle and nothing to retry.
+
+Tokens never go backwards: a message never has a smaller token than the one before it.
+
+### Reconnecting
+
+Every close is safe to resume from. Nothing you have received is made invalid by a disconnect.
+
+1. Connect again.
+2. Subscribe to the same scopes, each with the last token you received.
+3. Apply each answer according to its `scope`.
+
+### A client that reads slowly
+
+When an update for a side is still waiting to be sent to your connection and a newer one for the same side arrives, the server sends the newer prices in the older message's place, with the older message's `resumeToken` and `time`. Your token therefore never runs ahead of what you were sent. The only visible effect is that, for that one message, `time` is earlier than the prices it carries. A client that reads promptly never sees this.
+
+## Heartbeat and pings
+
+- The server sends a WebSocket ping every 25 seconds. WebSocket libraries answer it by themselves. A connection that leaves two pings in a row unanswered, about 50 seconds, is closed with code `4002`.
+- You can send WebSocket pings of your own; the server answers each with a pong.
+- A text frame `ping <anything>` is answered with the text frame `pong <anything>`. These two are plain text, not JSON.
+- A connection with a subscription is sent something at least every 5 seconds or so: an update, or a [`heartbeat`](#heartbeat). A connection without one is sent [`notSubscribed`](#notsubscribed) every 5 seconds. If you have received nothing at all for 15 seconds, the connection is dead: close it and reconnect.
+
+## Errors and close codes
+
+Before the connection opens:
+
+| Status | Meaning |
+|---|---|
+| `401` | The credential is missing or was not accepted. |
+| `429` | Too many price feed connections are already open. The limit is 10. |
+
+On an open connection, a subscribe that fails is answered with [`subscribeFailed`](#subscribefailed). A message the server cannot read is ignored without an answer.
+
+When the server closes the connection:
+
+| Code | Reason text | When | What to do |
+|---|---|---|---|
+| `1001` | | The server is shutting down, for example during a deploy. | Reconnect now and resume. |
+| `4001` | `write queue full: client too slow` | Your client is not reading fast enough. | Reconnect and resume. Read faster or subscribe to less. |
+| `4002` | | Two pings in a row went unanswered. | Reconnect and resume. |
+| `4008` | `slow consumer` | Too much was waiting to be sent to your connection: 128 messages, or 1 MB, or a message waiting more than 10 seconds. | Reconnect and resume. Read faster or subscribe to less. |
+| `4009` | `subscription lost` or `snapshot unavailable` | A subscription could not be kept, a [limit](#limits) was passed, or the server could not put the connection right after an interruption on its side. | Reconnect, subscribe again and resume. |
+
+## Moving from the original feed
+
+The two protocols are on the same URL and you can run both at once on separate connections, so a client can be moved over in steps.
+
+| Original feed | Resumable protocol |
+|---|---|
+| `orderUpdate` with `sideOrders`: every open order of the side | `sideUpdate` with `priceLevels`: odds and volume. No order ids, sizes per order, expiry or `isPostArb`. |
+| The side's fields are at the top of the update, with `sport`, `league` and `live` | The side's fields are in `side`. `sport`, `league` and `live` are on the game. |
+| `mainHomeSpread`, `mainAwaySpread`, `mainTotal` at the top of the update | The same names, inside `mainLines` |
+| `gameUpdate` carries the game | `gameUpdate` carries the game inside `game`, with `mainLines` beside it |
+| `{ "type": "subscribe", "gameIDs": [], "leagueIDs": [], "sportIDs": [] }` | One `priceFeedSubscribe` per game, league or sport |
+| `{ "type": "subscribeAll" }`, and the default | `["priceFeedSubscribe", { "scope": "all" }]`; there is no default |
+| League and sport names in any letter case | Exact names |
+| A game subscription also receives its prop and live games | A game subscription is that game only |
+| No answer to a subscribe | One answer to every subscribe |
+| No starting state | The answer is the starting state |
+| `matchedVolumeUpdate` | `matchedVolumeUpdate`, unchanged in name |
+
+To move a client:
+
+1. Add `protocol=resumable` to the connect URL. Nothing else about the connection or its authentication changes.
+2. Subscribe. Nothing arrives until you do.
+3. Build your book from each `snapshot-subscribed`, then apply `sideUpdate` and `gameUpdate` as they arrive. You do not need a REST call to get the starting state.
+4. Where you used `sideOrders`, use `priceLevels`. A level's `volume` is the sum of what the original feed sent as `sumUntaken` for the orders at that price.
+5. Keep the `resumeToken` of the last message, and send it with your subscribes when you reconnect.
+6. Handle `snapshot` the way you handle a whole-scope `snapshot-subscribed`, and ignore message names you do not know.
