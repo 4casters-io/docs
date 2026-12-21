@@ -1,0 +1,512 @@
+---
+title: '行情推送（next）'
+---
+
+行情推送通过原始 WebSocket 连接以 JSON 消息投递市场/订单簿更新。客户端可订阅赛事、联赛、运动项目或全部市场。服务器先返回当前价格的快照，随后推送实时更新。
+
+<CodeGroup>
+```javascript JavaScript
+// price_feed_quickstart.js
+const WebSocket = require('ws');
+const token = process.env.FOURCASTERS_TOKEN;
+
+function connectPriceFeed() {
+  const ws = new
+  WebSocket('wss://price-feed.4casters.io/__next/price-stream', {
+    headers: { Authorization: token },
+  });
+
+  ws.on('open', () => {
+    console.log('price stream connected');
+
+    // Required: the feed sends no market updates until you subscribe.
+    // Send one priceFeedSubscribe command per game, league, or sport,
+    // or one for all markets.
+    ws.send(JSON.stringify(['priceFeedSubscribe', {
+      scope: 'league',
+      league: 'NBA',
+    }]));
+  });
+
+  ws.on('message', (buf) => {
+    try {
+      const msg = JSON.parse(buf.toString());
+      console.log('price update:', JSON.stringify(msg, null, 2));
+    } catch { console.log('price update (raw):', buf.toString()); }
+  });
+
+  ws.on('error', (e) => console.error('price stream error:', e.message));
+
+  ws.on('close', (code, reason) => {
+    console.log(`price stream closed: ${code} ${reason}`);
+    setTimeout(connectPriceFeed, 1000);
+  });
+}
+connectPriceFeed();
+```
+</CodeGroup>
+
+## Ping/Pong {#pingpong}
+行情推送使用标准 WebSocket `ping/pong`。服务器每 25 秒发送一次 `ping`。即使连接未响应这些 ping，服务器也不会将其关闭。
+
+## 订阅 {#subscriptions}
+
+默认情况下，已连接的客户端不会收到任何市场更新。若要开始接收推送，请在套接字进入 `open` 之后，以 JSON 文本帧发送 `priceFeedSubscribe` 命令。命令在该连接的生命周期内生效。
+
+没有任何订阅的客户端只会每 5 秒收到一条 `notSubscribed` 消息，因此现有集成必须更新为主动订阅。
+
+### 按 gameID、联赛、运动项目或全部订阅 {#subscribe-by-gameid-league-sport-or-all}
+
+每条命令订阅一个赛事、一个联赛、一个运动项目或全部市场。`gameID` 为 24 位 Mongo ObjectID 十六进制字符串。`league` 为联赛代码，如 `NBA` / `MLB` / `PREMIER-LEAGUE`。`sport` 为小写标识，如 `basketball` / `baseball` / `soccer`。`all` 覆盖所有运动项目和联赛。使用[获取联赛](/zh-Hans/pages/rest/markets/get-leagues)列出联赛代码，使用[获取赛事](/zh-Hans/pages/rest/markets/get-games)列出某个联赛中的赛事及其 ID。
+
+<CodeGroup>
+```json 赛事
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "game",
+    "gameID": "625ecb5f269b7ff13619ca7c"
+  }
+]
+```
+```json 联赛
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "league",
+    "league": "NBA"
+  }
+]
+```
+```json 运动项目
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "sport",
+    "sport": "basketball"
+  }
+]
+```
+```json 全部
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "all"
+  }
+]
+```
+</CodeGroup>
+
+- 服务器对每条订阅命令回复一条消息：包含当前赛事和价格的 `snapshot-subscribed`；若赛事、联赛或运动项目不存在，则为 `subscribeFailed`；若命令无效，则为 `error`。
+- 订阅是累加的。一个连接对每个赛事、联赛、运动项目或 `all` 各持有一个订阅。再次订阅同一对象会替换现有订阅。
+
+若更新的赛事、联赛或运动项目与你的任一订阅匹配，你就会收到该更新。
+
+### 取消订阅 {#unsubscribe}
+
+移除一个订阅。服务器回复 `unsubscribed`；若该连接并未持有该订阅，则回复 `error`。
+
+<CodeGroup>
+```json JSON
+[
+  "priceFeedUnsubscribe",
+  {
+    "scope": "league",
+    "league": "MLB"
+  }
+]
+```
+</CodeGroup>
+
+### 在连接 URL 中订阅 {#subscribe-in-the-connection-url}
+
+订阅也可以在连接 URL 中发起。每个订阅添加一个 `subscribe` 查询参数，取值为 `game:<gameID>`、`league:<code>`、`sport:<token>` 或 `all`。一个 URL 最多可携带 100 个 `subscribe` 参数。服务器对每个参数的回复方式与订阅命令相同。
+
+<CodeGroup>
+```text URL
+wss://price-feed.4casters.io/__next/price-stream?subscribe=league:NBA&subscribe=game:625ecb5f269b7ff13619ca7c
+```
+</CodeGroup>
+
+### 路由语义 {#routing-semantics}
+
+- `game` 订阅只覆盖该赛事本身。子赛事有各自的 ID，需要单独订阅。
+- 联赛代码和运动项目标识不区分大小写。`mlb` 与 `MLB` 等价。
+- 与你的多个订阅同时匹配的更新只会投递一次。
+- `league`、`sport` 或 `all` 订阅覆盖正在开放投注或仍有未成交挂单的赛事。`game` 订阅则无论赛事处于何种状态都覆盖该赛事。
+- 若命令的 `scope` 未知、名称为空、同时给出 `gameID`、`league` 和 `sport` 中的多个，或载荷超过 2048 字节，则会被拒绝并返回 `error` 消息，且不产生任何变更。
+- 一个连接最多可持有 5,000 个订阅。`league`、`sport` 和 `all` 订阅命令受速率限制：突发上限 30 条，之后每秒 2 条。同时处于待处理状态的订阅和取消订阅命令不得超过 2,000 条。超出上述任一限制的连接将以代码 `4009` 关闭。
+
+## 消息 {#messages}
+
+行情推送上的每条消息都是二元组 `[type, payload]`。发送给服务器的命令也采用相同形式。
+
+### 客户端消息 {#client-messages}
+
+| 消息 | 用途 | 服务器回复 |
+|---|---|---|
+| `priceFeedSubscribe` | 发起对一个赛事、一个联赛、一个运动项目或全部市场的订阅。 | `snapshot-subscribed`、`subscribeFailed` 或 `error` |
+| `priceFeedUnsubscribe` | 结束一个订阅。 | `unsubscribed` 或 `error` |
+
+### 服务器消息 {#server-messages}
+
+| 消息 | 发出时机 |
+|---|---|
+| `snapshot-subscribed` | 订阅命令被接受。 |
+| `sideUpdate` | 你已订阅的某个市场一侧有订单被新建、修改、成交或取消。 |
+| `gameUpdate` | 你已订阅的赛事被创建或其状态发生变化。 |
+| `matchedVolumeUpdate` | 你已订阅的赛事的总成交量发生变化。 |
+| `snapshot` | 服务器刷新你的某个订阅。 |
+| `unsubscribed` | 某个订阅结束。 |
+| `subscribeFailed` | 订阅命令指定的赛事、联赛或运动项目不存在。 |
+| `error` | 命令无法处理。 |
+| `notSubscribed` | 该连接没有任何订阅。 |
+| `heartbeat` | 有订阅的连接暂无其他消息可接收。 |
+| `hello` | 连接建立。 |
+
+各消息说明如下。请忽略未知的消息类型。
+
+### `snapshot-subscribed` {#snapshot-subscribed}
+
+针对每条订阅命令发出一次。`games` 列出该订阅覆盖的所有赛事，`sides` 列出这些赛事订单簿的每一侧及其 `priceLevels`。
+
+快照包含该订阅的完整状态。请用其内容替换你为该订阅保存的全部数据。若订阅命令带有 `resumeToken`，快照可能只包含自该令牌以来的变更。参见[重新连接](#reconnecting)。
+
+<CodeGroup>
+```json JSON
+[
+  "snapshot-subscribed",
+  {
+    "resumeToken": "826B1E765B0000000500000000",
+    "time": "2026-12-13T10:41:31.992000Z",
+    "scope": { "scope": "league", "league": "NBA" },
+    "games": [
+      {
+        "game": {
+          "id": "625ecb5f269b7ff13619ca7c",
+          "parentGameID": null,
+          "league": "NBA",
+          "sport": "basketball",
+          "start": "2026-12-14T01:00:00.000Z",
+          "live": false,
+          "ended": false,
+          "periodName": "Full Time",
+          "isSpecials": false,
+          "participants": [
+            { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+            { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+          ]
+        },
+        "mainLines": {
+          "mainHomeSpread": -6.5,
+          "mainAwaySpread": 6.5,
+          "mainTotal": 209.5
+        }
+      }
+    ],
+    "sides": [
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "moneyline",
+          "participantID": "607349dc22a237cf46b021fb"
+        },
+        "priceLevels": [
+          { "odds": 120, "volume": 500.00 },
+          { "odds": 118, "volume": 250.00 }
+        ]
+      },
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "total",
+          "participantID": "",
+          "OU": "under",
+          "total": 209.5
+        },
+        "priceLevels": [
+          { "odds": 104, "volume": 255.00 }
+        ]
+      }
+    ]
+  }
+]
+```
+</CodeGroup>
+
+### `sideUpdate` {#sideupdate}
+
+你已订阅的某个市场一侧有订单被新建、修改、成交或取消时发出。载荷仅包含来自接收用户有权看到的订单的 `priceLevels`。
+
+`priceLevels` 是你在该市场这一方向、这一盘口数值上能看到的全部价格档位，而不是增量。请用它整体替换你本地保存的内容。空数组表示该处没有任何挂单。
+
+每个 `priceLevels` 条目汇总了相同 `odds` 下的未成交挂单，条目按赔率从高到低排列。`volume` 是该赔率下尚未被吃掉的总金额。不包含单个订单及订单 ID。
+
+`gameID`、`type`、`participantID`、`OU`、`total` 和 `spread` 标识订单簿的一侧，嵌套在 `side` 中。`sport`、`league` 和 `live` 可在赛事对象上获取。
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E765C0000000200000000",
+    "time": "2026-12-13T10:41:32.033000Z",
+    "side": {
+      "gameID": "625ecb5f269b7ff13619ca7c",
+      "type": "total",
+      "participantID": "",
+      "OU": "under",
+      "total": 209.5
+    },
+    "priceLevels": [
+      { "odds": 104, "volume": 255.00 }
+    ],
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+### `moneyline1x2` 盘口的 `sideUpdate` {#sideupdate-for-moneyline1x2-markets}
+
+`moneyline1x2` 是足球三项盘：主胜、平局或客胜。其投注对象由 `market` + `side` 组合标识，而不是 `participantID` / `OU`：
+
+- `market` — 该盘口所针对的结果：主队或客队参赛者的 ObjectID 十六进制，或字面字符串 `"draw"`。
+- `side` — 对该结果的 `"yes"` 或 `"no"`。
+
+`OU`、`total` 和 `spread` 不出现，`participantID` 为空 — 请使用 `market` + `side`。
+
+这两个字段都出现在 `side` 对象中，标识哪一侧订单簿发生了变化。
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000700000000",
+    "time": "2026-12-13T13:36:20.128000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "685e21aa0be1b7d5a3f9c4d3",
+      "side": "yes"
+    },
+    "priceLevels": [
+      { "odds": 120, "volume": 500.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+```json JSON（平局盘口）
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000800000000",
+    "time": "2026-12-13T13:36:20.731000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "draw",
+      "side": "no"
+    },
+    "priceLevels": [
+      { "odds": -145, "volume": 250.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+</CodeGroup>
+
+### `gameUpdate` {#gameupdate}
+
+赛事被创建或其状态发生变化时发出，例如开赛时间更新、赛事结束或重新开放。完整渲染后的赛事对象位于 `game` 中。
+
+<CodeGroup>
+```json JSON
+[
+  "gameUpdate",
+  {
+    "resumeToken": "826B1E765D0000000600000000",
+    "time": "2026-12-13T10:41:33.308000Z",
+    "game": {
+      "id": "625ecb5f269b7ff13619ca7c",
+      "parentGameID": null,
+      "league": "NBA",
+      "sport": "basketball",
+      "start": "2026-12-14T01:00:00.000Z",
+      "live": false,
+      "ended": false,
+      "periodName": "Full Time",
+      "isSpecials": false,
+      "participants": [
+        { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+        { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+      ]
+    },
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+`game` 可能包含 `messageType` 字段。已知值：`marketOpen`，在滚球赛事进入推送时设置。将该字段视为可扩展，并忽略未知值。
+
+赛前赛事在其 `start` 时间收盘。服务器此时不会发送 `marketClosed` 消息。随着剩余订单过期或被取消，每一侧会通过 `sideUpdate` 更新。
+
+赛事对象不包含价格字段 `awayMoneylines`、`homeMoneylines`、`awaySpreads`、`homeSpreads`、`over` 和 `under`。价格通过 `snapshot-subscribed` 和 `sideUpdate` 投递。赛事及其参赛者上可能还有其他字段，可以忽略。
+
+### `matchedVolumeUpdate` {#matchedvolumeupdate}
+
+某场赛事的总成交量发生变化时发出。`market` 标识该笔投注成交所在的市场，`marketMatchedVolume` 是该市场的成交量。`market` 可能为 `null`，此时省略 `marketMatchedVolume`。
+
+<CodeGroup>
+```json JSON
+[
+  "matchedVolumeUpdate",
+  {
+    "gameID": "625ecb5f269b7ff13619ca7c",
+    "rootGameID": "625ecb5f269b7ff13619ca7c",
+    "league": "NBA",
+    "sport": "basketball",
+    "matchedVolume": 12450.75,
+    "rootGameMatchedVolumeIncludingChildren": 15230.25,
+    "market": { "type": "moneyline" },
+    "marketMatchedVolume": 5400.50
+  }
+]
+```
+</CodeGroup>
+
+### `snapshot` {#snapshot}
+
+服务器刷新你的某个订阅时发出。其字段与 `snapshot-subscribed` 相同，并替换你为该订阅保存的数据。
+
+### `unsubscribed` {#unsubscribed}
+
+订阅结束时发出：可能是在取消订阅命令之后，也可能是在你重新订阅时、新快照之前。`scope` 是订阅命令的载荷并附加了 `resumeToken`。在订阅命令中发送它即可从该位置继续。
+
+<CodeGroup>
+```json JSON
+[
+  "unsubscribed",
+  {
+    "resumeToken": "826B1E765C0000001100000000",
+    "time": "2026-12-13T10:41:32.876000Z",
+    "scope": { "scope": "league", "league": "MLB", "resumeToken": "826B1E765C0000001100000000" }
+  }
+]
+```
+</CodeGroup>
+
+### `subscribeFailed` {#subscribefailed}
+
+订阅命令指定的赛事、联赛或运动项目不存在时发出。不会创建任何订阅。`scope` 是订阅命令的载荷，`reason` 为 `game not found`、`league not found` 或 `sport not found`。
+
+<CodeGroup>
+```json JSON
+[
+  "subscribeFailed",
+  {
+    "scope": { "scope": "league", "league": "XFL" },
+    "reason": "league not found"
+  }
+]
+```
+</CodeGroup>
+
+### `error` {#error}
+
+命令无法处理时发出：消息不是 `[type, payload]` 二元组、消息类型未知、载荷无效，或取消订阅命令指定了该连接并未持有的订阅。该命令不产生任何变更。`reason` 是对问题的可读描述。
+
+<CodeGroup>
+```json JSON
+[
+  "error",
+  {
+    "reason": "give one of sport, league and gameID, not several"
+  }
+]
+```
+</CodeGroup>
+
+### `notSubscribed` {#notsubscribed}
+
+连接没有任何订阅期间，每 5 秒发出一次。
+
+<CodeGroup>
+```json JSON
+[
+  "notSubscribed",
+  {
+    "message": "This connection has no subscriptions. Send priceFeedSubscribe to receive prices."
+  }
+]
+```
+</CodeGroup>
+
+### `heartbeat` {#heartbeat}
+
+对有订阅但暂无其他消息可接收的连接，大约每 5 秒发出一次。它包含 `resumeToken` 和 `time`，可以忽略。
+
+<CodeGroup>
+```json JSON
+[
+  "heartbeat",
+  {
+    "resumeToken": "826B1E76610000000100000000",
+    "time": "2026-12-13T10:41:37.000000Z"
+  }
+]
+```
+</CodeGroup>
+
+### `hello` {#hello}
+
+连接建立后发出一次。包含服务器的 `connectionId`。报告问题时请附上它。
+
+## 重新连接 {#reconnecting}
+
+断开连接后，请重新连接并重新订阅。服务器会返回新的快照。
+
+若只想接收断开连接以来的变更，请在订阅命令中带上你收到的最后一个 `resumeToken`。此项为可选。
+
+<CodeGroup>
+```json JSON
+["priceFeedSubscribe", { "scope": "league", "league": "NBA", "resumeToken": "826B1E765C0000000200000000" }]
+```
+</CodeGroup>
+
+若响应中的 `scope` 包含你的 `resumeToken`，则快照只包含变更：请将其应用到你已保存的数据上，不要删除其他任何内容。否则，快照是完整的，并替换你保存的数据。
+
+对于在连接 URL 中发起的订阅，请添加 `resumeToken` 查询参数。它适用于 URL 中的每个 `subscribe` 参数。
+
+## 关闭代码 {#close-codes}
+
+| 代码 | 原因文本 | 起因 | 处理方式 |
+|---|---|---|---|
+| `1001` | `server shutting down` | 服务器正在重启。 | 重新连接。 |
+| `4008` | `slow consumer` | 客户端读取消息的速度不够快。 | 将耗时操作移出消息处理函数，然后重新连接。 |
+| `4009` | `subscription lost` 或 `snapshot unavailable` | 服务器结束了某个订阅，或该连接超出了订阅限制。 | 重新连接。若关闭发生在一连串订阅命令之后，请减少其数量或降低发送速率。 |
+
+任何关闭之后，请重新连接并重新订阅。参见[重新连接](#reconnecting)。
+
+WebSocket 握手可能会被以下 HTTP 状态码之一拒绝。
+
+| 状态码 | 原因 |
+|---|---|
+| `401` | 凭据缺失或无效。 |
+| `403` | 账户或 IP 地址不被允许。 |
+| `429` | 已达到连接数上限。 |
+| `503` | 服务器正在重启。 |
