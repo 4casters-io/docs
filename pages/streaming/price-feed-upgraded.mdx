@@ -10,6 +10,9 @@ The price feed streams market/orderbook updates as JSON messages over a raw WebS
 const WebSocket = require('ws');
 const token = process.env.FOURCASTERS_TOKEN;
 
+// Last resumeToken received, sent again on reconnect.
+let resumeToken = null;
+
 function connectPriceFeed() {
   const ws = new WebSocket('wss://TBD', {
     headers: { Authorization: token },
@@ -21,15 +24,16 @@ function connectPriceFeed() {
     // Required: the feed sends no market updates until you subscribe.
     // Send one priceFeedSubscribe command per game, league, or sport,
     // or one for all markets.
-    ws.send(JSON.stringify(['priceFeedSubscribe', {
-      scope: 'league',
-      league: 'NBA',
-    }]));
+    const subscription = { scope: 'league', league: 'NBA' };
+    if (resumeToken) subscription.resumeToken = resumeToken;
+    ws.send(JSON.stringify(['priceFeedSubscribe', subscription]));
   });
 
   ws.on('message', (buf) => {
     try {
       const msg = JSON.parse(buf.toString());
+      const payload = msg[1];
+      if (payload.resumeToken) resumeToken = payload.resumeToken;
       console.log('price update:', JSON.stringify(msg, null, 2));
     } catch { console.log('price update (raw):', buf.toString()); }
   });
