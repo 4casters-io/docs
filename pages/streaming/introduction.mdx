@@ -10,6 +10,8 @@ The 4casters streaming API delivers real-time user and market updates over a raw
 
 The price feed broadcasts all market updates by default. Clients can optionally narrow the stream to specific games, leagues, or sports — see [Subscriptions](/pages/streaming/price-feed#subscriptions).
 
+The price feed can be read with either of two protocols on the same URL: the original one, described in [Price feed](/pages/streaming/price-feed), and the [resumable protocol](/pages/streaming/price-feed-resumable), which sends price levels and lets a client reconnect without losing its place. A client chooses the resumable protocol with a query parameter; a client that sends none is served the original.
+
 ## Auth
 
 Both feeds authenticate with a 4casters credential in the `Authorization`
