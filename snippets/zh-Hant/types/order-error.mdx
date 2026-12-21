@@ -13,5 +13,5 @@
 - `errorType` 是穩定的列舉，可用於程式化處理：
   - `validation_error` — 酬載或狀態未透過校驗（缺少欄位、賠率/盤口無效、方向無效、賽事未啟用）。
   - `rejected_liability` — 使用者 / 帳戶 / 負債約束阻止了掛單或成交。
-  - `rejected_order_type_rules` — 訂單型別規則禁止執行。例如：`fillAndKill` 沒有可成交流動性，`fillOrKill` 無法全部成交，`post` 會撮合已有掛單，或 `postArb` 與可撮合價格相差超過 1%。
+  - `rejected_order_type_rules` — 訂單型別規則禁止執行。例如：`fillAndKill` 沒有可成交流動性，`fillOrKill` 無法全部成交，`post` 會撮合已有掛單，或 `postArb` 與可撮合價格相差超過 2%。
   - `system_error` — 瞬時內部錯誤；重試可能會成功。

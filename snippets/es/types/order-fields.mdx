@@ -33,7 +33,7 @@
   Uno de `limit`, `post`, `postArb`, `fillAndKill`, `fillOrKill`. El valor por defecto es `limit`.
   - `limit` — cruza contra cualquier liquidez a tu precio o mejor como taker y deja el resto en el libro como maker.
   - `post`  — garantiza maker. Se rechaza si la orden cruzaría liquidez en espera (`rejected_order_type_rules`, p. ej. `"post order cannot have matches"`).
-  - `postArb` — como `post`, pero puede cruzar si tus cuotas americanas están dentro del **1 %** de la orden en espera. Evita las comisiones de taker que pagarías en un cruce normal.
+  - `postArb` — como `post`, pero puede cruzar si tus cuotas americanas están dentro del **2 %** de la orden en espera. Evita las comisiones de taker que pagarías en un cruce normal.
   - `fillAndKill` — garantiza taker. Cruza el tamaño disponible a tu precio o mejor y cancela el resto; nunca queda en el libro. Un cruce **parcial** es un éxito. Solo se rechaza cuando no hay liquidez cruzable.
   - `fillOrKill` — taker de todo o nada. Cruza tu `bet` **entero** de inmediato o se rechaza toda la orden y se revierten los cruces parciales; nunca queda en el libro.
 </ParamField>

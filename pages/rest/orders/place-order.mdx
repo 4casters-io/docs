@@ -66,14 +66,14 @@ Create a resting offer. If the order **would match** existing liquidity when pla
 
 ### `postArb`
 
-Behaves like `post`, but you may post **even when the order would match**, **only if** your American odds are within **1%** of the odds on the resting order you would match. If the price difference is more than 1%, the place is rejected.
+Behaves like `post`, but you may post **even when the order would match**, **only if** your American odds are within **2%** of the odds on the resting order you would match. If the price difference is more than 2%, the place is rejected.
 
 Examples:
 
 - Best offer **+100** and you post **+100** — `post` is rejected (it would match); `postArb` is allowed.
-- Best offer **+200** — `postArb` at **+190** is rejected (too far from **+200**). About **+198** is at the edge of the 1% band vs **+200**.
-- Best order **−200** — the band extends to about **−202** on the negative side (same 1% rule).
-- With **+100** on the book, **−101** is the reference limit on the other side for the 1% tolerance.
+- Best offer **+200** — `postArb` at **+190** is rejected (too far from **+200**). About **+196** is at the edge of the 2% band vs **+200**.
+- Best order **−200** — the band extends to about **−204** on the negative side (same 2% rule).
+- With **+100** on the book, **−102** is the reference limit on the other side for the 2% tolerance.
 
 `postArb` avoids **taker fees** across a normal trade — you are not charged taker fees on this flow the way you would be if you lifted resting liquidity as a taker.
 
@@ -313,7 +313,7 @@ With no matchable liquidity at all, the same order is rejected with `"fill or ki
 
 ### Scenario 6 — `postArb` vs `post` when the book would match
 
-`post` rejects an order that would match resting liquidity (for example, best offer **+100** and you try to post **+100**). `postArb` allows that situation when your odds are within **1%** of the order you would match — so the same **+100** post can succeed as `postArb`, and you avoid the taker fees you'd pay across a normal trade. If your price is too far from the resting quote (e.g. best offer **+200** but you send **+190**), `postArb` is rejected.
+`post` rejects an order that would match resting liquidity (for example, best offer **+100** and you try to post **+100**). `postArb` allows that situation when your odds are within **2%** of the order you would match — so the same **+100** post can succeed as `postArb`, and you avoid the taker fees you'd pay across a normal trade. If your price is too far from the resting quote (e.g. best offer **+200** but you send **+190**), `postArb` is rejected.
 
 <CodeGroup>
 ```json Request

@@ -33,7 +33,7 @@
   Um de `limit`, `post`, `postArb`, `fillAndKill`, `fillOrKill`. O valor padrão é `limit`.
   - `limit` — casa contra qualquer liquidez ao seu preço ou melhor como taker e deixa o restante no livro como maker.
   - `post`  — garante maker. É rejeitada se a ordem casaria com liquidez em aberto (`rejected_order_type_rules`, p. ex. `"post order cannot have matches"`).
-  - `postArb` — como `post`, mas pode casar se suas odds americanas estiverem dentro de **1%** da ordem em aberto. Evita as taxas de taker que você pagaria em um cruzamento normal.
+  - `postArb` — como `post`, mas pode casar se suas odds americanas estiverem dentro de **2%** da ordem em aberto. Evita as taxas de taker que você pagaria em um cruzamento normal.
   - `fillAndKill` — garante taker. Casa o tamanho disponível ao seu preço ou melhor e cancela o restante; nunca fica no livro. Um preenchimento **parcial** é um sucesso. Só é rejeitada quando não há liquidez casável.
   - `fillOrKill` — taker de tudo ou nada. Casa seu `bet` **inteiro** imediatamente ou toda a ordem é rejeitada e quaisquer preenchimentos parciais são revertidos; nunca fica no livro.
 </ParamField>
