@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="4casters">
+  <!--
+    The 4casters mark as 4C Odds draws it, sized for a browser tab: one solid
+    white shape with the top faces lit, on the royal tile. The mark fills 80%
+    of the frame's height because at 16px anything smaller reads as a blur.
+  -->
+  <defs>
+    <linearGradient id="royal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4262BE"/>
+      <stop offset="1" stop-color="#243C88"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#royal)"/>
+  <g transform="translate(37.40 19.20) scale(0.6169)">
+    <polygon fill="#FFFFFF" points="159.5,-0.2 189.9,17.4 189.9,51.5 137.8,81.6 137.8,101.7 159.4,89.3 189.9,106.9 189.9,141 137.9,171 137.9,230.8 107.8,248.1 77.9,230.8 77.9,171.2 0,126.2 0,32.4 30.5,14.8 60.5,32.1 60.5,91.7 77.9,101.7 77.9,46.9"/>
+    <polygon fill="#BECEFF" points="159.4,9.6 176.7,19.6 107.8,59.3 90.6,49.4"/>
+    <polygon fill="#BECEFF" points="30.6,24.5 47.7,34.4 30.5,44.4 13.4,34.5"/>
+    <polygon fill="#BECEFF" points="51.9,42 51.9,91.5 34.9,101.4 34.9,51.9"/>
+    <polygon fill="#BECEFF" points="159.3,99.2 176.6,109.1 137.9,131.4 137.9,111.5"/>
+    <polygon fill="#BECEFF" points="56.3,99.1 77.6,111.4 77.6,131.2 39.1,109"/>
+  </g>
+</svg>
