@@ -79,7 +79,8 @@
                 "pages": [
                   "pages/streaming/introduction",
                   "pages/streaming/user-feed",
-                  "pages/streaming/price-feed"
+                  "pages/streaming/price-feed",
+                  "pages/streaming/price-feed-next"
                 ]
               },
               {
@@ -229,7 +230,8 @@
                 "pages": [
                   "es/pages/streaming/introduction",
                   "es/pages/streaming/user-feed",
-                  "es/pages/streaming/price-feed"
+                  "es/pages/streaming/price-feed",
+                  "es/pages/streaming/price-feed-next"
                 ]
               },
               {
@@ -378,7 +380,8 @@
                 "pages": [
                   "pt-BR/pages/streaming/introduction",
                   "pt-BR/pages/streaming/user-feed",
-                  "pt-BR/pages/streaming/price-feed"
+                  "pt-BR/pages/streaming/price-feed",
+                  "pt-BR/pages/streaming/price-feed-next"
                 ]
               },
               {
@@ -531,7 +534,8 @@
                 "pages": [
                   "zh-Hans/pages/streaming/introduction",
                   "zh-Hans/pages/streaming/user-feed",
-                  "zh-Hans/pages/streaming/price-feed"
+                  "zh-Hans/pages/streaming/price-feed",
+                  "zh-Hans/pages/streaming/price-feed-next"
                 ]
               },
               {
@@ -684,7 +688,8 @@
                 "pages": [
                   "zh-Hant/pages/streaming/introduction",
                   "zh-Hant/pages/streaming/user-feed",
-                  "zh-Hant/pages/streaming/price-feed"
+                  "zh-Hant/pages/streaming/price-feed",
+                  "zh-Hant/pages/streaming/price-feed-next"
                 ]
               },
               {

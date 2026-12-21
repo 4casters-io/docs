@@ -1,0 +1,512 @@
+---
+title: 'Feed de preços (next)'
+---
+
+O feed de preços transmite atualizações de mercado e do livro de ordens como mensagens JSON sobre uma conexão WebSocket crua. Os clientes se inscrevem em eventos, ligas, esportes ou em todos os mercados. O servidor responde com um snapshot dos preços atuais, seguido de atualizações ao vivo.
+
+<CodeGroup>
+```javascript JavaScript
+// price_feed_quickstart.js
+const WebSocket = require('ws');
+const token = process.env.FOURCASTERS_TOKEN;
+
+function connectPriceFeed() {
+  const ws = new
+  WebSocket('wss://price-feed.4casters.io/__next/price-stream', {
+    headers: { Authorization: token },
+  });
+
+  ws.on('open', () => {
+    console.log('price stream connected');
+
+    // Required: the feed sends no market updates until you subscribe.
+    // Send one priceFeedSubscribe command per game, league, or sport,
+    // or one for all markets.
+    ws.send(JSON.stringify(['priceFeedSubscribe', {
+      scope: 'league',
+      league: 'NBA',
+    }]));
+  });
+
+  ws.on('message', (buf) => {
+    try {
+      const msg = JSON.parse(buf.toString());
+      console.log('price update:', JSON.stringify(msg, null, 2));
+    } catch { console.log('price update (raw):', buf.toString()); }
+  });
+
+  ws.on('error', (e) => console.error('price stream error:', e.message));
+
+  ws.on('close', (code, reason) => {
+    console.log(`price stream closed: ${code} ${reason}`);
+    setTimeout(connectPriceFeed, 1000);
+  });
+}
+connectPriceFeed();
+```
+</CodeGroup>
+
+## Ping/Pong {#pingpong}
+O feed de preços usa o `ping/pong` padrão do WebSocket. O servidor envia um `ping` a cada 25 segundos. O servidor não fecha uma conexão que deixa seus pings sem resposta.
+
+## Inscrições {#subscriptions}
+
+Por padrão, um cliente conectado não recebe nenhuma atualização de mercado. Para iniciar o feed, envie um comando `priceFeedSubscribe` como um frame de texto JSON depois que o socket estiver `open`. Os comandos valem por toda a vida da conexão.
+
+Um cliente sem inscrições recebe apenas uma mensagem `notSubscribed` a cada 5 segundos, de modo que as integrações existentes precisam ser atualizadas para se inscrever.
+
+### Inscrever-se por gameID, liga, esporte ou tudo {#subscribe-by-gameid-league-sport-or-all}
+
+Cada comando inscreve em um evento, uma liga, um esporte ou em todos os mercados. `gameID` é uma string hexadecimal ObjectID do Mongo de 24 caracteres. `league` é um código de liga como `NBA` / `MLB` / `PREMIER-LEAGUE`. `sport` é um token em minúsculas como `basketball` / `baseball` / `soccer`. `all` cobre todos os esportes e ligas. Use [Obter ligas](/pt-BR/pages/rest/markets/get-leagues) para listar os códigos de liga e [Obter eventos](/pt-BR/pages/rest/markets/get-games) para listar os eventos de uma liga com seus IDs.
+
+<CodeGroup>
+```json Evento
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "game",
+    "gameID": "625ecb5f269b7ff13619ca7c"
+  }
+]
+```
+```json Liga
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "league",
+    "league": "NBA"
+  }
+]
+```
+```json Esporte
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "sport",
+    "sport": "basketball"
+  }
+]
+```
+```json Tudo
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "all"
+  }
+]
+```
+</CodeGroup>
+
+- O servidor responde a cada comando de inscrição com uma mensagem: `snapshot-subscribed` com os eventos e preços atuais, `subscribeFailed` se o evento, a liga ou o esporte não existir, ou `error` se o comando não for válido.
+- As inscrições são aditivas. Uma conexão mantém uma inscrição por evento, liga, esporte ou `all`. Inscrever-se de novo na mesma substitui a inscrição existente.
+
+Você receberá uma atualização se o evento, a liga ou o esporte dela corresponder a alguma das suas inscrições.
+
+### Cancelar inscrição {#unsubscribe}
+
+Remove uma inscrição. O servidor responde com `unsubscribed`, ou com `error` se a conexão não tiver essa inscrição.
+
+<CodeGroup>
+```json JSON
+[
+  "priceFeedUnsubscribe",
+  {
+    "scope": "league",
+    "league": "MLB"
+  }
+]
+```
+</CodeGroup>
+
+### Inscrever-se na URL de conexão {#subscribe-in-the-connection-url}
+
+As inscrições também podem ser iniciadas na URL de conexão. Adicione um parâmetro de consulta `subscribe` por inscrição, com o valor `game:<gameID>`, `league:<code>`, `sport:<token>` ou `all`. Uma URL pode levar até 100 parâmetros `subscribe`. O servidor responde a cada um como responde a um comando de inscrição.
+
+<CodeGroup>
+```text URL
+wss://price-feed.4casters.io/__next/price-stream?subscribe=league:NBA&subscribe=game:625ecb5f269b7ff13619ca7c
+```
+</CodeGroup>
+
+### Semântica de roteamento {#routing-semantics}
+
+- Uma inscrição `game` cobre apenas esse evento. Os eventos filhos têm seus próprios IDs e exigem suas próprias inscrições.
+- Os códigos de liga e os tokens de esporte não diferenciam maiúsculas. `mlb` e `MLB` são equivalentes.
+- Uma atualização que corresponde a mais de uma das suas inscrições é entregue uma única vez.
+- Uma inscrição `league`, `sport` ou `all` cobre os eventos que estão abertos para apostas ou que ainda têm ordens em aberto. Uma inscrição `game` cobre o seu evento independentemente do estado.
+- Um comando com um `scope` desconhecido, um nome vazio, mais de um entre `gameID`, `league` e `sport`, ou um payload maior que 2048 bytes é rejeitado com uma mensagem `error` e não altera nada.
+- Uma conexão pode manter até 5,000 inscrições. Os comandos de inscrição `league`, `sport` e `all` têm limite de taxa: uma rajada de 30 e depois 2 por segundo. Não pode haver mais de 2,000 comandos de inscrição e de cancelamento de inscrição pendentes ao mesmo tempo. Uma conexão que excede qualquer um desses limites é fechada com o código `4009`.
+
+## Mensagens {#messages}
+
+Cada mensagem do feed de preços é uma 2-tupla `[type, payload]`. Os comandos são enviados ao servidor no mesmo formato.
+
+### Mensagens do cliente {#client-messages}
+
+| Mensagem | Finalidade | O servidor responde com |
+|---|---|---|
+| `priceFeedSubscribe` | Inicia uma inscrição em um evento, uma liga, um esporte ou em todos os mercados. | `snapshot-subscribed`, `subscribeFailed` ou `error` |
+| `priceFeedUnsubscribe` | Encerra uma inscrição. | `unsubscribed` ou `error` |
+
+### Mensagens do servidor {#server-messages}
+
+| Mensagem | É emitida quando |
+|---|---|
+| `snapshot-subscribed` | Um comando de inscrição é aceito. |
+| `sideUpdate` | Uma ordem em um lado de um mercado em que você está inscrito é criada, editada, casada ou cancelada. |
+| `gameUpdate` | Um evento em que você está inscrito é criado ou seu estado muda. |
+| `matchedVolumeUpdate` | O volume total casado de um evento em que você está inscrito muda. |
+| `snapshot` | O servidor atualiza uma das suas inscrições. |
+| `unsubscribed` | Uma inscrição termina. |
+| `subscribeFailed` | Um comando de inscrição indica um evento, uma liga ou um esporte que não existe. |
+| `error` | Um comando não pode ser processado. |
+| `notSubscribed` | A conexão não tem inscrições. |
+| `heartbeat` | Uma conexão com inscrições não tem outras mensagens a receber. |
+| `hello` | A conexão é aberta. |
+
+Cada mensagem é descrita abaixo. Ignore os tipos de mensagem desconhecidos.
+
+### `snapshot-subscribed` {#snapshot-subscribed}
+
+É emitida uma vez em resposta a cada comando de inscrição. `games` lista todos os eventos que a inscrição cobre, e `sides` lista cada lado do livro de ordens desses eventos com seus `priceLevels`.
+
+O snapshot contém o estado completo da inscrição. Substitua pelo conteúdo dele quaisquer dados que você tenha dessa inscrição. Se o comando de inscrição incluía um `resumeToken`, o snapshot pode conter apenas as alterações desde esse token. Consulte [Reconexão](#reconnecting).
+
+<CodeGroup>
+```json JSON
+[
+  "snapshot-subscribed",
+  {
+    "resumeToken": "826B1E765B0000000500000000",
+    "time": "2026-12-13T10:41:31.992000Z",
+    "scope": { "scope": "league", "league": "NBA" },
+    "games": [
+      {
+        "game": {
+          "id": "625ecb5f269b7ff13619ca7c",
+          "parentGameID": null,
+          "league": "NBA",
+          "sport": "basketball",
+          "start": "2026-12-14T01:00:00.000Z",
+          "live": false,
+          "ended": false,
+          "periodName": "Full Time",
+          "isSpecials": false,
+          "participants": [
+            { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+            { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+          ]
+        },
+        "mainLines": {
+          "mainHomeSpread": -6.5,
+          "mainAwaySpread": 6.5,
+          "mainTotal": 209.5
+        }
+      }
+    ],
+    "sides": [
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "moneyline",
+          "participantID": "607349dc22a237cf46b021fb"
+        },
+        "priceLevels": [
+          { "odds": 120, "volume": 500.00 },
+          { "odds": 118, "volume": 250.00 }
+        ]
+      },
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "total",
+          "participantID": "",
+          "OU": "under",
+          "total": 209.5
+        },
+        "priceLevels": [
+          { "odds": 104, "volume": 255.00 }
+        ]
+      }
+    ]
+  }
+]
+```
+</CodeGroup>
+
+### `sideUpdate` {#sideupdate}
+
+É emitida quando uma ordem em um lado de um mercado em que você está inscrito é criada, editada, casada ou cancelada. O payload inclui somente `priceLevels` de ordens que o usuário receptor pode ver.
+
+`priceLevels` é a lista completa de níveis de preço que você pode ver naquele lado do mercado e naquele número, não um delta. Substitua por ela o que você tiver. Um array vazio significa que não há nada em aberto ali.
+
+Cada entrada de `priceLevels` agrega as ordens em aberto com as mesmas `odds`, e as entradas são ordenadas das odds mais altas para as mais baixas. `volume` é o valor total ainda não tomado nessas odds. Ordens individuais e IDs de ordem não são incluídos.
+
+`gameID`, `type`, `participantID`, `OU`, `total` e `spread` identificam o lado do livro de ordens e ficam aninhados em `side`. `sport`, `league` e `live` estão disponíveis no evento.
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E765C0000000200000000",
+    "time": "2026-12-13T10:41:32.033000Z",
+    "side": {
+      "gameID": "625ecb5f269b7ff13619ca7c",
+      "type": "total",
+      "participantID": "",
+      "OU": "under",
+      "total": 209.5
+    },
+    "priceLevels": [
+      { "odds": 104, "volume": 255.00 }
+    ],
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+### `sideUpdate` em mercados `moneyline1x2` {#sideupdate-for-moneyline1x2-markets}
+
+`moneyline1x2` é o mercado de futebol de 3 vias: mandante, empate ou visitante. Sua seleção é identificada pelo par `market` + `side` em vez de `participantID` / `OU`:
+
+- `market` — o resultado de que o mercado trata: o hex ObjectID do participante mandante ou visitante, ou a string literal `"draw"`.
+- `side` — `"yes"` ou `"no"` sobre esse resultado.
+
+`OU`, `total` e `spread` não estão presentes, e `participantID` está vazio — use `market` + `side`.
+
+Ambos os campos aparecem no objeto `side` e identificam qual lado do livro de ordens mudou.
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000700000000",
+    "time": "2026-12-13T13:36:20.128000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "685e21aa0be1b7d5a3f9c4d3",
+      "side": "yes"
+    },
+    "priceLevels": [
+      { "odds": 120, "volume": 500.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+```json JSON (mercado de empate)
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000800000000",
+    "time": "2026-12-13T13:36:20.731000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "draw",
+      "side": "no"
+    },
+    "priceLevels": [
+      { "odds": -145, "volume": 250.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+</CodeGroup>
+
+### `gameUpdate` {#gameupdate}
+
+É emitida quando um evento é criado ou seu estado muda, por exemplo quando seu horário de início é atualizado ou quando ele termina ou reabre. O evento renderizado completo está em `game`.
+
+<CodeGroup>
+```json JSON
+[
+  "gameUpdate",
+  {
+    "resumeToken": "826B1E765D0000000600000000",
+    "time": "2026-12-13T10:41:33.308000Z",
+    "game": {
+      "id": "625ecb5f269b7ff13619ca7c",
+      "parentGameID": null,
+      "league": "NBA",
+      "sport": "basketball",
+      "start": "2026-12-14T01:00:00.000Z",
+      "live": false,
+      "ended": false,
+      "periodName": "Full Time",
+      "isSpecials": false,
+      "participants": [
+        { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+        { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+      ]
+    },
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+`game` pode incluir um campo `messageType`. Valores conhecidos: `marketOpen`, definido quando um evento ao vivo entra no feed. Trate o campo como extensível e ignore os valores desconhecidos.
+
+Os eventos pré-jogo fecham no horário de `start`. O servidor não envia uma mensagem `marketClosed` nesse momento. Cada lado é atualizado com um `sideUpdate` à medida que suas ordens restantes expiram ou são canceladas.
+
+O objeto do evento não inclui os campos de preço `awayMoneylines`, `homeMoneylines`, `awaySpreads`, `homeSpreads`, `over` e `under`. Os preços são entregues em `snapshot-subscribed` e `sideUpdate`. Campos adicionais podem estar presentes no evento e em seus participantes e podem ser ignorados.
+
+### `matchedVolumeUpdate` {#matchedvolumeupdate}
+
+É emitida quando o volume total casado de um evento muda. `market` identifica o mercado em que a aposta foi casada, e `marketMatchedVolume` é o volume casado desse mercado. `market` pode ser `null`, caso em que `marketMatchedVolume` é omitido.
+
+<CodeGroup>
+```json JSON
+[
+  "matchedVolumeUpdate",
+  {
+    "gameID": "625ecb5f269b7ff13619ca7c",
+    "rootGameID": "625ecb5f269b7ff13619ca7c",
+    "league": "NBA",
+    "sport": "basketball",
+    "matchedVolume": 12450.75,
+    "rootGameMatchedVolumeIncludingChildren": 15230.25,
+    "market": { "type": "moneyline" },
+    "marketMatchedVolume": 5400.50
+  }
+]
+```
+</CodeGroup>
+
+### `snapshot` {#snapshot}
+
+É emitida quando o servidor atualiza uma das suas inscrições. Tem os mesmos campos que `snapshot-subscribed` e substitui os dados que você tem dessa inscrição.
+
+### `unsubscribed` {#unsubscribed}
+
+É emitida quando uma inscrição termina, seja após um comando de cancelamento de inscrição ou antes do novo snapshot quando você se inscreve de novo. `scope` é o payload do comando de inscrição com um `resumeToken` adicionado. Envie-o em um comando de inscrição para continuar a partir desse ponto.
+
+<CodeGroup>
+```json JSON
+[
+  "unsubscribed",
+  {
+    "resumeToken": "826B1E765C0000001100000000",
+    "time": "2026-12-13T10:41:32.876000Z",
+    "scope": { "scope": "league", "league": "MLB", "resumeToken": "826B1E765C0000001100000000" }
+  }
+]
+```
+</CodeGroup>
+
+### `subscribeFailed` {#subscribefailed}
+
+É emitida quando um comando de inscrição indica um evento, uma liga ou um esporte que não existe. Nenhuma inscrição é criada. `scope` é o payload do comando de inscrição, e `reason` é `game not found`, `league not found` ou `sport not found`.
+
+<CodeGroup>
+```json JSON
+[
+  "subscribeFailed",
+  {
+    "scope": { "scope": "league", "league": "XFL" },
+    "reason": "league not found"
+  }
+]
+```
+</CodeGroup>
+
+### `error` {#error}
+
+É emitida quando um comando não pode ser processado: a mensagem não é um par `[type, payload]`, o tipo de mensagem é desconhecido, o payload não é válido, ou um comando de cancelamento de inscrição indica uma inscrição que a conexão não tem. O comando não altera nada. `reason` é uma descrição legível do problema.
+
+<CodeGroup>
+```json JSON
+[
+  "error",
+  {
+    "reason": "give one of sport, league and gameID, not several"
+  }
+]
+```
+</CodeGroup>
+
+### `notSubscribed` {#notsubscribed}
+
+É emitida a cada 5 segundos enquanto a conexão não tem inscrições.
+
+<CodeGroup>
+```json JSON
+[
+  "notSubscribed",
+  {
+    "message": "This connection has no subscriptions. Send priceFeedSubscribe to receive prices."
+  }
+]
+```
+</CodeGroup>
+
+### `heartbeat` {#heartbeat}
+
+É emitida aproximadamente a cada 5 segundos para uma conexão que tem inscrições e nenhuma outra mensagem a receber. Contém um `resumeToken` e um `time` e pode ser ignorada.
+
+<CodeGroup>
+```json JSON
+[
+  "heartbeat",
+  {
+    "resumeToken": "826B1E76610000000100000000",
+    "time": "2026-12-13T10:41:37.000000Z"
+  }
+]
+```
+</CodeGroup>
+
+### `hello` {#hello}
+
+É emitida uma vez, depois que a conexão é aberta. Inclui o `connectionId` do servidor. Informe-o ao relatar um problema.
+
+## Reconexão {#reconnecting}
+
+Após uma desconexão, reconecte e inscreva-se de novo. O servidor responde com um novo snapshot.
+
+Para receber apenas as alterações desde que você se desconectou, inclua no comando de inscrição o último `resumeToken` que você recebeu. Isso é opcional.
+
+<CodeGroup>
+```json JSON
+["priceFeedSubscribe", { "scope": "league", "league": "NBA", "resumeToken": "826B1E765C0000000200000000" }]
+```
+</CodeGroup>
+
+Se `scope` na resposta incluir o seu `resumeToken`, o snapshot contém apenas alterações: aplique-as aos dados que você tem e não remova mais nada. Caso contrário, o snapshot é completo e substitui os dados que você tem.
+
+Para inscrições iniciadas na URL de conexão, adicione um parâmetro de consulta `resumeToken`. Ele se aplica a todos os parâmetros `subscribe` da URL.
+
+## Códigos de fechamento {#close-codes}
+
+| Código | Motivo | Causa | Ação |
+|---|---|---|---|
+| `1001` | `server shutting down` | O servidor está reiniciando. | Reconecte. |
+| `4008` | `slow consumer` | O cliente não está lendo as mensagens rápido o suficiente. | Tire o trabalho lento do manipulador de mensagens e depois reconecte. |
+| `4009` | `subscription lost` ou `snapshot unavailable` | O servidor encerrou uma inscrição, ou a conexão excedeu um limite de inscrições. | Reconecte. Se o fechamento ocorrer após uma rajada de comandos de inscrição, reduza a quantidade ou a taxa deles. |
+
+Após qualquer fechamento, reconecte e inscreva-se de novo. Consulte [Reconexão](#reconnecting).
+
+O handshake do WebSocket pode ser rejeitado com um destes códigos de status HTTP.
+
+| Status | Causa |
+|---|---|
+| `401` | Credencial ausente ou inválida. |
+| `403` | Conta ou endereço IP não permitido. |
+| `429` | Limite de conexões atingido. |
+| `503` | Servidor reiniciando. |
