@@ -1,0 +1,511 @@
+---
+title: 'Upgraded Price Feed (Coming Soon)'
+---
+
+The price feed streams market/orderbook updates as JSON messages over a raw WebSocket connection. Clients subscribe to games, leagues, sports, or all markets. The server responds with a snapshot of current games and prices, followed by live updates.
+
+<CodeGroup>
+```javascript JavaScript
+// price_feed_quickstart.js
+const WebSocket = require('ws');
+const token = process.env.FOURCASTERS_TOKEN;
+
+function connectPriceFeed() {
+  const ws = new WebSocket('wss://TBD', {
+    headers: { Authorization: token },
+  });
+
+  ws.on('open', () => {
+    console.log('price stream connected');
+
+    // Required: the feed sends no market updates until you subscribe.
+    // Send one priceFeedSubscribe command per game, league, or sport,
+    // or one for all markets.
+    ws.send(JSON.stringify(['priceFeedSubscribe', {
+      scope: 'league',
+      league: 'NBA',
+    }]));
+  });
+
+  ws.on('message', (buf) => {
+    try {
+      const msg = JSON.parse(buf.toString());
+      console.log('price update:', JSON.stringify(msg, null, 2));
+    } catch { console.log('price update (raw):', buf.toString()); }
+  });
+
+  ws.on('error', (e) => console.error('price stream error:', e.message));
+
+  ws.on('close', (code, reason) => {
+    console.log(`price stream closed: ${code} ${reason}`);
+    setTimeout(connectPriceFeed, 1000);
+  });
+}
+connectPriceFeed();
+```
+</CodeGroup>
+
+## Ping/Pong
+The price feed uses standard WebSocket `ping/pong`. The server sends a `ping` every 25 seconds. The server does not close a connection that leaves its pings unanswered.
+
+## Subscriptions
+
+By default a connected client receives no market updates. To start the feed, send a `priceFeedSubscribe` command as a JSON text frame after the socket is `open`. Commands take effect for the lifetime of the connection.
+
+A client with no subscriptions receives only a `notSubscribed` message every 5 seconds, so existing integrations must be updated to subscribe.
+
+### Subscribe by gameID, league, sport, or all
+
+Each command subscribes to one game, one league, one sport, or all markets. `gameID` is a 24-character Mongo ObjectID hex string. `league` is a league code like `NBA` / `MLB` / `PREMIER-LEAGUE`. `sport` is a token like `basketball` / `baseball` / `soccer`. `all` covers every sport and league. Use [Get leagues](/pages/rest/markets/get-leagues) to list league codes and [Get games](/pages/rest/markets/get-games) to list the games in a league with their IDs.
+
+<CodeGroup>
+```json Game
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "game",
+    "gameID": "625ecb5f269b7ff13619ca7c"
+  }
+]
+```
+```json League
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "league",
+    "league": "NBA"
+  }
+]
+```
+```json Sport
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "sport",
+    "sport": "basketball"
+  }
+]
+```
+```json All
+[
+  "priceFeedSubscribe",
+  {
+    "scope": "all"
+  }
+]
+```
+</CodeGroup>
+
+- Every subscribe command must include `scope`.
+- The server responds to each subscribe command with `snapshot-subscribed` containing the current games and prices, `subscribeFailed` if the game, league, or sport does not exist, or `error` if the command is not valid.
+- Subscriptions are additive. A connection holds one subscription per game, league, sport, or `all`. Subscribing again to the same one replaces the existing subscription. The server sends `unsubscribed` for the existing subscription before the new `snapshot-subscribed`.
+
+You will receive an update if its game, league, or sport matches any of your subscriptions.
+
+### Unsubscribe
+
+Removes one subscription. The server responds with `unsubscribed`, or with `error` if the connection does not hold that subscription.
+
+<CodeGroup>
+```json JSON
+[
+  "priceFeedUnsubscribe",
+  {
+    "scope": "league",
+    "league": "MLB"
+  }
+]
+```
+</CodeGroup>
+
+### Subscribe in the connection URL
+
+Subscriptions can also be started in the connection URL. Add one `subscribe` query parameter per subscription, with the value `game:<gameID>`, `league:<code>`, `sport:<token>`, or `all`. A URL can carry up to 100 `subscribe` parameters. The server responds to each valid one as it does to a subscribe command. A `game` value with an ID that is not valid receives `subscribeFailed`. Any other value that is not valid is ignored.
+
+<CodeGroup>
+```text URL
+wss://TBD?subscribe=league:NBA&subscribe=game:625ecb5f269b7ff13619ca7c
+```
+</CodeGroup>
+
+### Routing semantics
+
+- A `game` subscription covers only that game. Child games have their own IDs and require their own subscriptions.
+- League codes and sport tokens are not case-sensitive. `mlb` and `MLB` are equivalent.
+- An update that matches more than one of your subscriptions is delivered once.
+- A `league`, `sport`, or `all` subscription covers games that are open for betting or still have open orders. A `game` subscription covers its game regardless of state.
+- A command with an unknown `scope`, an empty name, more than one of `gameID`, `league`, and `sport`, or a payload larger than 2048 bytes is rejected with an `error` message and changes nothing.
+- A connection can hold up to 5,000 subscriptions. `league`, `sport`, and `all` subscribe commands are rate-limited to a burst of 30, then 2 per second. No more than 2,000 subscribe and unsubscribe commands can be pending at once. A connection that exceeds any of these limits is closed with code `4009`.
+
+## Messages
+
+Every message on the price feed is a 2-tuple `[type, payload]`. Commands are sent to the server in the same form.
+
+### Client messages
+
+| Message | Purpose | Server responds with |
+|---|---|---|
+| `priceFeedSubscribe` | Starts a subscription to one game, one league, one sport, or all markets. | `snapshot-subscribed`, `subscribeFailed`, or `error` |
+| `priceFeedUnsubscribe` | Ends a subscription. | `unsubscribed` or `error` |
+
+### Server messages
+
+| Message | Emitted when |
+|---|---|
+| `snapshot-subscribed` | A subscribe command is accepted. |
+| `sideUpdate` | An order on one side of a market you are subscribed to is created, edited, filled, or cancelled. |
+| `gameUpdate` | A game you are subscribed to is created or its state changes. |
+| `matchedVolumeUpdate` | The total matched volume on a game you are subscribed to changes. |
+| `snapshot` | The server refreshes one of your subscriptions. |
+| `unsubscribed` | A subscription ends. |
+| `subscribeFailed` | A subscribe command names a game, league, or sport that does not exist. |
+| `error` | A command cannot be processed. |
+| `notSubscribed` | The connection has no subscriptions. |
+| `heartbeat` | A connection with subscriptions has no other messages to receive. |
+| `hello` | The connection opens. |
+
+Each message is described below. Ignore unknown message types.
+
+### `snapshot-subscribed`
+
+Emitted once in response to each subscribe command. `games` lists every game the subscription covers, and `sides` lists every orderbook side of those games with its `priceLevels`.
+
+The snapshot contains the complete state of the subscription. Replace any data you hold for that subscription with its contents. If the subscribe command included a `resumeToken`, the snapshot may contain only the changes since that token. See [Reconnecting](#reconnecting).
+
+<CodeGroup>
+```json JSON
+[
+  "snapshot-subscribed",
+  {
+    "resumeToken": "826B1E765B0000000500000000",
+    "time": "2026-12-13T10:41:31.992000Z",
+    "scope": { "scope": "league", "league": "NBA" },
+    "games": [
+      {
+        "game": {
+          "id": "625ecb5f269b7ff13619ca7c",
+          "parentGameID": null,
+          "league": "NBA",
+          "sport": "basketball",
+          "start": "2026-12-14T01:00:00.000Z",
+          "live": false,
+          "ended": false,
+          "periodName": "Full Time",
+          "isSpecials": false,
+          "participants": [
+            { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+            { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+          ]
+        },
+        "mainLines": {
+          "mainHomeSpread": -6.5,
+          "mainAwaySpread": 6.5,
+          "mainTotal": 209.5
+        }
+      }
+    ],
+    "sides": [
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "moneyline",
+          "participantID": "607349dc22a237cf46b021fb"
+        },
+        "priceLevels": [
+          { "odds": 120, "volume": 500.00 },
+          { "odds": 118, "volume": 250.00 }
+        ]
+      },
+      {
+        "side": {
+          "gameID": "625ecb5f269b7ff13619ca7c",
+          "type": "total",
+          "participantID": "",
+          "OU": "under",
+          "total": 209.5
+        },
+        "priceLevels": [
+          { "odds": 104, "volume": 255.00 }
+        ]
+      }
+    ]
+  }
+]
+```
+</CodeGroup>
+
+### `sideUpdate`
+
+Emitted when an order on one side of a market you are subscribed to is created, edited, filled, or cancelled. The payload only includes `priceLevels` from orders the receiving user is allowed to see.
+
+`priceLevels` is the full list of price levels you can see on that side of the market at that number, not a delta. Replace what you hold with it. An empty array means nothing is open there.
+
+Each `priceLevels` entry aggregates the open orders at the same `odds`, and entries are ordered from highest odds to lowest. `volume` is the total untaken amount at those odds. Individual orders and order IDs are not included.
+
+`gameID`, `type`, `participantID`, `OU`, `total`, and `spread` identify the orderbook side and are nested in `side`. `sport`, `league`, and `live` are available on the game.
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E765C0000000200000000",
+    "time": "2026-12-13T10:41:32.033000Z",
+    "side": {
+      "gameID": "625ecb5f269b7ff13619ca7c",
+      "type": "total",
+      "participantID": "",
+      "OU": "under",
+      "total": 209.5
+    },
+    "priceLevels": [
+      { "odds": 104, "volume": 255.00 }
+    ],
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+### `sideUpdate` for `moneyline1x2` markets
+
+`moneyline1x2` is the soccer 3-way market: home, draw, or away. Its runner is identified by the `market` and `side` pair instead of `participantID` / `OU`:
+
+- `market` is the outcome the market is about: the ObjectID hex of the home or away participant, or the literal string `"draw"`.
+- `side` is `"yes"` or `"no"` on that outcome.
+
+`OU`, `total`, and `spread` are absent, and `participantID` is empty. Use `market` and `side`.
+
+Both fields appear in the `side` object and identify which orderbook side changed.
+
+<CodeGroup>
+```json JSON
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000700000000",
+    "time": "2026-12-13T13:36:20.128000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "685e21aa0be1b7d5a3f9c4d3",
+      "side": "yes"
+    },
+    "priceLevels": [
+      { "odds": 120, "volume": 500.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+```json JSON (draw market)
+[
+  "sideUpdate",
+  {
+    "resumeToken": "826B1E9F540000000800000000",
+    "time": "2026-12-13T13:36:20.731000Z",
+    "side": {
+      "gameID": "685e21aa0be1b7d5a3f9c4d2",
+      "type": "moneyline1x2",
+      "participantID": "",
+      "market": "draw",
+      "side": "no"
+    },
+    "priceLevels": [
+      { "odds": -145, "volume": 250.00 }
+    ],
+    "mainLines": {}
+  }
+]
+```
+</CodeGroup>
+
+### `gameUpdate`
+
+Emitted when a game is created or its state changes, for example when its start time is updated or when it ends or reopens. The full rendered game is in `game`.
+
+<CodeGroup>
+```json JSON
+[
+  "gameUpdate",
+  {
+    "resumeToken": "826B1E765D0000000600000000",
+    "time": "2026-12-13T10:41:33.308000Z",
+    "game": {
+      "id": "625ecb5f269b7ff13619ca7c",
+      "parentGameID": null,
+      "league": "NBA",
+      "sport": "basketball",
+      "start": "2026-12-14T01:00:00.000Z",
+      "live": false,
+      "ended": false,
+      "periodName": "Full Time",
+      "isSpecials": false,
+      "participants": [
+        { "id": "607349dc22a237cf46b021fb", "longName": "Dallas Mavericks", "shortName": "DAL", "homeAway": "away", "rotationNumber": "571" },
+        { "id": "60747bcde3b0844e56d2e7e8", "longName": "Utah Jazz",        "shortName": "UTA", "homeAway": "home", "rotationNumber": "572" }
+      ]
+    },
+    "mainLines": {
+      "mainHomeSpread": -6.5,
+      "mainAwaySpread": 6.5,
+      "mainTotal": 209.5
+    }
+  }
+]
+```
+</CodeGroup>
+
+`game` may include a `messageType` field. Known values: `marketOpen`, set when a live game enters the feed. Treat the field as extensible and ignore unknown values.
+
+Pre-match games close at their `start` time. The server does not send a `marketClosed` message at that moment. Each side is updated with a `sideUpdate` as its remaining orders expire or are cancelled.
+
+The game object does not include the price fields `awayMoneylines`, `homeMoneylines`, `awaySpreads`, `homeSpreads`, `over`, and `under`. Prices are delivered in `snapshot-subscribed` and `sideUpdate`. Additional fields may be present on the game and its participants and can be ignored.
+### `matchedVolumeUpdate`
+
+Emitted when the total matched volume on a game changes. `market` identifies the market the bet was matched on, and `marketMatchedVolume` is the matched volume of that market. `market` may be `null`, in which case `marketMatchedVolume` is omitted.
+
+<CodeGroup>
+```json JSON
+[
+  "matchedVolumeUpdate",
+  {
+    "gameID": "625ecb5f269b7ff13619ca7c",
+    "rootGameID": "625ecb5f269b7ff13619ca7c",
+    "league": "NBA",
+    "sport": "basketball",
+    "matchedVolume": 12450.75,
+    "rootGameMatchedVolumeIncludingChildren": 15230.25,
+    "market": { "type": "moneyline" },
+    "marketMatchedVolume": 5400.50
+  }
+]
+```
+</CodeGroup>
+
+### `snapshot`
+
+Emitted when the server refreshes one of your subscriptions. It has the same fields as `snapshot-subscribed` and replaces the data you hold for that subscription.
+
+### `unsubscribed`
+
+Emitted when a subscription ends, either after an unsubscribe command or before the new snapshot when you resubscribe. `scope` is the payload of the subscribe command with a `resumeToken` added. Send it in a subscribe command to continue from that point.
+
+<CodeGroup>
+```json JSON
+[
+  "unsubscribed",
+  {
+    "resumeToken": "826B1E765C0000001100000000",
+    "time": "2026-12-13T10:41:32.876000Z",
+    "scope": { "scope": "league", "league": "MLB", "resumeToken": "826B1E765C0000001100000000" }
+  }
+]
+```
+</CodeGroup>
+
+### `subscribeFailed`
+
+Emitted when a subscribe command names a game, league, or sport that does not exist. No subscription is created. `scope` is the payload of the subscribe command, and `reason` is `game not found`, `league not found`, or `sport not found`.
+
+<CodeGroup>
+```json JSON
+[
+  "subscribeFailed",
+  {
+    "scope": { "scope": "league", "league": "XFL" },
+    "reason": "league not found"
+  }
+]
+```
+</CodeGroup>
+
+### `error`
+
+Emitted when a command cannot be processed: the message is not a `[type, payload]` pair, the message type is unknown, the payload is not valid, or an unsubscribe command names a subscription the connection does not hold. The command changes nothing. `reason` is a human-readable description of the problem.
+
+<CodeGroup>
+```json JSON
+[
+  "error",
+  {
+    "reason": "give one of sport, league and gameID, not several"
+  }
+]
+```
+</CodeGroup>
+
+### `notSubscribed`
+
+Emitted every 5 seconds while the connection has no subscriptions.
+
+<CodeGroup>
+```json JSON
+[
+  "notSubscribed",
+  {
+    "message": "This connection has no subscriptions. Send priceFeedSubscribe to receive prices."
+  }
+]
+```
+</CodeGroup>
+
+### `heartbeat`
+
+Emitted about every 5 seconds to a connection that has subscriptions and no other messages to receive. It contains a `resumeToken` and a `time` and can be ignored.
+
+<CodeGroup>
+```json JSON
+[
+  "heartbeat",
+  {
+    "resumeToken": "826B1E76610000000100000000",
+    "time": "2026-12-13T10:41:37.000000Z"
+  }
+]
+```
+</CodeGroup>
+
+### `hello`
+
+Emitted once, after the connection opens. Includes the server's `connectionId`. Quote it when reporting a problem.
+
+## Reconnecting
+
+After a disconnect, reconnect and resubscribe. The server responds with a new snapshot.
+
+To receive only the changes since you disconnected, include the last `resumeToken` you received in the subscribe command. This is optional.
+
+<CodeGroup>
+```json JSON
+["priceFeedSubscribe", { "scope": "league", "league": "NBA", "resumeToken": "826B1E765C0000000200000000" }]
+```
+</CodeGroup>
+
+If `scope` in the response includes your `resumeToken`, the snapshot contains only changes: apply them to the data you hold and do not remove anything else. Otherwise, the snapshot is complete and replaces the data you hold.
+
+For subscriptions started in the connection URL, add a `resumeToken` query parameter. It applies to every `subscribe` parameter in the URL.
+
+## Close codes
+
+| Code | Reason | Cause | Action |
+|---|---|---|---|
+| `1001` | `server shutting down` | The server is restarting. | Reconnect. |
+| `4008` | `slow consumer` | The client is not reading messages fast enough. | Move slow work out of the message handler, then reconnect. |
+| `4009` | `subscription lost` or `snapshot unavailable` | The server ended a subscription, or the connection exceeded a subscription limit. | Reconnect. If the close follows a burst of subscribe commands, reduce their number or rate. |
+
+After any close, reconnect and resubscribe. See [Reconnecting](#reconnecting).
+
+The WebSocket handshake may be rejected with one of these HTTP status codes.
+
+| Status | Cause |
+|---|---|
+| `401` | Missing or invalid credential. |
+| `403` | Account or IP address not permitted. |
+| `429` | Connection limit reached. |
+| `503` | Server restarting. |
