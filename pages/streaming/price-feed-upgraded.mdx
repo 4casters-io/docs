@@ -1,5 +1,5 @@
 ---
-title: 'Upgraded Price Feed (Coming Soon)'
+title: 'Upgraded Price Feed'
 ---
 
 The price feed streams market/orderbook updates as JSON messages over a raw WebSocket connection. Clients subscribe to games, leagues, sports, or all markets. The server responds with a snapshot of current games and prices, followed by live updates.
@@ -14,7 +14,7 @@ const token = process.env.FOURCASTERS_TOKEN;
 let resumeToken = null;
 
 function connectPriceFeed() {
-  const ws = new WebSocket('wss://TBD', {
+  const ws = new WebSocket('wss://streaming-api.4casters.io/', {
     headers: { Authorization: token },
   });
 
@@ -128,7 +128,7 @@ Subscriptions can also be started in the connection URL. Add one `subscribe` que
 
 <CodeGroup>
 ```text URL
-wss://TBD?subscribe=league:NBA&subscribe=game:625ecb5f269b7ff13619ca7c
+wss://streaming-api.4casters.io/?subscribe=league:NBA&subscribe=game:625ecb5f269b7ff13619ca7c
 ```
 </CodeGroup>
 
