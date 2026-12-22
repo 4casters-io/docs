@@ -134,6 +134,12 @@ Explicit catch-all. Useful if you previously narrowed via `subscribe` and want t
 
 Every message on `/price-stream` arrives as a 2-tuple `[type, payload]`. Three message types are broadcast.
 
+### `time`
+
+Every payload carries a `time` field: the server-side time the update was published to the feed, in UTC with six fractional digits, for example `"2026-12-13T07:16:00.123000Z"`. It is the same value for every client. Compare it with your own clock when you process the message to see how old the update is by the time you act on it.
+
+`time` is when the update entered the feed, not when the underlying order changed. Treat it as optional: a message may arrive without it.
+
 ### `orderUpdate`
 
 Emitted whenever an order in any market changes (new, edited, filled, or cancelled). The payload only includes `sideOrders` the receiving user is allowed to see (own orders plus matchable counterparties).
@@ -147,6 +153,7 @@ Emitted whenever an order in any market changes (new, edited, filled, or cancell
 [
   "orderUpdate",
   {
+    "time": "2026-12-13T07:16:00.123000Z",
     "epoch": 1234567,
     "gameID": "62619dce25e2fb049a71cc2e",
     "parentGameID": null,
@@ -276,6 +283,7 @@ Emitted when a game is created or its state changes (markets opening, closing, s
 [
   "gameUpdate",
   {
+    "time": "2026-12-13T07:16:00.123000Z",
     "id": "625ecb5f269b7ff13619ca7c",
     "parentGameID": null,
     "league": "NBA",
@@ -312,6 +320,7 @@ Emitted when the total matched volume on a game changes.
 [
   "matchedVolumeUpdate",
   {
+    "time": "2026-12-13T07:16:00.123000Z",
     "gameID": "625ecb5f269b7ff13619ca7c",
     "parentGameID": null,
     "league": "NBA",
