@@ -186,8 +186,8 @@ The original price feed's `{ "type": "subscribe", ... }` and `{ "type": "subscri
 - League codes and sport tokens are not case-sensitive. `mlb` and `MLB` are equivalent.
 - An update that matches more than one of your subscriptions is delivered once.
 - A `league`, `sport`, or `all` subscription covers games that are open for betting or still have open orders. A `game` subscription covers its game regardless of state.
-- A command with an unknown `scope`, an empty name, more than one of `gameID`, `league`, and `sport`, or a payload larger than 2048 bytes is rejected with an `error` message and changes nothing.
-- A connection can hold up to 5,000 subscriptions. `league`, `sport`, and `all` subscribe commands are rate-limited to a burst of 30, then 2 per second. No more than 2,000 subscribe and unsubscribe commands can be pending at once. A connection that exceeds any of these limits is closed with code `4009`.
+- A command with a `scope` must name exactly one game, league, or sport, or use `all`. Its payload must not exceed 2048 bytes. A command that does not meet these requirements returns an `error` message and changes nothing.
+- A connection can hold up to 5,000 subscriptions and have up to 2,000 subscribe and unsubscribe commands pending. If a command with a `scope` exceeds either limit, the connection is closed with code `4009`.
 
 ## Messages
 
@@ -205,7 +205,7 @@ Every message on the price feed is a 2-tuple `[type, payload]`. Commands are sen
 | Message | Emitted when |
 |---|---|
 | `snapshot-subscribed` | A subscribe command is accepted. |
-| `sideUpdate` | An order on one side of a market you are subscribed to is created, edited, filled, or cancelled. |
+| `sideUpdate` | The price levels on one side of a market you are subscribed to change. |
 | `gameUpdate` | A game you are subscribed to is created or its state changes. |
 | `matchedVolumeUpdate` | The total matched volume on a game you are subscribed to changes. |
 | `snapshot` | The server refreshes one of your subscriptions. |
@@ -288,7 +288,7 @@ The snapshot contains the complete state of the subscription. Replace any data y
 
 ### `sideUpdate`
 
-Emitted when an order on one side of a market you are subscribed to is created, edited, filled, or cancelled. The payload only includes `priceLevels` from orders the receiving user is allowed to see.
+Emitted when the `priceLevels` on one side of a market you are subscribed to change, for example when an order is created, filled, or cancelled, or when its odds or volume is edited. A `sideUpdate` can occasionally repeat the price levels you already hold. The payload only includes `priceLevels` from orders the receiving user is allowed to see.
 
 `priceLevels` is the full list of price levels you can see on that side of the market at that number, not a delta. Replace what you hold with it. An empty array means nothing is open there.
 
