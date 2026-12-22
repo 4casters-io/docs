@@ -23,7 +23,8 @@ function connectPriceFeed() {
 
     // Required: the feed sends no market updates until you subscribe.
     // Send one priceFeedSubscribe command per game, league, or sport,
-    // or one for all markets.
+    // or one for all markets. To name several in one command, see
+    // "Subscribe with lists" below.
     const subscription = { scope: 'league', league: 'NBA' };
     if (resumeToken) subscription.resumeToken = resumeToken;
     ws.send(JSON.stringify(['priceFeedSubscribe', subscription]));
@@ -100,7 +101,7 @@ Each command subscribes to one game, one league, one sport, or all markets. `gam
 ```
 </CodeGroup>
 
-- Every subscribe command must include `scope`.
+- Every subscribe command must include `scope`, or lists as described in [Subscribe with lists](#subscribe-with-lists).
 - The server responds to each subscribe command with `snapshot-subscribed` containing the current games and prices, `subscribeFailed` if the game, league, or sport does not exist, or `error` if the command is not valid.
 - Subscriptions are additive. A connection holds one subscription per game, league, sport, or `all`. Subscribing again to the same one replaces the existing subscription. The server sends `unsubscribed` for the existing subscription before the new `snapshot-subscribed`.
 
@@ -108,7 +109,7 @@ You will receive an update if its game, league, or sport matches any of your sub
 
 ### Unsubscribe
 
-Removes one subscription. The server responds with `unsubscribed`, or with `error` if the connection does not hold that subscription.
+Removes one subscription. The server responds with `unsubscribed`, or with `error` if the connection does not hold that subscription. To remove several in one command, see [Subscribe with lists](#subscribe-with-lists).
 
 <CodeGroup>
 ```json JSON
@@ -132,6 +133,53 @@ wss://streaming-api.4casters.io/?subscribe=league:NBA&subscribe=game:625ecb5f269
 ```
 </CodeGroup>
 
+### Subscribe with lists
+
+A `priceFeedSubscribe` or `priceFeedUnsubscribe` command can name any number of games, leagues, and sports in place of one `scope`. The lists are the `gameIDs`, `leagueIDs`, `sportIDs`, and `replace` of the original [Price Feed](/pages/streaming/price-feed), so an existing integration keeps its lists and sends them in the `[type, payload]` form.
+
+<CodeGroup>
+```json Subscribe
+[
+  "priceFeedSubscribe",
+  {
+    "gameIDs": ["625ecb5f269b7ff13619ca7c"],
+    "leagueIDs": ["NBA", "MLB"],
+    "sportIDs": ["soccer"]
+  }
+]
+```
+```json Replace
+[
+  "priceFeedSubscribe",
+  {
+    "leagueIDs": ["NBA"],
+    "replace": true
+  }
+]
+```
+```json Unsubscribe
+[
+  "priceFeedUnsubscribe",
+  {
+    "leagueIDs": ["MLB"]
+  }
+]
+```
+</CodeGroup>
+
+- A list that is not needed can be left out.
+- The server responds once for each game, league, or sport the command names, exactly as it does to a command naming that one: `snapshot-subscribed`, `subscribeFailed`, or `unsubscribed`. There is no response to the command as a whole.
+- The `scope` in each response has the form of a single subscription, for example `{ "scope": "league", "league": "NBA" }`.
+- A subscribe command starts a subscription for every name the connection is not already subscribed to. A subscription the connection already holds is left as it is, and no new snapshot is sent for it.
+- Without `replace`, a subscribe command adds to the connection's subscriptions and ends none.
+- With `replace: true`, a subscribe command also ends every subscription it does not name, including `all`. The server sends `unsubscribed` for each one, after the new subscriptions have started. With no names it ends every subscription.
+- An unsubscribe command ends each named subscription the connection holds. A name it does not hold is ignored.
+- A `resumeToken` in a subscribe command applies to every subscription the command starts.
+- A `gameIDs` entry that is not a valid ID receives `subscribeFailed`.
+- A command with both a `scope` and lists, a list that is not an array of strings, a `replace` that is not `true` or `false`, or `replace` in an unsubscribe command is rejected with an `error` message and changes nothing.
+
+The original price feed's `{ "type": "subscribe", ... }` and `{ "type": "subscribeAll" }` objects are not accepted. Send the lists in `priceFeedSubscribe`, and use `{ "scope": "all" }` to subscribe to all markets.
+
 ### Routing semantics
 
 - A `game` subscription covers only that game. Child games have their own IDs and require their own subscriptions.
@@ -149,8 +197,8 @@ Every message on the price feed is a 2-tuple `[type, payload]`. Commands are sen
 
 | Message | Purpose | Server responds with |
 |---|---|---|
-| `priceFeedSubscribe` | Starts a subscription to one game, one league, one sport, or all markets. | `snapshot-subscribed`, `subscribeFailed`, or `error` |
-| `priceFeedUnsubscribe` | Ends a subscription. | `unsubscribed` or `error` |
+| `priceFeedSubscribe` | Starts a subscription to one game, one league, one sport, or all markets, or to each game, league, and sport in its [lists](#subscribe-with-lists). | `snapshot-subscribed`, `subscribeFailed`, or `error`; with lists, one response for each name |
+| `priceFeedUnsubscribe` | Ends a subscription, or the subscription for each game, league, and sport in its lists. | `unsubscribed` or `error`; with lists, one `unsubscribed` for each subscription ended |
 
 ### Server messages
 
