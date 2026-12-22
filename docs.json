@@ -80,7 +80,7 @@
                   "pages/streaming/introduction",
                   "pages/streaming/user-feed",
                   "pages/streaming/price-feed",
-                  "pages/streaming/price-feed-upgraded"
+                  "pages/streaming/upgraded-price-feed"
                 ]
               },
               {
@@ -772,6 +772,12 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/pages/streaming/price-feed-upgraded",
+      "destination": "/pages/streaming/upgraded-price-feed"
+    }
+  ],
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
