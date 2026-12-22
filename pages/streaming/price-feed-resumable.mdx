@@ -5,17 +5,17 @@ description: 'Price levels for every side, one answer to every subscribe, and a 
 
 The resumable protocol is a second way to read the price feed. It sends the book of each side as price levels, answers every subscribe with exactly one message, and puts a resume token on every message so that a client that reconnects receives only what changed while it was away.
 
-It is served on the same URL as the [original price feed](/pages/streaming/price-feed). The `protocol=resumable` query parameter selects it:
+It is served on the same host as the [original price feed](/pages/streaming/price-feed), at the root path:
 
 ```
-wss://streaming-api.4casters.io/price-stream?protocol=resumable
+wss://streaming-api.4casters.io/
 ```
 
-A connect without `protocol=resumable` is served the original feed, exactly as before. A connection keeps its protocol for its whole life.
+The original feed stays at `/price-stream`, exactly as before.
 
 | | Original feed | Resumable protocol |
 |---|---|---|
-| URL | `/price-stream` | `/price-stream?protocol=resumable` |
+| URL | `wss://streaming-api.4casters.io/price-stream` | `wss://streaming-api.4casters.io/` |
 | What a price message carries | every open order of the side (`sideOrders`) | the side's price levels: odds and the volume on offer at those odds |
 | What a new connection receives | everything, until it narrows the feed | nothing, until it subscribes |
 | Starting state | none: you receive changes from the moment you connect | the answer to each subscribe is the current state |
@@ -28,12 +28,11 @@ If your client needs individual orders (their ids, sizes and expiry), stay on th
 Authenticate the same way as on the other feeds: your [API key](/pages/rest/api-keys) or login token in the `Authorization` header of the WebSocket handshake. A client that cannot set headers can send it as the `token` query parameter.
 
 ```
-wss://streaming-api.4casters.io/price-stream?protocol=resumable&subscribe=league:NBA&token=<your API key>
+wss://streaming-api.4casters.io/?subscribe=league:NBA&token=<your API key>
 ```
 
 | Query parameter | Meaning |
 |---|---|
-| `protocol` | `resumable` selects this protocol. |
 | `token` | Your API key or login token, when it is not in the `Authorization` header. |
 | `subscribe` | A subscription to start with: `game:<game id>`, `league:<name>`, `sport:<name>` or `all`. Repeat the parameter for several, up to 100. |
 | `resumeToken` | The last resume token your client received. It applies to every `subscribe` on the URL. |
@@ -46,7 +45,7 @@ The handshake is refused with `401` when the credential is missing or not accept
 // price_feed_resumable.js
 const WebSocket = require('ws');
 
-const URL = 'wss://streaming-api.4casters.io/price-stream?protocol=resumable';
+const URL = 'wss://streaming-api.4casters.io/';
 const SUBSCRIPTIONS = [{ scope: 'league', league: 'NBA' }];
 
 const games = new Map(); // game id -> { game, mainLines }
@@ -612,7 +611,7 @@ When the server closes the connection:
 
 ## Moving from the original feed
 
-The two protocols are on the same URL and you can run both at once on separate connections, so a client can be moved over in steps.
+The two protocols are on the same host and you can run both at once on separate connections, so a client can be moved over in steps.
 
 | Original feed | Resumable protocol |
 |---|---|
@@ -630,7 +629,7 @@ The two protocols are on the same URL and you can run both at once on separate c
 
 To move a client:
 
-1. Add `protocol=resumable` to the connect URL. Nothing else about the connection or its authentication changes.
+1. Connect to `wss://streaming-api.4casters.io/` instead of `wss://streaming-api.4casters.io/price-stream`. Nothing about authentication changes.
 2. Subscribe. Nothing arrives until you do.
 3. Build your book from each `snapshot-subscribed`, then apply `sideUpdate` and `gameUpdate` as they arrive. You do not need a REST call to get the starting state.
 4. Where you used `sideOrders`, use `priceLevels`. A level's `volume` is the sum of what the original feed sent as `sumUntaken` for the orders at that price.

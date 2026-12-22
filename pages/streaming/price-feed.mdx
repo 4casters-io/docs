@@ -1,6 +1,6 @@
 The price feed streams market/orderbook updates as JSON messages over a raw WebSocket connection.
 
-This page describes the original protocol of the price feed, which sends every open order of a side. The same URL also serves the [resumable protocol](/pages/streaming/price-feed-resumable), which sends price levels, answers every subscribe, and lets a client reconnect without losing its place. A connection made as this page shows is always served the original protocol.
+This page describes the original protocol of the price feed, which sends every open order of a side. The same host also serves the [resumable protocol](/pages/streaming/price-feed-resumable) at its root path, which sends price levels, answers every subscribe, and lets a client reconnect without losing its place. A connection made as this page shows is always served the original protocol.
 
 <CodeGroup>
 ```javascript JavaScript
