@@ -288,7 +288,7 @@ The snapshot contains the complete state of the subscription. Replace any data y
 
 ### `sideUpdate`
 
-Emitted when the `priceLevels` on one side of a market you are subscribed to change. Creating, editing, filling, cancelling, or expiring an order can change them. A `sideUpdate` may repeat the price levels you already hold. The payload only includes `priceLevels` from orders the receiving user is allowed to see.
+Emitted when the `priceLevels` on one side of a market you are subscribed to change. Creating, editing, filling, cancelling, or expiring an order can change them. The payload only includes `priceLevels` from orders the receiving user is allowed to see.
 
 `priceLevels` is the full list of price levels you can see on that side of the market at that number, not a delta. Replace what you hold with it. An empty array means nothing is open there.
 
