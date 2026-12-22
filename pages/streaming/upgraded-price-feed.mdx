@@ -186,7 +186,7 @@ The original price feed's `{ "type": "subscribe", ... }` and `{ "type": "subscri
 - League codes and sport tokens are not case-sensitive. `mlb` and `MLB` are equivalent.
 - An update that matches more than one of your subscriptions is delivered once.
 - A `league`, `sport`, or `all` subscription covers games that are open for betting or still have open orders. A `game` subscription covers its game regardless of state.
-- A `scope` command that is not valid or is larger than 2048 bytes is rejected with an `error` message and changes nothing.
+- A command with an unknown `scope`, an empty name, or more than one of `gameID`, `league`, and `sport` is rejected with an `error` message and changes nothing. A `scope` command larger than 2048 bytes is also rejected.
 - A connection can hold up to 5,000 subscriptions and 2,000 pending commands. Over either limit, the connection is closed with code `4009`.
 
 ## Messages
