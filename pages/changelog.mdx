@@ -14,6 +14,11 @@ Conventions:
 
 ---
 
+<Update label="2026-12-23" tags={["Streaming API", "Price Feed"]}>
+  ### Added
+  - **`liveDelayMs` on live games in the Upgraded Price Feed.** While a game is live, its `game` object in `gameUpdate`, `snapshot-subscribed` and `snapshot` carries `liveDelayMs`, the live betting delay on that game in milliseconds. A game that is not live has no such field. See [`gameUpdate`](/pages/streaming/upgraded-price-feed#gameupdate).
+</Update>
+
 <Update label="2026-12-22" tags={["Streaming API", "Price Feed"]}>
   ### Added
   - **Upgraded Price Feed.** Connect to `wss://streaming-api.4casters.io/` and subscribe by game, league, sport, or all markets. Each subscription starts with a snapshot, and price updates carry a resume token for reconnecting. See [Upgraded Price Feed](/pages/streaming/upgraded-price-feed).
