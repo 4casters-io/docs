@@ -415,6 +415,24 @@ Emitted when a game is created or its state changes, for example when its start 
 
 `game` may include a `messageType` field. Known values: `marketOpen`, set when a live game enters the feed. Treat the field as extensible and ignore unknown values.
 
+While a game is live, `game` includes `liveDelayMs`: the live betting delay on that game, in milliseconds. It is how long an order on the game that matches resting liquidity waits before it executes (see [Live delay](/pages/rest/orders/place-order#live-delay)). A game that is not live has no `liveDelayMs` field. If the delay of a live game changes, a `gameUpdate` with the new value is sent. The games in `snapshot-subscribed` and `snapshot` carry the field the same way.
+
+A live game, other fields omitted:
+
+<CodeGroup>
+```json JSON
+{
+  "game": {
+    "id": "625ecb5f269b7ff13619ca7c",
+    "league": "NBA-LIVE",
+    "sport": "basketball",
+    "live": true,
+    "liveDelayMs": 500
+  }
+}
+```
+</CodeGroup>
+
 Pre-match games close at their `start` time. The server does not send a `marketClosed` message at that moment. Each side is updated with a `sideUpdate` as its remaining orders expire or are cancelled.
 
 The game object does not include the price fields `awayMoneylines`, `homeMoneylines`, `awaySpreads`, `homeSpreads`, `over`, and `under`. Prices are delivered in `snapshot-subscribed` and `sideUpdate`. Additional fields may be present on the game and its participants and can be ignored.
