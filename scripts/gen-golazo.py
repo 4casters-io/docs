@@ -52,7 +52,9 @@ def relink(text, lang):
     English page (no translation exists) keeps pointing at the English one, now under /en/."""
     def fix(m):
         return '/' + LANGS[m.group(1) or 'en'][1] + 'pages/'
-    return re.sub(r'(?<=[("\'])/(?:(pt-BR|es)/)?pages/', fix, text)
+    text = re.sub(r'(?<=[("\'])/(?:(pt-BR|es)/)?pages/', fix, text)
+    # full URLs on the docs site itself (the changelog RSS feed)
+    return re.sub(r'(?<=' + re.escape(DOCS) + r')/(?:(pt-BR|es)/)?pages/', fix, text)
 
 
 def block(lang, name):
@@ -179,7 +181,8 @@ def main():
 
     os.makedirs(os.path.join(OUT, 'api-reference'), exist_ok=True)
     spec = open(os.path.join(ROOT, 'api-reference', 'openapi.json'), encoding='utf-8').read()
-    open(os.path.join(OUT, 'api-reference', 'openapi.json'), 'w', encoding='utf-8').write(brand(spec))
+    # one spec serves every language and its links are to English pages, as on docs.4casters.io
+    open(os.path.join(OUT, 'api-reference', 'openapi.json'), 'w', encoding='utf-8').write(relink(brand(spec), 'en'))
 
     docs = {
         '$schema': src_docs['$schema'], 'theme': src_docs['theme'], 'name': 'GOLAZO Docs',

@@ -369,7 +369,7 @@
       "post": {
         "tags": ["Orders"],
         "summary": "Place orders",
-        "description": "Submit one or more orders. Per-order results are returned in `data.createdSessions`, **positionally** with the input `orders` array. Each entry is either a successful `{ matched, unmatched }` result or an `{ error, errorType }` failure.\n\nSee the dedicated [Place order](/pages/rest/orders/place-order) page for examples and the full set of order-type rules (`limit`, `post`, `postArb`, `fillAndKill`, `fillOrKill`).",
+        "description": "Submit one or more orders. Per-order results are returned in `data.createdSessions`, **positionally** with the input `orders` array. Each entry is either a successful `{ matched, unmatched }` result or an `{ error, errorType }` failure.\n\nSee the dedicated [Place order](/en/pages/rest/orders/place-order) page for examples and the full set of order-type rules (`limit`, `post`, `postArb`, `fillAndKill`, `fillOrKill`).",
         "requestBody": {
           "required": true,
           "content": {
