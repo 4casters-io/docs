@@ -1,0 +1,73 @@
+---
+title: 'Introduction'
+description: 'Public REST API for the GOLAZO peer-to-peer betting exchange'
+---
+
+The GOLAZO REST API lets you log in, query games and the orderbook, place / edit / cancel orders, and read your bet history programmatically. It is the same API that powers the GOLAZO web app.
+
+## Base URL
+
+All endpoints in this section are rooted at:
+
+```
+https://api.4casters.io
+```
+
+## Conventions
+
+- **Transport**: HTTPS only.
+- **Encoding**: JSON. Send `Content-Type: application/json` on every request that has a body.
+- **Response envelope**: With a couple of well-marked exceptions (`/affiliate/getAffiliateCommission`, `/exchange/getOddsForAveragePrice`), every successful response is wrapped: `{ "data": <payload> }`.
+- **Identifiers**: Game ids, participant ids, and order ids are MongoDB `ObjectID` strings (24-character hex).
+- **Odds**: All odds are American format (negative for favorites, positive for underdogs) unless noted otherwise.
+- **Time**: All timestamps are ISO 8601 with `Z` (UTC).
+
+## Authentication
+
+Almost every endpoint requires authentication: one credential in the `Authorization` header. For a program, create an [API key](/en/pages/rest/api-keys) on your account page and send that. Otherwise log in once via [POST `/user/login`](/en/pages/rest/authentication) and send the returned token. The [Authentication overview](/en/pages/authentication) compares the two.
+
+## Per-order errors vs HTTP errors
+
+The "place" and "edit" endpoints accept batches and return per-order results. A successful HTTP `200` response can still contain individual order failures inside `data.createdSessions[i]`. See the per-order error shape on each endpoint page.
+
+HTTP-level errors (`4xx`, `5xx`) are returned as `{ "error": "<message>" }`.
+
+## Rate limiting
+
+See [Rate limiting](/en/pages/rate-limiting).
+
+## Timeouts
+
+Requests that take longer than **15 seconds** server-side are aborted and return `503` with body `{ "error": { "message": "Network Error", "code": 503 } }`.
+
+## Retrying failed requests
+
+- **`429`**: wait the `Retry-After` seconds, then resend. See [Rate limiting](/en/pages/rate-limiting).
+- **`5xx` on a `GET`**: retry with backoff. Wait 1 second, double the wait each time, and stop after 5 tries.
+- **`5xx` or a timeout on a place, edit or cancel**: the response does not say whether the request was applied. Check your [open orders](/en/pages/rest/user/get-unmatched-orders) and [matched bets](/en/pages/rest/user/get-matched-bets) before you resend.
+- **Any other `4xx`**: do not retry. The same request fails the same way.
+
+A request that still returns `5xx` after 5 tries is a fault on our side. Stop retrying it and let us know.
+
+## Real-time updates
+
+The REST API pairs with the [WebSocket Streaming API](/en/pages/streaming/introduction) for real-time orderbook ticks and per-account fill / settle events. The same credential, key or token, works for both.
+
+## Endpoint index
+
+<CardGroup cols={2}>
+  <Card title="API keys"       href="/en/pages/rest/api-keys">Create a key for your program and use it everywhere.</Card>
+  <Card title="Log in"         href="/en/pages/rest/authentication">Exchange a password for a 30-day login token.</Card>
+  <Card title="User"           href="/en/pages/rest/user/get-me">Account info, balance, bets, and orders.</Card>
+  <Card title="Orders"         href="/en/pages/rest/orders/place-order">Place, edit, look up, and cancel orders.</Card>
+  <Card title="Markets"        href="/en/pages/rest/markets/get-orderbook">Browse leagues, games, participants, and the orderbook.</Card>
+  <Card title="Affiliate"      href="/en/pages/rest/affiliate/get-affiliate-commission">Affiliate commission.</Card>
+</CardGroup>
+
+## Legacy Postman collection
+
+The previous documentation lived as a Postman collection. It is preserved for reference. These Mintlify docs are now the source of truth — the Postman collection may lag behind for new endpoints, parameters, or response shapes.
+
+<Card title="GOLAZO API — Postman collection" icon="link" href="https://documenter.getpostman.com/view/6710109/U16gNmHG">
+  View the legacy Postman documentation
+</Card>

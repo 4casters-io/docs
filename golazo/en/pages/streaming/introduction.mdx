@@ -1,0 +1,32 @@
+---
+title: 'GOLAZO Streaming API'
+---
+
+The GOLAZO streaming API delivers real-time user and market updates over a raw WebSocket connection.
+
+## Endpoints
+- **User feed**: `wss://streaming-api.4casters.io/v2/user`
+- **Price feed**: `wss://streaming-api.4casters.io/price-stream`
+- **Upgraded price feed**: `wss://streaming-api.4casters.io/`. See [Upgraded Price Feed](/en/pages/streaming/upgraded-price-feed).
+
+The price feed broadcasts all market updates by default. Clients can optionally narrow the stream to specific games, leagues, or sports — see [Subscriptions](/en/pages/streaming/price-feed#subscriptions).
+
+## Auth
+
+Both feeds authenticate with a GOLAZO credential in the `Authorization`
+header on the WebSocket handshake: an [API key](/en/pages/rest/api-keys) (create
+one on your account page; the right choice for a program) or a login token
+from [`POST /user/login`](/en/pages/rest/authentication). The server derives the
+user from the credential — **no username in the URL**. A refused credential
+fails the handshake with a `401` or `403`; see [Authentication](/en/pages/authentication).
+
+### Connect
+
+<CodeGroup>
+```javascript JavaScript
+const WebSocket = require('ws');
+const ws = new WebSocket('wss://streaming-api.4casters.io/v2/user', {
+  headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+});
+```
+</CodeGroup>

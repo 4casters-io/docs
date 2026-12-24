@@ -1,0 +1,106 @@
+---
+title: 'Log in'
+description: 'POST /user/login: exchange a password for a login token'
+openapi: 'POST /user/login'
+---
+
+Every authenticated route takes one credential in the `Authorization` header: an [API key](/en/pages/rest/api-keys), which you create once on your account page, or a **login token**, which this endpoint returns in exchange for your password. If you are writing a program, use a key and skip this page; the [Authentication overview](/en/pages/authentication) compares the two.
+
+A login token is valid for **30 days**, after which it is rotated in place (see [Token rotation](#token-rotation)).
+
+## Log in
+
+`POST /user/login`
+
+<CodeGroup>
+```bash curl
+curl -X POST https://api.4casters.io/user/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "your_username", "password": "your_password"}'
+```
+
+```json JSON body
+{
+  "username": "your_username",
+  "password": "your_password"
+}
+```
+</CodeGroup>
+
+### Request
+
+<ParamField body="username" type="string" required>Account username (or email).</ParamField>
+<ParamField body="password" type="string" required>Account password.</ParamField>
+
+### Response
+
+The token is returned both as `data.user.auth` **and** as a signed `auth` cookie (`Set-Cookie`). For most server-side integrations you'll want to capture `data.user.auth` and discard the cookie.
+
+```json
+{
+  "data": {
+    "user": {
+      "id": "5fe37acbb5a23600123662c1",
+      "username": "your_username",
+      "auth": "5cd551d6...",
+      "type": "p2p",
+      "oddsFormat": "american",
+      "displayBalance": 1250.50,
+      "creditLimit": 500,
+      "liability": -125.00,
+      "commissionCharged": 0.01,
+      "hasMarketMakerAccess": false,
+      "isPro": false,
+      "createdAt": "2020-12-23T17:14:09.000Z"
+    }
+  }
+}
+```
+
+See [`User`](/api-reference/openapi.json) in the OpenAPI schema for every field.
+
+### Error responses
+
+| Status | Meaning |
+| ------ | ------- |
+| `400`  | `username` and `password` are required. |
+| `401`  | Username or password is incorrect. |
+| `403`  | Account banned, locked, closed, or frozen. |
+| `429`  | Login rate-limit exceeded. |
+
+## Authorizing requests
+
+Pass the token from `data.user.auth` on every subsequent request. An API key goes in exactly the same place. Three header / payload formats are accepted, in this order of preference:
+
+<Tabs>
+  <Tab title="Authorization header (recommended)">
+    ```bash
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: Bearer 5cd551d6..."
+    ```
+    The `Bearer ` prefix is optional — passing the bare token also works.
+  </Tab>
+  <Tab title="Cookie">
+    The signed `auth` cookie set by `/user/login` is honored automatically on every endpoint when reused on the same client.
+  </Tab>
+  <Tab title="Body field (POST only)">
+    ```json
+    { "token": "5cd551d6...", "...": "..." }
+    ```
+    Provided as a fallback for clients that can't easily set custom headers (e.g. some webhook senders).
+  </Tab>
+</Tabs>
+
+If no credential is provided, or it is unknown, revoked or expired, the server responds with `401 InvalidCredentials` (an expired API key says `401 ApiKeyExpired`). A credential refused for where the request came from, or for a frozen account, is a `403`; the [API keys page](/en/pages/rest/api-keys#responses) lists every message.
+
+## Token rotation
+
+Authenticated requests with tokens older than 30 days automatically rotate to a new token. When this happens, the new token is returned in the `X-Auth-Token` response header (and as an updated signed `auth` cookie). The old token stops working immediately; the request that triggered the rotation still succeeds, but every later request with the old value returns `401`. Long-lived integrations should watch for this header and persist the new value, or simply log in again on any `401`.
+
+## Logging out
+
+`POST /user/logout` invalidates the token used to make the call. Subsequent requests with that token return `401`; other tokens held for the same account, and API keys, are unaffected. Logout takes a login token; a key is refused here with `403 LoginSessionRequired`.
+
+## Two-factor authentication
+
+Two-factor authentication protects withdrawals, not login. `POST /user/login` never requires a code, regardless of the account's 2FA setting.
