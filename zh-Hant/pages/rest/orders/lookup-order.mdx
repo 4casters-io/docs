@@ -36,7 +36,7 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     </ResponseField>
     <ResponseField name="odds" type="integer">該訂單的美式賠率（相對內部儲存做了符號翻轉）。</ResponseField>
     <ResponseField name="type" type="string">`moneyline`、`spread`、`total` 或 `moneyline1x2`。</ResponseField>
-    <ResponseField name="OU" type="string">`total` 市場上該訂單方向的對面。非大小分盤為 `null`。</ResponseField>
+    <ResponseField name="OU" type="string">`total` 訂單中你的方向：`over` 或 `under`，即下單時的 `side`。非大小分盤為 `null`。</ResponseField>
     <ResponseField name="participant" type="string">你下注的參賽方 ID。`total` 和 `moneyline1x2` 為 `null`。</ResponseField>
     <ResponseField name="participantLongName" type="string">你下注的球隊名稱。對於 `moneyline1x2`，為 `market` 所指結果的名稱：球隊名稱，或 `Draw`。</ResponseField>
     <ResponseField name="market" type="string">**僅 `moneyline1x2`。** 訂單所在的結果：參賽方 ID，或 `draw`。</ResponseField>
