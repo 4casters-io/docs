@@ -8,6 +8,17 @@ Returns every league with active markets on the exchange. Use league codes from 
 
 If the response contains a league name with `LIVE` in it (other than the per-sport live leagues `NFL-LIVE`, `NBA-LIVE`, `NCAAF-LIVE`, `NCAAB-LIVE`), the value `"LIVE"` is appended as an alias for "all in-play games".
 
+## Props and periods
+
+Player props and period markets are leagues of their own, listed here next to the main leagues:
+
+- `<LEAGUE>-PROPS` (`NBA-PROPS`, `NFL-PROPS`, `PREMIER-LEAGUE-PROPS`): player and team props.
+- `1H-<LEAGUE>`, `1Q-<LEAGUE>` (`1H-NBA`, `1Q-NFL`): halves and quarters.
+
+Pass the code to `/exchange/v2/getGames` or `/exchange/v2/getOrderbook` like any league. Each prop is its own game: `eventName` names it (`DYLAN HARPER (ASSISTS)`), `parentGameID` is the match it belongs to, and `mainTotal` is its main line. [Get single orderbook](/pages/rest/markets/get-single-orderbook) on a match also returns its `propGames` and `childGames`.
+
+Place a prop with the prop game's `gameID`. An over/under prop is `type: "total"` with `side` `over` or `under` and `number` = the line. A yes/no prop (`isYesNo: true`, e.g. both teams to score) is `type: "moneyline"` with `side` = the `Yes` or `No` participant id.
+
 ## Request
 
 `GET /exchange/getLeagues`
