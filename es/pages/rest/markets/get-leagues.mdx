@@ -8,6 +8,17 @@ Devuelve cada liga con mercados activos en el intercambio. Usa los códigos de l
 
 Si la respuesta contiene un nombre de liga con `LIVE` (aparte de las ligas en vivo por deporte `NFL-LIVE`, `NBA-LIVE`, `NCAAF-LIVE`, `NCAAB-LIVE`), se agrega el valor `"LIVE"` como alias de "todos los juegos en curso".
 
+## Props y periodos {#props-and-periods}
+
+Los props de jugador y los mercados por periodo son ligas propias, listadas aquí junto a las ligas principales:
+
+- `<LEAGUE>-PROPS` (`NBA-PROPS`, `NFL-PROPS`, `PREMIER-LEAGUE-PROPS`): props de jugador y de equipo.
+- `1H-<LEAGUE>`, `1Q-<LEAGUE>` (`1H-NBA`, `1Q-NFL`): mitades y cuartos.
+
+Pasa el código a `/exchange/v2/getGames` o `/exchange/v2/getOrderbook` como cualquier liga. Cada prop es su propio juego: `eventName` lo nombra (`DYLAN HARPER (ASSISTS)`), `parentGameID` es el partido al que pertenece y `mainTotal` es su línea principal. `/exchange/getSingleOrderbook` sobre un partido también devuelve sus `propGames` y `childGames`.
+
+Coloca un prop con el `gameID` del juego del prop. Un prop over/under es `type: "total"` con `side` `over` o `under` y `number` = la línea. Un prop sí/no (`isYesNo: true`, p. ej. ambos equipos anotan) es `type: "moneyline"` con `side` = el id del participante `Yes` o `No`.
+
 ## Solicitud {#request}
 
 `GET /exchange/getLeagues`

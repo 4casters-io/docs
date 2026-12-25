@@ -36,7 +36,7 @@ curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
     </ResponseField>
     <ResponseField name="odds" type="integer">Cuotas americanas de esta orden (signo invertido respecto al almacenamiento interno).</ResponseField>
     <ResponseField name="type" type="string">`moneyline`, `spread`, `total` o `moneyline1x2`.</ResponseField>
-    <ResponseField name="OU" type="string">Opuesto del lado de la orden en mercados `total`. `null` si no es total.</ResponseField>
+    <ResponseField name="OU" type="string">Tu lado en una orden `total`: `over` o `under`, el mismo `side` con el que la colocaste. `null` si no es total.</ResponseField>
     <ResponseField name="participant" type="string">Id del participante al que apostaste. `null` en `total` y `moneyline1x2`.</ResponseField>
     <ResponseField name="participantLongName" type="string">Nombre del equipo al que apostaste. En `moneyline1x2`, el nombre del resultado indicado en `market`: el equipo, o `Draw`.</ResponseField>
     <ResponseField name="market" type="string">**Solo `moneyline1x2`.** El resultado sobre el que está la orden: un id de participante, o `draw`.</ResponseField>

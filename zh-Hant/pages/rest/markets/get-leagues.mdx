@@ -8,6 +8,17 @@ openapi: 'GET /exchange/getLeagues'
 
 如果回應中的聯賽名稱包含 `LIVE`（除按運動項目劃分的滾球聯賽 `NFL-LIVE`、`NBA-LIVE`、`NCAAF-LIVE`、`NCAAB-LIVE` 外），會追加值 `"LIVE"` 作為「全部進行中賽事」的別名。
 
+## 球員盤與分段盤 {#props-and-periods}
+
+球員盤和分段盤是獨立的聯賽代碼，與主聯賽一起在此列出：
+
+- `<LEAGUE>-PROPS`（`NBA-PROPS`、`NFL-PROPS`、`PREMIER-LEAGUE-PROPS`）：球員盤和球隊盤。
+- `1H-<LEAGUE>`、`1Q-<LEAGUE>`（`1H-NBA`、`1Q-NFL`）：半場和單節。
+
+像普通聯賽一樣把代碼傳給 `/exchange/v2/getGames` 或 `/exchange/v2/getOrderbook`。每個盤口是一場獨立的比賽：`eventName` 是名稱（`DYLAN HARPER (ASSISTS)`），`parentGameID` 是所屬比賽，`mainTotal` 是主盤口線。對一場比賽調用 `/exchange/getSingleOrderbook` 也會返回它的 `propGames` 和 `childGames`。
+
+下單時使用該盤口比賽的 `gameID`。大小盤為 `type: "total"`，`side` 為 `over` 或 `under`，`number` 為盤口線。是/否盤（`isYesNo: true`，例如雙方都進球）為 `type: "moneyline"`，`side` 為 `Yes` 或 `No` 參與方的 id。
+
 ## 請求 {#request}
 
 `GET /exchange/getLeagues`
