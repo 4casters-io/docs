@@ -294,6 +294,18 @@ Emitted when an order that is created, edited, filled, or cancelled changes the 
 
 Each `priceLevels` entry aggregates the open orders at the same `odds`, and entries are ordered from highest odds to lowest. `volume` is the total untaken amount at those odds. Individual orders and order IDs are not included.
 
+`postArbVolume` is the part of a level's `volume` that comes from [`postArb`](/pages/rest/orders/place-order#postarb) orders. It is only present on a level that has at least one `postArb` order you can see. `volume` is always the whole level, `postArb` orders included, so the volume that is not `postArb` is `volume` minus `postArbVolume`. Each is rounded on its own, so the difference can be off by one cent.
+
+```json
+"priceLevels": [
+  { "odds": 112, "volume": 400.00, "postArbVolume": 400.00 },
+  { "odds": 110, "volume": 900.00, "postArbVolume": 400.00 },
+  { "odds": 105, "volume": 100.00 }
+]
+```
+
+To find the top of book without `postArb` orders, take the first level where `volume` is greater than `postArbVolume`, or that has no `postArbVolume`. In this example it is `110`, with `500.00` on offer.
+
 `gameID`, `type`, `participantID`, `OU`, `total`, and `spread` identify the orderbook side and are nested in `side`. `sport`, `league`, and `live` are available on the game.
 
 <CodeGroup>
