@@ -1,0 +1,57 @@
+---
+title: 'GOLAZO API'
+description: 'Programmatic access to the GOLAZO peer-to-peer betting exchange'
+---
+
+This section is for developers. For how the site works (betting, fees, deposits and affiliates), see the [Guide](/en/pages/guide/overview).
+
+GOLAZO exposes three APIs that share the same credentials and the same underlying account / orderbook / settlement engine. Pick the one that matches what you're building, or mix-and-match — most integrations use REST for setup + history and a WebSocket for live trading.
+
+## Choose your API
+
+<CardGroup cols={3}>
+  <Card title="REST API" icon="globe" href="/en/pages/rest/introduction">
+    Request / response over HTTPS. Use for login, account state, history, market lookups, and batch place / edit / cancel.
+  </Card>
+  <Card title="Orders WebSocket" icon="bolt" href="/en/pages/websocket/introduction">
+    Persistent low-latency channel for placing and cancelling orders. Use when you care about round-trip latency.
+  </Card>
+  <Card title="Streaming WebSocket" icon="signal-stream" href="/en/pages/streaming/introduction">
+    Push feeds for orderbook ticks and per-account fills / settles. Use to keep state in sync without polling.
+  </Card>
+</CardGroup>
+
+## When to use which
+
+| Surface | Best for | Avoid for |
+| --- | --- | --- |
+| **REST** (`https://api.4casters.io`) | Login, account info, bet history, lookups, market browse, batch place / edit / cancel, anything you'd run from a script or backend job. | Tight inner loops where round-trip latency matters. |
+| **Orders WebSocket** (`wss://orders-api.4casters.io/orders/ws`) | Live trading: low-latency place + cancel with a persistent session and `requestID` correlation. | Reading state — it's a write/command channel, not a query API. |
+| **Streaming WebSocket** (`wss://streaming-api.4casters.io/...`) | Real-time orderbook ticks (price feed) and per-account fill / settle events (user feed). | One-shot reads — use REST instead of opening a stream. |
+
+## Authentication
+
+All three APIs take one credential in the `Authorization` header (REST requests and WebSocket handshakes alike). There are two kinds:
+
+- An **[API key](/en/pages/rest/api-keys)**, created once on your account page. For programs: no login step, no rotation, optional IP ranges (IPv4 or IPv6) and expiry, revocable on its own.
+- A **login token**, from [`POST /user/login`](/en/pages/rest/authentication) with your username and password. What the website uses; valid 30 days, then rotated in place.
+
+If you are reading these docs to write code, use a key. [Authentication](/en/pages/authentication) compares the two and covers token lifetime, errors and credential hygiene.
+
+## Conventions
+
+- **Transport**: HTTPS / WSS only.
+- **Encoding**: JSON everywhere.
+- **Response envelope (REST)**: `{ "data": <payload> }` on success; `{ "error": "<message>" }` on HTTP errors.
+- **Identifiers**: Game ids, participant ids, and order ids are MongoDB `ObjectID` strings (24-char hex).
+- **Odds**: American format (negative for favorites, positive for underdogs) unless noted.
+- **Time**: ISO 8601 with `Z` (UTC).
+
+## A typical integration
+
+Most non-trivial clients combine all three:
+
+1. **REST** — with your API key, call `GET /user/getMe` and `GET /games/v2/leagues` to bootstrap state.
+2. **Streaming WebSocket** — open the price feed for the markets you care about and the user feed to react to your own fills / settles.
+3. **Orders WebSocket** — open a persistent connection and place / cancel orders with low latency, correlating responses by `requestID`.
+4. **REST** — fall back to `POST /myBets/getMatchedBets`, `/myBets/getOrdersForGame`, etc. for history and reconciliation.

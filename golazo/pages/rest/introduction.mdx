@@ -1,0 +1,72 @@
+---
+title: 'Introdução'
+description: 'API REST pública da exchange de apostas peer-to-peer da GOLAZO'
+---
+
+A API REST da GOLAZO permite que você faça login, consulte eventos e o livro de ordens, envie / edite / cancele ordens e leia seu histórico de apostas de forma programática. É a mesma API que move a aplicação web da GOLAZO.
+
+## URL base {#base-url}
+
+Todos os endpoints desta seção têm como raiz:
+
+```
+https://api.4casters.io
+```
+
+## Convenções {#conventions}
+
+- **Transporte**: somente HTTPS.
+- **Codificação**: JSON. Envie `Content-Type: application/json` em cada requisição que tenha corpo.
+- **Envelope de resposta**: Com algumas exceções bem marcadas (`/affiliate/getAffiliateCommission`, `/exchange/getOddsForAveragePrice`), cada resposta bem-sucedida vem envelopada: `{ "data": <payload> }`.
+- **Identificadores**: os ids de evento, de participante e de ordem são strings `ObjectID` do MongoDB (hex de 24 caracteres).
+- **Odds**: todas as odds estão em formato americano (negativas para favoritos, positivas para azarões) salvo indicação em contrário.
+- **Tempo**: todas as marcas de tempo são ISO 8601 com `Z` (UTC).
+
+## Autenticação {#authentication}
+
+Quase todos os endpoints exigem autenticação. Faça login uma vez com [POST `/user/login`](/pages/rest/authentication) e depois envie o token de autenticação retornado em cada requisição: consulte [Autenticação](/pages/rest/authentication) para mais detalhes.
+
+## Erros por ordem frente a erros HTTP {#per-order-errors-vs-http-errors}
+
+Os endpoints de "enviar" e "editar" aceitam lotes e retornam resultados por ordem. Uma resposta HTTP `200` bem-sucedida pode conter falhas individuais de ordens dentro de `data.createdSessions[i]`. Consulte a forma do erro por ordem na página de cada endpoint.
+
+Os erros no nível HTTP (`4xx`, `5xx`) são retornados como `{ "error": "<message>" }`.
+
+## Limitação de taxa {#rate-limiting}
+
+Consulte [Limitação de taxa](/pages/rate-limiting).
+
+## Tempos limite {#timeouts}
+
+As requisições que levam mais de **15 segundos** no servidor são abortadas e retornam `503` com o corpo `{ "error": { "message": "Network Error", "code": 503 } }`.
+
+## Repetir requisições que falharam {#retrying-failed-requests}
+
+- **`429`**: aguarde os segundos de `Retry-After` e reenvie. Consulte [Limitação de taxa](/pages/rate-limiting).
+- **`5xx` em um `GET`**: tente novamente com espera crescente. Aguarde 1 segundo, dobre a espera a cada vez e pare após 5 tentativas.
+- **`5xx` ou um tempo limite ao enviar, editar ou cancelar**: a resposta não diz se a requisição foi aplicada. Confira suas [ordens abertas](/pages/rest/user/get-unmatched-orders) e suas [apostas casadas](/pages/rest/user/get-matched-bets) antes de reenviar.
+- **Qualquer outro `4xx`**: não tente novamente. A mesma requisição falha da mesma forma.
+
+Uma requisição que continua retornando `5xx` após 5 tentativas é uma falha do nosso lado. Pare de repeti-la e avise-nos.
+
+## Atualizações em tempo real {#real-time-updates}
+
+A API REST é complementada pela [API de streaming WebSocket](/pages/streaming/introduction) para ticks do livro de ordens em tempo real e eventos de casamento / liquidação por conta. O token de autenticação que `/user/login` retorna serve para ambas.
+
+## Índice de endpoints {#endpoint-index}
+
+<CardGroup cols={2}>
+  <Card title="Autenticação" href="/pages/rest/authentication">Faça login e obtenha um token de autenticação.</Card>
+  <Card title="Usuário"           href="/pages/rest/user/get-me">Informações de conta, saldo, apostas e ordens.</Card>
+  <Card title="Ordens"         href="/pages/rest/orders/place-order">Envie, edite, consulte e cancele ordens.</Card>
+  <Card title="Mercados"        href="/pages/rest/markets/get-orderbook">Explore ligas, eventos, participantes e o livro de ordens.</Card>
+  <Card title="Afiliados"      href="/pages/rest/affiliate/get-affiliate-commission">Comissão de afiliado.</Card>
+</CardGroup>
+
+## Coleção legada do Postman {#legacy-postman-collection}
+
+A documentação anterior vivia como uma coleção do Postman. Ela é mantida como referência. Estas docs do Mintlify são agora a fonte da verdade: a coleção do Postman pode ficar desatualizada em endpoints, parâmetros ou formas de resposta novos.
+
+<Card title="GOLAZO API — coleção do Postman" icon="link" href="https://documenter.getpostman.com/view/6710109/U16gNmHG">
+  Ver a documentação legada do Postman
+</Card>

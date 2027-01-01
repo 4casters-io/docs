@@ -1,0 +1,106 @@
+---
+title: 'Iniciar sesión'
+description: 'POST /user/login: cambia una contraseña por un token de inicio de sesión'
+openapi: 'POST /user/login'
+---
+
+Todas las rutas autenticadas aceptan una credencial en el encabezado `Authorization`: una [clave de API](/es/pages/rest/api-keys), que creas una vez en la página de tu cuenta, o un **token de inicio de sesión**, que este endpoint devuelve a cambio de tu contraseña. Si estás escribiendo un programa, usa una clave y sáltate esta página; la [descripción general de autenticación](/es/pages/authentication) compara ambas.
+
+Un token de inicio de sesión es válido durante **30 días**; después se rota en el lugar (consulta [Rotación de tokens](#token-rotation)).
+
+## Iniciar sesión {#log-in}
+
+`POST /user/login`
+
+<CodeGroup>
+```bash curl
+curl -X POST https://api.4casters.io/user/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "your_username", "password": "your_password"}'
+```
+
+```json JSON body
+{
+  "username": "your_username",
+  "password": "your_password"
+}
+```
+</CodeGroup>
+
+### Solicitud {#request}
+
+<ParamField body="username" type="string" required>Nombre de usuario de la cuenta (o email).</ParamField>
+<ParamField body="password" type="string" required>Contraseña de la cuenta.</ParamField>
+
+### Respuesta {#response}
+
+El token se devuelve tanto en `data.user.auth` **como** en una cookie `auth` firmada (`Set-Cookie`). En la mayoría de las integraciones de servidor querrás capturar `data.user.auth` y descartar la cookie.
+
+```json
+{
+  "data": {
+    "user": {
+      "id": "5fe37acbb5a23600123662c1",
+      "username": "your_username",
+      "auth": "5cd551d6...",
+      "type": "p2p",
+      "oddsFormat": "american",
+      "displayBalance": 1250.50,
+      "creditLimit": 500,
+      "liability": -125.00,
+      "commissionCharged": 0.01,
+      "hasMarketMakerAccess": false,
+      "isPro": false,
+      "createdAt": "2020-12-23T17:14:09.000Z"
+    }
+  }
+}
+```
+
+Consulta [`User`](/api-reference/openapi.json) en el esquema OpenAPI para todos los campos.
+
+### Respuestas de error {#error-responses}
+
+| Estado | Significado |
+| ------ | ------- |
+| `400`  | `username` y `password` son obligatorios. |
+| `401`  | El nombre de usuario o la contraseña es incorrecto. |
+| `403`  | Cuenta baneada, bloqueada, cerrada o congelada. |
+| `429`  | Se superó el límite de tasa de inicio de sesión. |
+
+## Autorizar solicitudes {#authorizing-requests}
+
+Pasa el token de `data.user.auth` en cada solicitud posterior. Una clave de API va exactamente en el mismo sitio. Se aceptan tres formatos de encabezado / payload, en este orden de preferencia:
+
+<Tabs>
+  <Tab title="Encabezado Authorization (recomendado)">
+    ```bash
+    curl https://api.4casters.io/user/getMe \
+      -H "Authorization: Bearer 5cd551d6..."
+    ```
+    El prefijo `Bearer ` es opcional: también puedes enviar el token sin prefijo.
+  </Tab>
+  <Tab title="Cookie">
+    La cookie `auth` firmada que establece `/user/login` se honra automáticamente en cada endpoint cuando se reutiliza en el mismo cliente.
+  </Tab>
+  <Tab title="Campo del cuerpo (solo POST)">
+    ```json
+    { "token": "5cd551d6...", "...": "..." }
+    ```
+    Se ofrece como respaldo para clientes que no pueden establecer encabezados personalizados con facilidad (p. ej. algunos emisores de webhooks).
+  </Tab>
+</Tabs>
+
+Si no se proporciona credencial, o es desconocida, está revocada o caducada, el servidor responde con `401 InvalidCredentials` (una clave de API caducada dice `401 ApiKeyExpired`). Una credencial rechazada por el origen de la solicitud, o por una cuenta congelada, es un `403`; la [página de claves de API](/es/pages/rest/api-keys#responses) lista todos los mensajes.
+
+## Rotación de token {#token-rotation}
+
+Las solicitudes autenticadas con tokens de más de 30 días rotan automáticamente a un token nuevo. Cuando ocurre, el token nuevo se devuelve en el encabezado de respuesta `X-Auth-Token` (y como cookie `auth` firmada actualizada). El token antiguo deja de funcionar de inmediato; la solicitud que provocó la rotación sigue teniendo éxito, pero cada solicitud posterior con el valor antiguo devuelve `401`. Las integraciones de larga duración deben vigilar este encabezado y persistir el valor nuevo, o simplemente volver a iniciar sesión ante cualquier `401`.
+
+## Cerrar sesión {#logging-out}
+
+`POST /user/logout` invalida el token usado para hacer la llamada. Las solicitudes posteriores con ese token devuelven `401`; los demás tokens de la misma cuenta, y las claves de API, no se ven afectados. Cerrar sesión requiere un token de inicio de sesión; una clave se rechaza aquí con `403 LoginSessionRequired`.
+
+## Autenticación de dos factores {#two-factor-authentication}
+
+La autenticación de dos factores protege los retiros, no el inicio de sesión. `POST /user/login` nunca requiere un código, sea cual sea la configuración de 2FA de la cuenta.

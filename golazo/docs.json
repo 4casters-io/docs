@@ -1,0 +1,477 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "GOLAZO Docs",
+  "colors": {
+    "primary": "#1B7F5C",
+    "light": "#4FD1A1",
+    "dark": "#0B4A3A"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "pt-BR",
+        "default": true,
+        "tabs": [
+          {
+            "tab": "Guia",
+            "groups": [
+              {
+                "group": "Primeiros passos",
+                "pages": [
+                  "pages/guide/overview",
+                  "pages/guide/sign-up",
+                  "pages/guide/deposits-and-withdrawals",
+                  "pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "Como funciona",
+                "pages": [
+                  "pages/guide/order-book",
+                  "pages/guide/balance",
+                  "pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "pages/guide/take-a-bet",
+                  "pages/guide/make-an-offer",
+                  "pages/guide/live-betting",
+                  "pages/fees",
+                  "pages/guide/my-bets",
+                  "pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programas",
+                "pages": [
+                  "pages/offer-rebates",
+                  "pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Ajuda",
+                "pages": [
+                  "pages/guide/faq",
+                  "pages/guide/troubleshooting",
+                  "pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Visão geral",
+                "pages": [
+                  "pages/introduction",
+                  "pages/authentication",
+                  "pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "pages/streaming/introduction",
+                  "pages/streaming/user-feed",
+                  "pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "WebSocket de ordens",
+                "pages": [
+                  "pages/websocket/introduction",
+                  "pages/websocket/heartbeat",
+                  "pages/websocket/place-order",
+                  "pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "API REST",
+                "pages": [
+                  "pages/rest/introduction",
+                  "pages/rest/authentication",
+                  {
+                    "group": "Usuário",
+                    "pages": [
+                      "pages/rest/user/get-me",
+                      "pages/rest/user/get-matched-bets",
+                      "pages/rest/user/get-unmatched-orders",
+                      "pages/rest/user/get-orders-for-game",
+                      "pages/rest/user/get-graded",
+                      "pages/rest/user/get-graded-since",
+                      "pages/rest/user/get-graded-wagers",
+                      "pages/rest/user/get-bet-by-id",
+                      "pages/rest/user/get-bet-by-wager-request-id",
+                      "pages/rest/user/get-bet-by-user-reference",
+                      "pages/rest/user/orders-heartbeat",
+                      "pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Ordens",
+                    "pages": [
+                      "pages/rest/orders/place-order",
+                      "pages/rest/orders/edit-order",
+                      "pages/rest/orders/lookup-order",
+                      "pages/rest/orders/cancel-order",
+                      "pages/rest/orders/cancel-multiple",
+                      "pages/rest/orders/cancel-by-reference",
+                      "pages/rest/orders/cancel-all-for-game",
+                      "pages/rest/orders/cancel-all-for-league",
+                      "pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Mercados",
+                    "pages": [
+                      "pages/rest/markets/get-leagues",
+                      "pages/rest/markets/get-participants",
+                      "pages/rest/markets/get-games",
+                      "pages/rest/markets/get-orderbook",
+                      "pages/rest/markets/get-single-orderbook",
+                      "pages/rest/markets/get-average-price",
+                      "pages/rest/markets/get-matched-volume",
+                      "pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Afiliados",
+                    "pages": [
+                      "pages/rest/affiliate/get-affiliate-commission",
+                      "pages/rest/affiliate/deep-links"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Registro de alterações",
+            "pages": [
+              "pages/changelog"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "es",
+        "tabs": [
+          {
+            "tab": "Guía",
+            "groups": [
+              {
+                "group": "Primeros pasos",
+                "pages": [
+                  "es/pages/guide/overview",
+                  "es/pages/guide/sign-up",
+                  "es/pages/guide/deposits-and-withdrawals",
+                  "es/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "Cómo funciona",
+                "pages": [
+                  "es/pages/guide/order-book",
+                  "es/pages/guide/balance",
+                  "es/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Apostar",
+                "pages": [
+                  "es/pages/guide/take-a-bet",
+                  "es/pages/guide/make-an-offer",
+                  "es/pages/guide/live-betting",
+                  "es/pages/fees",
+                  "es/pages/guide/my-bets",
+                  "es/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programas",
+                "pages": [
+                  "es/pages/offer-rebates",
+                  "es/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Ayuda",
+                "pages": [
+                  "es/pages/guide/faq",
+                  "es/pages/guide/troubleshooting",
+                  "es/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Resumen",
+                "pages": [
+                  "es/pages/introduction",
+                  "es/pages/authentication",
+                  "es/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "es/pages/streaming/introduction",
+                  "es/pages/streaming/user-feed",
+                  "es/pages/streaming/price-feed"
+                ]
+              },
+              {
+                "group": "WebSocket de órdenes",
+                "pages": [
+                  "es/pages/websocket/introduction",
+                  "es/pages/websocket/heartbeat",
+                  "es/pages/websocket/place-order",
+                  "es/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "API REST",
+                "pages": [
+                  "es/pages/rest/introduction",
+                  "es/pages/rest/authentication",
+                  "es/pages/rest/api-keys",
+                  {
+                    "group": "Usuario",
+                    "pages": [
+                      "es/pages/rest/user/get-me",
+                      "es/pages/rest/user/get-matched-bets",
+                      "es/pages/rest/user/get-unmatched-orders",
+                      "es/pages/rest/user/get-orders-for-game",
+                      "es/pages/rest/user/get-graded",
+                      "es/pages/rest/user/get-graded-since",
+                      "es/pages/rest/user/get-graded-wagers",
+                      "es/pages/rest/user/get-bet-by-id",
+                      "es/pages/rest/user/get-bet-by-wager-request-id",
+                      "es/pages/rest/user/get-bet-by-user-reference",
+                      "es/pages/rest/user/orders-heartbeat",
+                      "es/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Órdenes",
+                    "pages": [
+                      "es/pages/rest/orders/place-order",
+                      "es/pages/rest/orders/edit-order",
+                      "es/pages/rest/orders/lookup-order",
+                      "es/pages/rest/orders/cancel-order",
+                      "es/pages/rest/orders/cancel-multiple",
+                      "es/pages/rest/orders/cancel-by-reference",
+                      "es/pages/rest/orders/cancel-all-for-game",
+                      "es/pages/rest/orders/cancel-all-for-league",
+                      "es/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Mercados",
+                    "pages": [
+                      "es/pages/rest/markets/get-leagues",
+                      "es/pages/rest/markets/get-participants",
+                      "es/pages/rest/markets/get-games",
+                      "es/pages/rest/markets/get-orderbook",
+                      "es/pages/rest/markets/get-single-orderbook",
+                      "es/pages/rest/markets/get-average-price",
+                      "es/pages/rest/markets/get-matched-volume",
+                      "es/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Afiliados",
+                    "pages": [
+                      "es/pages/rest/affiliate/get-affiliate-commission",
+                      "es/pages/rest/affiliate/deep-links"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Registro de cambios",
+            "pages": [
+              "es/pages/changelog"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "en",
+        "tabs": [
+          {
+            "tab": "Guide",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "en/pages/guide/overview",
+                  "en/pages/guide/sign-up",
+                  "en/pages/guide/deposits-and-withdrawals",
+                  "en/pages/guide/kyc"
+                ]
+              },
+              {
+                "group": "How it works",
+                "pages": [
+                  "en/pages/guide/order-book",
+                  "en/pages/guide/balance",
+                  "en/pages/guide/settlement"
+                ]
+              },
+              {
+                "group": "Betting",
+                "pages": [
+                  "en/pages/guide/take-a-bet",
+                  "en/pages/guide/make-an-offer",
+                  "en/pages/guide/live-betting",
+                  "en/pages/fees",
+                  "en/pages/guide/my-bets",
+                  "en/pages/guide/settings"
+                ]
+              },
+              {
+                "group": "Programs",
+                "pages": [
+                  "en/pages/offer-rebates",
+                  "en/pages/guide/invite-friends"
+                ]
+              },
+              {
+                "group": "Help",
+                "pages": [
+                  "en/pages/guide/faq",
+                  "en/pages/guide/troubleshooting",
+                  "en/pages/guide/help"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API",
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "en/pages/introduction",
+                  "en/pages/authentication",
+                  "en/pages/rate-limiting"
+                ]
+              },
+              {
+                "group": "Streaming WebSocket",
+                "pages": [
+                  "en/pages/streaming/introduction",
+                  "en/pages/streaming/user-feed",
+                  "en/pages/streaming/price-feed",
+                  "en/pages/streaming/upgraded-price-feed"
+                ]
+              },
+              {
+                "group": "Orders WebSocket",
+                "pages": [
+                  "en/pages/websocket/introduction",
+                  "en/pages/websocket/heartbeat",
+                  "en/pages/websocket/place-order",
+                  "en/pages/websocket/cancel-orders"
+                ]
+              },
+              {
+                "group": "REST API",
+                "pages": [
+                  "en/pages/rest/introduction",
+                  "en/pages/rest/authentication",
+                  "en/pages/rest/api-keys",
+                  {
+                    "group": "User",
+                    "pages": [
+                      "en/pages/rest/user/get-me",
+                      "en/pages/rest/user/get-matched-bets",
+                      "en/pages/rest/user/get-unmatched-orders",
+                      "en/pages/rest/user/get-orders-for-game",
+                      "en/pages/rest/user/get-graded",
+                      "en/pages/rest/user/get-graded-since",
+                      "en/pages/rest/user/get-graded-wagers",
+                      "en/pages/rest/user/get-rebates",
+                      "en/pages/rest/user/get-bet-by-id",
+                      "en/pages/rest/user/get-bet-by-wager-request-id",
+                      "en/pages/rest/user/get-bet-by-user-reference",
+                      "en/pages/rest/user/orders-heartbeat",
+                      "en/pages/rest/user/get-game-liability"
+                    ]
+                  },
+                  {
+                    "group": "Orders",
+                    "pages": [
+                      "en/pages/rest/orders/place-order",
+                      "en/pages/rest/orders/edit-order",
+                      "en/pages/rest/orders/lookup-order",
+                      "en/pages/rest/orders/cancel-order",
+                      "en/pages/rest/orders/cancel-multiple",
+                      "en/pages/rest/orders/cancel-by-reference",
+                      "en/pages/rest/orders/cancel-all-for-game",
+                      "en/pages/rest/orders/cancel-all-for-league",
+                      "en/pages/rest/orders/cancel-all-orders"
+                    ]
+                  },
+                  {
+                    "group": "Markets",
+                    "pages": [
+                      "en/pages/rest/markets/get-leagues",
+                      "en/pages/rest/markets/get-participants",
+                      "en/pages/rest/markets/get-games",
+                      "en/pages/rest/markets/get-orderbook",
+                      "en/pages/rest/markets/get-single-orderbook",
+                      "en/pages/rest/markets/get-average-price",
+                      "en/pages/rest/markets/get-matched-volume",
+                      "en/pages/rest/markets/get-orderbook-v1"
+                    ]
+                  },
+                  {
+                    "group": "Affiliate",
+                    "pages": [
+                      "en/pages/rest/affiliate/get-affiliate-commission",
+                      "en/pages/rest/affiliate/deep-links"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Changelog",
+            "pages": [
+              "en/pages/changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/golazoexchange"
+    }
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "golazo44.com",
+      "href": "https://golazo44.com"
+    }
+  }
+}

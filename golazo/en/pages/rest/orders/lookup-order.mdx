@@ -1,0 +1,57 @@
+---
+title: 'Look up an order'
+description: 'Get the current state of one of your orders'
+openapi: 'GET /session/lookupOrder'
+---
+
+Get the current state of one of the caller's orders. Returns the order with `matchedRisk` / `unmatchedRisk` accounting and a denormalized snapshot of the underlying game.
+
+<Note>
+  One call reads one order. To follow many orders, read all your open orders at once with [`/user/getUnmatched`](/en/pages/rest/user/get-unmatched-orders), or subscribe to the [user feed](/en/pages/streaming/user-feed) for orders, fills and cancels as they happen.
+</Note>
+
+## Request
+
+`GET /session/lookupOrder`
+
+<ParamField query="orderID" type="string" required>
+  A GOLAZO order id. Get one from `data.unmatched.orderID` of `/session/v3/place` or `id` from `/user/getUnmatched`.
+</ParamField>
+
+<CodeGroup>
+```bash curl
+curl "https://api.4casters.io/session/lookupOrder?orderID=ORDER_ID" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="data.order" type="object">
+  <Expandable title="order">
+    <ResponseField name="id" type="string" />
+    <ResponseField name="cancelled" type="boolean" />
+    <ResponseField name="isTheBestOffer" type="boolean">
+      `true` when there is no competing offer on the other side at better odds than this order.
+    </ResponseField>
+    <ResponseField name="odds" type="integer">American odds of this order (sign-flipped from internal storage).</ResponseField>
+    <ResponseField name="type" type="string">`moneyline`, `spread`, `total`, or `moneyline1x2`.</ResponseField>
+    <ResponseField name="OU" type="string">Opposite of the order's side for `total` markets. `null` for non-total.</ResponseField>
+    <ResponseField name="participant" type="string">Participant id you bet on. `null` for `total` and `moneyline1x2`.</ResponseField>
+    <ResponseField name="participantLongName" type="string">Name of the team you bet on. For `moneyline1x2`, the name of the outcome in `market`: the team, or `Draw`.</ResponseField>
+    <ResponseField name="market" type="string">**`moneyline1x2` only.** The outcome the order is on: a participant id, or `draw`.</ResponseField>
+    <ResponseField name="side" type="string">**`moneyline1x2` only.** Your side of that outcome: `yes` or `no`.</ResponseField>
+    <ResponseField name="spread" type="number" />
+    <ResponseField name="total" type="number" />
+    <ResponseField name="matchedRisk" type="string">Risk that has already been matched (string-formatted, 2 decimals).</ResponseField>
+    <ResponseField name="unmatchedRisk" type="string">Remaining risk still resting on the book.</ResponseField>
+    <Snippet file="types/game-summary.mdx" />
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+| Status | Meaning |
+| ------ | ------- |
+| `403`  | Not your order. |
+| `404`  | Invalid order id. |

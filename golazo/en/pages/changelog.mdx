@@ -1,0 +1,90 @@
+---
+title: 'Changelog'
+description: 'Notable, client-observable changes to the GOLAZO APIs.'
+---
+
+This changelog records changes to the GOLAZO public APIs that are visible to integrators. Internal refactors, performance fixes that do not change behavior, and infrastructure changes are intentionally omitted.
+
+Conventions:
+
+- Newest entries first. Dates are ISO `YYYY-MM-DD`.
+- Each entry is tagged with the affected API surface.
+- Changes are grouped under `Added`, `Changed`, `Fixed`, `Deprecated`, or `Removed` (sections that don't apply are omitted).
+- Breaking changes are tagged `Breaking`.
+
+---
+
+<Update label="2026-12-23" tags={["Streaming API", "Price Feed"]}>
+  ### Added
+  - **`liveDelayMs` on live games in the Upgraded Price Feed.** While a game is live, its `game` object in `gameUpdate`, `snapshot-subscribed` and `snapshot` carries `liveDelayMs`, the live betting delay on that game in milliseconds. A game that is not live has no such field. See [`gameUpdate`](/en/pages/streaming/upgraded-price-feed#gameupdate).
+</Update>
+
+<Update label="2026-12-22" tags={["Streaming API", "Price Feed"]}>
+  ### Added
+  - **Upgraded Price Feed.** Connect to `wss://streaming-api.4casters.io/` and subscribe by game, league, sport, or all markets. Each subscription starts with a snapshot, and price updates carry a resume token for reconnecting. See [Upgraded Price Feed](/en/pages/streaming/upgraded-price-feed).
+</Update>
+
+<Update label="2026-12-20" tags={["REST API", "Orders API"]}>
+  ### Changed
+  - **`postArb` band is now 2%, was 1%.** A `postArb` order is rejected only when the order it would match is more than 2% better than your price. The rejection reason now reads `price difference greater than 2%`. See [Order types](/en/pages/rest/orders/place-order#postarb).
+</Update>
+
+<Update label="2026-12-12" tags={["REST API", "Orders API"]}>
+  ### Changed
+  - **Advanced order limit is now 400 burst, 40 / second.** Apply from your account, under API Keys. Accounts already on higher limits keep them. See [Rate limiting](/en/pages/rate-limiting).
+</Update>
+
+<Update label="2026-11-25" tags={["REST API"]}>
+  ### Added
+  - **Maker rebate.** 0.1% on each matched offer, on fills matched before 2027-01-01 05:00 UTC, credited when the game is graded. See [Fees](/en/pages/fees#maker-rebate).
+  - **`GET /user/getRebates`.** Your rebate totals and one row per rebate credit. See [Get rebates](/en/pages/rest/user/get-rebates).
+</Update>
+
+<Update label="2026-11-21" tags={["REST API"]}>
+  ### Changed
+  - **Per-IP REST limit raised.** 1,000 / 10 seconds is now 1,500 / 10 seconds, and 30,000 / 10 minutes is now 100,000 / 10 minutes. Block lengths are unchanged. See [Rate limiting](/en/pages/rate-limiting#per-ip-rest).
+</Update>
+
+<Update label="2026-10-26" tags={["REST API", "Orders API"]}>
+  ### Added
+  - **Per-account order limits.** Measured now, enforced from **2026-11-02**. See [Rate limiting](/en/pages/rate-limiting).
+    - Standard: 200 burst, 20 / second. Advanced: 2,000 burst, 150 / second.
+    - Counted per order. REST and WebSocket share one budget.
+    - Over the limit: REST returns `429` with `Retry-After`. WebSocket returns `error_type` `rate_limited` with `retryAfterMs`.
+    - Cancels, edits and replaces never count.
+
+  ### Changed
+  - **Per-IP REST limit.** 3,000 / 60 seconds is now 1,000 / 10 seconds plus 30,000 / 10 minutes. Crossing the 10-minute limit blocks the IP for 10 minutes, doubling on each repeat within 24 hours, up to 24 hours.
+</Update>
+
+<Update label="2026-10-25" tags={["REST API", "Orders API", "Streaming API"]}>
+  ### Added
+  - **API keys.** Create long-lived credentials for your programs from **My Account → Security → API Keys**. A key is sent in the `Authorization` header exactly like a login token and is accepted by the REST API and both WebSocket APIs. Keys never rotate, can be restricted to IPv4/IPv6 addresses or CIDR ranges, can carry an expiry, and are revoked one at a time. Account administration (keys, password, 2FA, withdrawals) still requires a website session. See [API keys](/en/pages/rest/api-keys).
+</Update>
+
+<Update label="2026-08-13" tags={["REST API", "Orders API"]}>
+  ### Added
+  - **`fillOrKill` order type.** All-or-nothing taker order: the entire `bet` must match immediately or the whole order is rejected and any partial fills are rolled back, so you are never left partially filled. Supported on both the REST and WebSocket place endpoints. See [Order types](/en/pages/rest/orders/place-order#order-types).
+
+  ### Fixed
+  - **`fillAndKill` documentation corrected.** It was described as "match immediately at your price or reject", which read as all-or-nothing. `fillAndKill` actually fills whatever size is available and cancels the remainder — a **partial** fill is a successful outcome, and the order is rejected only when there is no matchable liquidity at all. Behavior is unchanged; only the documentation was wrong. Use the new `fillOrKill` if you need true all-or-nothing execution.
+</Update>
+
+<Update label="2026-07-30" tags={["REST API"]}>
+  ### Added
+  - **`GET /exchange/getMatchedVolume`.** New endpoint returning total sitewide matched volume for an inclusive range of ET calendar days. Each matched bet counts both sides' stakes (risk + win, pre-commission); ranges ending today include a live aggregate of the current day. See [Get matched volume](/en/pages/rest/markets/get-matched-volume).
+</Update>
+
+<Update label="2026-07-15" tags={["Streaming API", "User Feed"]}>
+  ### Fixed
+  - **`GET /v2/user/messages` replay now returns messages.** The v2 user feed replay endpoint previously always returned empty lists, so gap recovery after a dropped connection silently did nothing. Replayed messages arrive in exactly the shape the WebSocket delivers. See [Replaying missed messages](/en/pages/streaming/user-feed#replaying-missed-messages).
+</Update>
+
+<Update label="2026-04-28" tags={["Streaming API", "Price Feed"]}>
+  ### Added
+  - **Subscribe by `gameID`, `league`, or `sport` on the price feed.** Clients connected to `wss://streaming-api.4casters.io/price-stream` can now send JSON `subscribe`, `unsubscribe`, and `subscribeAll` commands to narrow the feed to specific games, leagues, or sports. See [Subscriptions](/en/pages/streaming/price-feed#subscriptions) for the full command shape and routing semantics.
+  - **`parentGameID` fanout.** Subscribers of a parent `gameID` also receive updates for child games whose `parentGameID` matches (e.g. F5-MLB derivatives reach subscribers of the parent game).
+
+  ### Changed
+  - **Backwards compatible.** Clients that never send a subscribe command stay in broadcast-all mode and receive every update as before — no integration changes required.
+</Update>

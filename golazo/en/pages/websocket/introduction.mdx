@@ -1,0 +1,68 @@
+---
+title: 'GOLAZO Orders API'
+---
+
+The GOLAZO Orders API supports real-time order placement, cancellation, and session management over a raw WebSocket connection.
+
+## Endpoints
+- **Orders API**: `wss://orders-api.4casters.io/orders/ws`
+
+## Auth
+
+The connection authenticates with a GOLAZO credential in the `Authorization`
+header on the WebSocket handshake: an [API key](/en/pages/rest/api-keys) (create
+one on your account page; the right choice for a program) or a login token
+from [`POST /user/login`](/en/pages/rest/authentication). The server derives the
+user from the credential — **no username in the URL**. A refused credential
+fails the handshake with a `401` or `403`; see [Authentication](/en/pages/authentication).
+
+### Connect
+
+<CodeGroup>
+```javascript JavaScript
+const WebSocket = require('ws');
+const ws = new WebSocket('wss://orders-api.4casters.io/orders/ws', {
+  headers: { Authorization: process.env.FOURCASTERS_API_KEY },
+});
+```
+</CodeGroup>
+
+## Message format
+
+Every client request is a 2-tuple `[messageType, payload]`. Every payload should include a `requestID` that you generate; the server echoes it back so you can correlate responses.
+
+<CodeGroup>
+```json Request
+[
+  "messageType",
+  {
+    "requestID": "YOUR_REQUEST_ID",
+    "...": "..."
+  }
+]
+```
+</CodeGroup>
+
+Server responses are JSON objects with `requestID` plus either `data` (success) or `error` (failure):
+
+<CodeGroup>
+```json Success
+{
+  "requestID": "YOUR_REQUEST_ID",
+  "data": { "...": "..." }
+}
+```
+
+```json Error
+{
+  "requestID": "YOUR_REQUEST_ID",
+  "error": "human-readable error"
+}
+```
+</CodeGroup>
+
+## Rate limits
+
+Placing orders is limited per account, shared with REST. Enforced from 2026-11-02. Over the limit, you get `error_type` `rate_limited` with `retryAfterMs`, and the connection stays open. Cancels and heartbeats are never limited.
+
+See [Rate limiting](/en/pages/rate-limiting).
