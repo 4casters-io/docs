@@ -49,7 +49,6 @@
               {
                 "group": "Programs",
                 "pages": [
-                  "pages/offer-rebates",
                   "pages/guide/invite-friends"
                 ]
               },
@@ -200,7 +199,6 @@
               {
                 "group": "Programas",
                 "pages": [
-                  "es/pages/offer-rebates",
                   "es/pages/guide/invite-friends"
                 ]
               },
@@ -349,7 +347,6 @@
               {
                 "group": "Programas",
                 "pages": [
-                  "pt-BR/pages/offer-rebates",
                   "pt-BR/pages/guide/invite-friends"
                 ]
               },
@@ -502,7 +499,6 @@
               {
                 "group": "计划",
                 "pages": [
-                  "zh-Hans/pages/offer-rebates",
                   "zh-Hans/pages/guide/invite-friends"
                 ]
               },
@@ -655,7 +651,6 @@
               {
                 "group": "計畫",
                 "pages": [
-                  "zh-Hant/pages/offer-rebates",
                   "zh-Hant/pages/guide/invite-friends"
                 ]
               },
@@ -776,6 +771,26 @@
     {
       "source": "/pages/streaming/price-feed-upgraded",
       "destination": "/pages/streaming/upgraded-price-feed"
+    },
+    {
+      "source": "/pages/offer-rebates",
+      "destination": "/pages/fees"
+    },
+    {
+      "source": "/es/pages/offer-rebates",
+      "destination": "/es/pages/fees"
+    },
+    {
+      "source": "/pt-BR/pages/offer-rebates",
+      "destination": "/pt-BR/pages/fees"
+    },
+    {
+      "source": "/zh-Hans/pages/offer-rebates",
+      "destination": "/zh-Hans/pages/fees"
+    },
+    {
+      "source": "/zh-Hant/pages/offer-rebates",
+      "destination": "/zh-Hant/pages/fees"
     }
   ],
   "logo": {

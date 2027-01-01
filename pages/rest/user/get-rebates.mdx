@@ -27,7 +27,7 @@ curl "https://api.4casters.io/user/getRebates?sinceDays=30" \
 ## Response
 
 <ResponseField name="data.rebateRate" type="number">
-  The rebate rate as a fraction: `0.001` is 0.1%.
+  Your current rebate rate as a fraction: `0.001` is 0.1%. `null` when your account has no rebate rate.
 </ResponseField>
 
 <ResponseField name="data.rebateRates" type="object">
@@ -69,10 +69,10 @@ curl "https://api.4casters.io/user/getRebates?sinceDays=30" \
 ```json JSON
 {
   "data": {
-    "rebateRate": 0.001,
+    "rebateRate": null,
     "rebateRates": {
-      "prematch": 0.001,
-      "live": 0.001
+      "prematch": null,
+      "live": null
     },
     "rebates": [
       {
