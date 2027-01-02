@@ -91,7 +91,7 @@ Pasa el token de `data.user.auth` en cada solicitud posterior. Una clave de API 
   </Tab>
 </Tabs>
 
-Si no se proporciona credencial, o es desconocida, está revocada o caducada, el servidor responde con `401 InvalidCredentials` (una clave de API caducada dice `401 ApiKeyExpired`). Una credencial rechazada por el origen de la solicitud, o por una cuenta congelada, es un `403`; la [página de claves de API](/es/pages/rest/api-keys#responses) lista todos los mensajes.
+Si no se proporciona credencial, o es desconocida, está revocada o caducada, el servidor responde con `401 InvalidCredentials` (una clave de API caducada dice `401 ApiKeyExpired`). Una credencial rechazada por el origen de la solicitud, o por una cuenta congelada, es un `403`; la [página de claves de API](/es/pages/rest/api-keys#responses) lista todos los mensajes. Una [clave de solo lectura](/es/pages/rest/api-keys#read-only-keys) recibe `403 ReadOnlyApiKey` en una ruta que no está en su lista.
 
 ## Rotación de token {#token-rotation}
 

@@ -10,7 +10,7 @@ Si estás decidiendo entre una clave y un token de inicio de sesión, empieza po
 ## Crear una clave {#create-a-key}
 
 1. Inicia sesión en [4casters.io](https://4casters.io) y abre **Mi cuenta → Seguridad → API Keys → Manage**, o ve directamente a [4casters.io/account/api-keys](https://4casters.io/account/api-keys).
-2. Pulsa **Create Key**. Dale un nombre, restríngela opcionalmente a rangos de IP y, si quieres, dale una caducidad.
+2. Pulsa **Create Key**. Dale un nombre, restríngela opcionalmente a rangos de IP y, si quieres, dale una caducidad. Elige **Read only** para una clave que puede leer y no puede actuar (consulta [Claves de solo lectura](#read-only-keys)).
 3. Copia la clave de la confirmación. **Se muestra una sola vez.** 4casters guarda solo un hash de ella; si la pierdes, revócala y crea otra.
 
 Crear, cambiar y revocar claves requiere una sesión iniciada en el sitio web. Una clave no puede crear ni revocar claves.
@@ -25,7 +25,7 @@ Crear, cambiar y revocar claves requiere una sesión iniciada en el sitio web. U
 
 | Parte | Ejemplo | Qué es |
 | --- | --- | --- |
-| **Key ID** | `4ck_Wk15VXFX` | Identifica la clave: el marcador `4ck_` (una clave de 4casters) más ocho caracteres. No es secreto. Es lo que lista la página de la cuenta y lo que debes citar en una solicitud de soporte. |
+| **Key ID** | `4ck_Wk15VXFX` | Identifica la clave: el marcador `4ck_` (una clave de 4casters) más ocho caracteres. No es secreto. Es lo que lista la página de la cuenta y lo que debes citar en una solicitud de soporte. Una [clave de solo lectura](#read-only-keys) lleva `4ckr_` en su lugar. |
 | **secreto** | `T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k` | 32 bytes aleatorios en base64url, 43 caracteres. Solo se guarda el hash de la clave completa. |
 | **control** | `1kH2SF` | El CRC32 de todo lo anterior, en seis caracteres base62. Una clave mal escrita o truncada se rechaza antes de cualquier búsqueda, y un escáner de secretos puede reconocer una clave real sin falsos positivos. No es una medida de seguridad. |
 
@@ -110,6 +110,67 @@ Una clave actúa como tu cuenta en el exchange: leer tus apuestas y posiciones, 
 
 Las demás protecciones de tu cuenta también se aplican a las claves: una cuenta congelada rechaza sus claves, y una lista blanca de IPs de toda la cuenta, donde exista, se aplica además de las IPs permitidas de cada clave.
 
+## Claves de solo lectura {#read-only-keys}
+
+Una clave de solo lectura puede leer y no puede actuar. Elige **Read only** al crear la clave. Las claves existentes son de acceso completo y no cambian.
+
+Una clave de solo lectura puede llamar a estas rutas REST:
+
+- **La propia clave:** [`GET /user/api-keys/current`](#check-what-a-key-can-do)
+- **Mercados:** [Obtener ligas](/es/pages/rest/markets/get-leagues), [Obtener participantes](/es/pages/rest/markets/get-participants), [Obtener juegos](/es/pages/rest/markets/get-games), [Obtener libro de órdenes](/es/pages/rest/markets/get-orderbook), [Obtener libro de órdenes (v1)](/es/pages/rest/markets/get-orderbook-v1), [Obtener un libro de órdenes](/es/pages/rest/markets/get-single-orderbook), [Obtener precio promedio](/es/pages/rest/markets/get-average-price), [Obtener volumen cruzado](/es/pages/rest/markets/get-matched-volume)
+- **Cuenta y apuestas:** [Obtener usuario actual](/es/pages/rest/user/get-me), [Obtener apuestas cruzadas](/es/pages/rest/user/get-matched-bets), [Obtener órdenes no cruzadas](/es/pages/rest/user/get-unmatched-orders), [Obtener órdenes de un juego](/es/pages/rest/user/get-orders-for-game), [Obtener apuestas liquidadas por fechas](/es/pages/rest/user/get-graded), [Obtener apuestas liquidadas desde un cursor](/es/pages/rest/user/get-graded-since), [Obtener apuestas liquidadas (heredado)](/es/pages/rest/user/get-graded-wagers), [Get rebates](/pages/rest/user/get-rebates), [Obtener apuesta por ID](/es/pages/rest/user/get-bet-by-id), [Obtener apuesta por ID de solicitud de apuesta](/es/pages/rest/user/get-bet-by-wager-request-id), [Obtener apuesta por referencia de usuario](/es/pages/rest/user/get-bet-by-user-reference), [Obtener exposición del juego](/es/pages/rest/user/get-game-liability), [Consultar una orden](/es/pages/rest/orders/lookup-order)
+
+Toda ruta REST que no está en la lista de la clave responde `403 ReadOnlyApiKey`, incluidas colocar, editar y cancelar órdenes, el heartbeat de órdenes, las transferencias y los cambios de configuración. El WebSocket de órdenes rechaza una clave de solo lectura. Se añaden más rutas a la lista a petición.
+
+Una clave de solo lectura también puede abrir el feed de precios y el feed de usuario.
+
+Una clave de solo lectura empieza por `4ckr_`, así que su Key ID tiene esta forma: `4ckr_Wk15VXFX`. Una clave de acceso completo empieza por `4ck_`. El resto del formato es el mismo, y la clave va en el encabezado `Authorization` como cualquier otra. Las IPs permitidas y la caducidad funcionan igual.
+
+El modo de solo lectura se elige al crear la clave y no se puede cambiar después. Para cambiarlo, crea una clave nueva y revoca la anterior.
+
+## Comprobar qué puede hacer una clave {#check-what-a-key-can-do}
+
+`GET /user/api-keys/current` devuelve la clave que hizo la solicitud, así que un programa puede saber si su clave es de solo lectura sin enviar una orden.
+
+<CodeGroup>
+```bash curl
+curl https://api.4casters.io/user/api-keys/current \
+  -H "Authorization: $FOURCASTERS_API_KEY"
+```
+</CodeGroup>
+
+```json
+{
+  "data": {
+    "apiKey": {
+      "id": "...",
+      "name": "...",
+      "keyId": "4ckr_Wk15VXFX",
+      "allowedCidrs": [],
+      "readOnly": true,
+      "createdAt": "2027-01-02T06:00:00.000Z",
+      "lastUsedAt": null,
+      "expires": null
+    }
+  }
+}
+```
+
+| Campo | Qué es |
+| --- | --- |
+| `id` | Id de la clave. |
+| `name` | El nombre que le diste a la clave. |
+| `keyId` | El Key ID. |
+| `allowedCidrs` | Las IPs permitidas de la clave. Vacío cuando la clave funciona desde cualquier sitio. |
+| `readOnly` | `true` para una clave de solo lectura, `false` para una clave de acceso completo. |
+| `createdAt` | Cuándo se creó la clave. |
+| `lastUsedAt` | Último uso, o `null` si la clave no se ha usado. |
+| `expires` | Caducidad, o `null` si la clave nunca caduca. |
+
+Enviada con un token de inicio de sesión en lugar de una clave, responde `400`. Es la única ruta bajo `/user/api-keys/` que puede llamar una clave de cualquiera de los dos tipos: listar, crear, cambiar y revocar claves siguen requiriendo una sesión iniciada y responden `403 LoginSessionRequired` a una clave.
+
+Desde una sesión iniciada, `POST /user/api-keys/create` acepta `readOnly` en su cuerpo (booleano, opcional, por defecto `false`), y cada resumen de clave que se devuelve al listar, crear o cambiar claves incluye `readOnly`.
+
 ## Gestionar claves {#manage-keys}
 
 Desde **Mi cuenta → Seguridad → API Keys**, el menú de cada clave ofrece:
@@ -130,4 +191,5 @@ Los mismos estados en REST (como respuesta HTTP) y en los WebSockets (como respu
 | `401` | `ApiKeyExpired` | La clave superó su caducidad. |
 | `403` | `ApiKeyIpNotAllowed` | La solicitud vino desde fuera de las IPs permitidas de la clave. |
 | `403` | `LoginSessionRequired` | La ruta necesita una sesión en el sitio web, no una clave. |
+| `403` | `ReadOnlyApiKey` | Una clave de solo lectura llamó a una ruta REST que no está en su lista. |
 | `403` | `AccountFrozen` | La cuenta está congelada. |

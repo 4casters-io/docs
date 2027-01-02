@@ -14,6 +14,12 @@ Convenciones:
 
 ---
 
+<Update label="2027-01-02" tags={["API REST", "API de órdenes", "API de streaming"]}>
+  ### Añadido
+  - **Claves de API de solo lectura.** Elige **Read only** al crear una clave. Una clave de solo lectura puede leer y no puede actuar: toda ruta REST que no está en su lista responde `403 ReadOnlyApiKey`, y el WebSocket de órdenes la rechaza. Una clave de solo lectura también puede abrir el feed de precios y el feed de usuario. Empieza por `4ckr_`, y el modo de solo lectura no se puede cambiar después de crear la clave. Las claves existentes son de acceso completo y no cambian. Consulta [Claves de solo lectura](/es/pages/rest/api-keys#read-only-keys).
+  - **`GET /user/api-keys/current`.** Devuelve la clave que hizo la solicitud, incluido `readOnly`, así que un programa puede comprobar qué puede hacer su clave sin enviar una orden. Consulta [Comprobar qué puede hacer una clave](/es/pages/rest/api-keys#check-what-a-key-can-do).
+</Update>
+
 <Update label="2026-12-20" tags={["API REST", "API de órdenes"]}>
   ### Cambiado
   - **La banda de `postArb` pasa del 1% al 2%.** Una orden `postArb` solo se rechaza cuando la orden con la que se cruzaría es más de un 2% mejor que tu precio. El motivo del rechazo ahora dice `price difference greater than 2%`. Consulta [Tipos de orden](/es/pages/rest/orders/place-order#postarb).
