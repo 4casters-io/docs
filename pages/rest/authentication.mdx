@@ -91,7 +91,7 @@ Pass the token from `data.user.auth` on every subsequent request. An API key goe
   </Tab>
 </Tabs>
 
-If no credential is provided, or it is unknown, revoked or expired, the server responds with `401 InvalidCredentials` (an expired API key says `401 ApiKeyExpired`). A credential refused for where the request came from, or for a frozen account, is a `403`; the [API keys page](/pages/rest/api-keys#responses) lists every message.
+If no credential is provided, or it is unknown, revoked or expired, the server responds with `401 InvalidCredentials` (an expired API key says `401 ApiKeyExpired`). A credential refused for where the request came from, or for a frozen account, is a `403`; the [API keys page](/pages/rest/api-keys#responses) lists every message. A [read-only key](/pages/rest/api-keys#read-only-keys) gets `403 ReadOnlyApiKey` on a route that is not on its list.
 
 ## Token rotation
 

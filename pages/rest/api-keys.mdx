@@ -10,7 +10,7 @@ If you are deciding between a key and a login token, start at [Authentication](/
 ## Create a key
 
 1. Sign in at [4casters.io](https://4casters.io) and open **My Account → Security → API Keys → Manage**, or go straight to [4casters.io/account/api-keys](https://4casters.io/account/api-keys).
-2. Click **Create Key**. Give it a name, optionally restrict it to IP ranges, and optionally give it an expiry.
+2. Click **Create Key**. Give it a name, optionally restrict it to IP ranges, and optionally give it an expiry. Choose **Read only** for a key that can read and cannot act (see [Read-only keys](#read-only-keys)).
 3. Copy the key from the confirmation. **It is shown once.** 4casters stores only a hash of it; if you lose it, revoke it and create another.
 
 Creating, changing and revoking keys takes a signed-in session on the website. A key cannot create or revoke keys.
@@ -25,7 +25,7 @@ Creating, changing and revoking keys takes a signed-in session on the website. A
 
 | Part | Example | What it is |
 | --- | --- | --- |
-| **Key ID** | `4ck_Wk15VXFX` | Identifies the key: the `4ck_` marker (a 4casters key) plus eight characters. Not secret. It is what the account page lists and what to quote in a support request. |
+| **Key ID** | `4ck_Wk15VXFX` | Identifies the key: the `4ck_` marker (a 4casters key) plus eight characters. Not secret. It is what the account page lists and what to quote in a support request. A [read-only key](#read-only-keys) has `4ckr_` instead. |
 | **secret** | `T4MPcp8Ij2IODI7OFFIlQsHmvvzJ3Nj8C-StfVe3h0k` | 32 random bytes, base64url, 43 characters. Only the hash of the whole key is stored. |
 | **check** | `1kH2SF` | The CRC32 of everything before it, as six base62 characters. A mistyped or truncated key is refused before any lookup, and a secret scanner can recognise a real key with no false positives. Not a security feature. |
 
@@ -110,6 +110,67 @@ A key acts as your account on the exchange: read your bets and positions, read m
 
 Your account's other protections apply to keys too: a frozen account refuses its keys, and an account-wide IP whitelist, where one is set up, applies on top of each key's own allowed IPs.
 
+## Read-only keys
+
+A read-only key can read and cannot act. Choose **Read only** when you create the key. Existing keys are full access and unchanged.
+
+A read-only key may call these REST routes:
+
+- **The key itself:** [`GET /user/api-keys/current`](#check-what-a-key-can-do)
+- **Markets:** [Get leagues](/pages/rest/markets/get-leagues), [Get participants](/pages/rest/markets/get-participants), [Get games](/pages/rest/markets/get-games), [Get orderbook](/pages/rest/markets/get-orderbook), [Get orderbook (v1)](/pages/rest/markets/get-orderbook-v1), [Get single orderbook](/pages/rest/markets/get-single-orderbook), [Get average price](/pages/rest/markets/get-average-price), [Get matched volume](/pages/rest/markets/get-matched-volume)
+- **Account and bets:** [Get current user](/pages/rest/user/get-me), [Get matched bets](/pages/rest/user/get-matched-bets), [Get unmatched orders](/pages/rest/user/get-unmatched-orders), [Get orders for a game](/pages/rest/user/get-orders-for-game), [Get graded bets](/pages/rest/user/get-graded), [Get graded bets since a cursor](/pages/rest/user/get-graded-since), [Get graded wagers (legacy)](/pages/rest/user/get-graded-wagers), [Get rebates](/pages/rest/user/get-rebates), [Get bet by ID](/pages/rest/user/get-bet-by-id), [Get bet by wager request ID](/pages/rest/user/get-bet-by-wager-request-id), [Get bet by user reference](/pages/rest/user/get-bet-by-user-reference), [Get game liability](/pages/rest/user/get-game-liability), [Look up an order](/pages/rest/orders/lookup-order)
+
+Every REST route that is not on the key's list answers `403 ReadOnlyApiKey`, including placing, editing and cancelling orders, the orders heartbeat, transfers and settings changes. The Orders WebSocket refuses a read-only key. More routes are added to the list on request.
+
+The price feed and the user feed do not accept read-only keys yet.
+
+A read-only key starts with `4ckr_`, so its Key ID looks like `4ckr_Wk15VXFX`. A full-access key starts with `4ck_`. The rest of the format is the same, and the key goes in the `Authorization` header like any other. Allowed IPs and expiry work the same.
+
+Read-only is chosen when the key is created and cannot be changed afterwards. To change it, create a new key and revoke the old one.
+
+## Check what a key can do
+
+`GET /user/api-keys/current` returns the key that made the request, so a program can tell whether its key is read-only without sending an order.
+
+<CodeGroup>
+```bash curl
+curl https://api.4casters.io/user/api-keys/current \
+  -H "Authorization: $FOURCASTERS_API_KEY"
+```
+</CodeGroup>
+
+```json
+{
+  "data": {
+    "apiKey": {
+      "id": "...",
+      "name": "...",
+      "keyId": "4ckr_Wk15VXFX",
+      "allowedCidrs": [],
+      "readOnly": true,
+      "createdAt": "2027-01-02T06:00:00.000Z",
+      "lastUsedAt": null,
+      "expires": null
+    }
+  }
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `id` | Id of the key. |
+| `name` | The name you gave the key. |
+| `keyId` | The Key ID. |
+| `allowedCidrs` | The key's allowed IPs. Empty when the key works from anywhere. |
+| `readOnly` | `true` for a read-only key, `false` for a full-access key. |
+| `createdAt` | When the key was created. |
+| `lastUsedAt` | Last use, or `null` if the key has not been used. |
+| `expires` | Expiry, or `null` if the key never expires. |
+
+Sent with a login token instead of a key, it answers `400`. It is the only route under `/user/api-keys/` that a key of either kind may call: listing, creating, changing and revoking keys still need a login session and answer `403 LoginSessionRequired` to a key.
+
+From a login session, `POST /user/api-keys/create` takes `readOnly` in its body (boolean, optional, default `false`), and every key summary returned when you list, create or change keys includes `readOnly`.
+
 ## Manage keys
 
 From **My Account → Security → API Keys**, each key's menu offers:
@@ -130,4 +191,5 @@ The same statuses on REST (as the HTTP response) and on the WebSockets (as the h
 | `401` | `ApiKeyExpired` | The key passed its expiry. |
 | `403` | `ApiKeyIpNotAllowed` | The request came from outside the key's allowed IPs. |
 | `403` | `LoginSessionRequired` | The route needs a website session, not a key. |
+| `403` | `ReadOnlyApiKey` | A read-only key called a REST route that is not on its list. |
 | `403` | `AccountFrozen` | The account is frozen. |
