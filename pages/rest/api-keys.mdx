@@ -122,7 +122,7 @@ A read-only key may call these REST routes:
 
 Every REST route that is not on the key's list answers `403 ReadOnlyApiKey`, including placing, editing and cancelling orders, the orders heartbeat, transfers and settings changes. The Orders WebSocket refuses a read-only key. More routes are added to the list on request.
 
-A read-only key can also open the price feed and the user feed.
+The price feed and the user feed do not accept read-only keys yet.
 
 A read-only key starts with `4ckr_`, so its Key ID looks like `4ckr_Wk15VXFX`. A full-access key starts with `4ck_`. The rest of the format is the same, and the key goes in the `Authorization` header like any other. Allowed IPs and expiry work the same.
 

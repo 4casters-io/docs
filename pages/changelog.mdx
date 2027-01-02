@@ -16,7 +16,7 @@ Conventions:
 
 <Update label="2027-01-02" tags={["REST API", "Orders API", "Streaming API"]}>
   ### Added
-  - **Read-only API keys.** Choose **Read only** when you create a key. A read-only key can read and cannot act: every REST route that is not on its list answers `403 ReadOnlyApiKey`, and the Orders WebSocket refuses it. A read-only key can also open the price feed and the user feed. It starts with `4ckr_`, and read-only cannot be changed after the key is created. Existing keys are full access and unchanged. See [Read-only keys](/pages/rest/api-keys#read-only-keys).
+  - **Read-only API keys.** Choose **Read only** when you create a key. A read-only key can read and cannot act: every REST route that is not on its list answers `403 ReadOnlyApiKey`, and the Orders WebSocket refuses it. The price feed and the user feed do not accept read-only keys yet. It starts with `4ckr_`, and read-only cannot be changed after the key is created. Existing keys are full access and unchanged. See [Read-only keys](/pages/rest/api-keys#read-only-keys).
   - **`GET /user/api-keys/current`.** Returns the key that made the request, including `readOnly`, so a program can check what its key can do without sending an order. See [Check what a key can do](/pages/rest/api-keys#check-what-a-key-can-do).
 </Update>
 

@@ -122,7 +122,7 @@ Una clave de solo lectura puede llamar a estas rutas REST:
 
 Toda ruta REST que no está en la lista de la clave responde `403 ReadOnlyApiKey`, incluidas colocar, editar y cancelar órdenes, el heartbeat de órdenes, las transferencias y los cambios de configuración. El WebSocket de órdenes rechaza una clave de solo lectura. Se añaden más rutas a la lista a petición.
 
-Una clave de solo lectura también puede abrir el feed de precios y el feed de usuario.
+El feed de precios y el feed de usuario todavía no aceptan claves de solo lectura.
 
 Una clave de solo lectura empieza por `4ckr_`, así que su Key ID tiene esta forma: `4ckr_Wk15VXFX`. Una clave de acceso completo empieza por `4ck_`. El resto del formato es el mismo, y la clave va en el encabezado `Authorization` como cualquier otra. Las IPs permitidas y la caducidad funcionan igual.
 
